@@ -202,3 +202,29 @@
     animation: none;
   }
 }
+
+/* The request stream behind the hero: each row drifts left to right, forever. */
+@keyframes flow {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.flow {
+  animation: flow linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow {
+    animation: none;
+  }
+}
+/* In a headline the caret is a thin bar, not a terminal block. */
+.head .caret {
+  width: 0.045em;
+  height: 0.82em;
+  margin-left: 0.05em;
+  vertical-align: baseline;
+  transform: translateY(0.08em);
+}
