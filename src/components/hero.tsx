@@ -1,15 +1,15 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
 import { Mark, Note } from "./annotate";
-import { EYE, Eagle } from "./brand";
 import { Shot } from "./shot";
 import { Typed } from "./typed";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const ZOOM = 80;
+// The point of the screenshot the lens is trained on, as fractions of its frame.
+const FOCUS = { x: 0.6, y: 0.5 };
 
 // What the eagle just saw: typed out one after another under the headline.
 const SEEN = [
@@ -49,69 +49,77 @@ function Line({ children, delay }: { children: string; delay: number }) {
 }
 
 /**
- * The opening: the eagle and the claim. Scrolling dives into its eye; the pupil
- * swallows the screen and the product comes into view on the other side.
+ * The opening: the claim, and a lens already looking at the product. Scrolling
+ * opens the lens until the whole screen is in view.
  */
 export function Hero() {
   const reduced = useReducedMotion();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const box = useRef<HTMLDivElement>(null);
+  const fig = useRef<HTMLDivElement>(null);
   const { scrollYProgress: p } = useScroll({ target: section, offset: ["start start", "end end"] });
 
-  // How far the eye is from the middle of the screen, measured unscaled.
+  // Where the lens sits and how big it is, and what it takes to open it fully.
+  const cx = useMotionValue(0);
+  const cy = useMotionValue(0);
+  const r0 = useMotionValue(0);
   const dx = useMotionValue(0);
   const dy = useMotionValue(0);
+  const s0 = useMotionValue(1);
+  const full = useMotionValue(2000);
   useEffect(() => {
     const measure = () => {
       const s = stage.current;
-      const b = box.current;
-      if (!s || !b) return;
-      dx.set(s.clientWidth / 2 - (b.offsetLeft + b.offsetWidth * EYE.x));
-      dy.set(s.clientHeight / 2 - (b.offsetTop + b.offsetHeight * EYE.y));
+      const f = fig.current;
+      if (!s || !f) return;
+      const w = s.clientWidth;
+      const h = s.clientHeight;
+      const wide = w >= 1024;
+      const r = wide ? Math.min(w * 0.21, h * 0.33) : Math.min(w * 0.33, h * 0.155);
+      const x = wide ? w * 0.74 : w / 2;
+      const y = wide ? h * 0.53 : h - r - 100;
+      const fx = f.offsetWidth * FOCUS.x;
+      const fy = f.offsetHeight * FOCUS.y;
+      cx.set(x);
+      cy.set(y);
+      r0.set(r);
+      dx.set(x - (f.offsetLeft + fx));
+      dy.set(y - (f.offsetTop + fy));
+      s0.set(Math.max(1, 900 / f.offsetWidth));
+      full.set(Math.hypot(Math.max(fx, f.offsetWidth - fx), Math.max(fy, f.offsetHeight - fy)) + 4);
     };
     measure();
     const ro = new ResizeObserver(measure);
     if (stage.current) ro.observe(stage.current);
     return () => ro.disconnect();
-  }, [dx, dy]);
+  }, [cx, cy, r0, dx, dy, s0, full]);
 
-  const zoom = useTransform(p, (v) => span(v, 0.06, 0.7));
-  const scale = useTransform(zoom, (t) => ZOOM ** (t ** 1.5));
-  const x = useTransform([zoom, dx], ([t, d]: number[]) => smooth(clamp01(t / 0.55)) * d);
-  const y = useTransform([zoom, dy], ([t, d]: number[]) => smooth(clamp01(t / 0.55)) * d);
-  const pupil = useTransform(zoom, [0.18, 0.4], [0, 1]);
-  // The pupil opens faster than the eagle grows, so the dark arrives before the drawing goes soft.
-  const pupilScale = useTransform(zoom, [0.25, 0.62], [1, 6]);
-  const veil = useTransform(p, [0.44, 0.5], [0, 1]);
-  const eagleOpacity = useTransform(p, [0.5, 0.51], [1, 0]);
+  const t = useTransform(p, (v) => smooth(span(v, 0.06, 0.74)));
+  const x = useTransform([t, dx], ([a, d]: number[]) => (1 - a) * d);
+  const y = useTransform([t, dy], ([a, d]: number[]) => (1 - a) * d);
+  const scale = useTransform([t, s0], ([a, s]: number[]) => s + (1 - s) * a);
+  // The clip is measured before the scale is applied, so divide it back out.
+  const radius = useTransform([t, r0, full, scale], ([a, r, f, s]: number[]) => (r + (f - r) * a ** 1.4) / s);
+  const clipPath = useMotionTemplate`circle(${radius}px at ${FOCUS.x * 100}% ${FOCUS.y * 100}%)`;
+  // The barrel stays on the rim of the lens while it opens.
+  const ringScale = useTransform([t, r0, full], ([a, r, f]: number[]) => (r ? (r + (f - r) * a ** 1.4) / r : 1));
+  const ringOpacity = useTransform(t, [0, 0.3], [1, 0]);
+  const ringSize = useTransform(r0, (r) => r * 2);
+  const ringLeft = useTransform([cx, r0], ([c, r]: number[]) => c - r);
+  const ringTop = useTransform([cy, r0], ([c, r]: number[]) => c - r);
+  const veil = useTransform(t, [0.08, 0.42], [0, 1]);
   const copyOpacity = useTransform(p, [0.02, 0.2], [1, 0]);
-  const copyY = useTransform(p, [0, 0.25], [0, -80]);
-  const shotOpacity = useTransform(p, [0.5, 0.68], [0, 1]);
-  const shotScale = useTransform(p, [0.5, 0.9], [1.18, 1]);
-  const shotY = useTransform(p, [0.5, 0.9], [60, 0]);
-
-  // The eagle leans a few pixels away from the pointer.
-  const px = useSpring(0, { stiffness: 60, damping: 18 });
-  const py = useSpring(0, { stiffness: 60, damping: 18 });
-  useEffect(() => {
-    if (reduced) return;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      px.set((e.clientX / window.innerWidth - 0.5) * -22);
-      py.set((e.clientY / window.innerHeight - 0.5) * -16);
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => window.removeEventListener("pointermove", move);
-  }, [px, py, reduced]);
+  const copyY = useTransform(p, [0, 0.25], [0, -60]);
+  const capOpacity = useTransform(p, [0.6, 0.78], [0, 1]);
+  const capY = useTransform(p, [0.6, 0.78], [14, 0]);
 
   const [night, setNight] = useState(false);
-  useMotionValueEvent(p, "change", (v) => setNight(v > 0.47));
+  useMotionValueEvent(p, "change", (v) => setNight(v > 0.42));
 
   const copy = (
     <>
       <p className="label">Open-source API observability</p>
-      <h1 className="head mt-5 text-[clamp(56px,9.6vw,156px)]">
+      <h1 className="head mt-5 text-[clamp(52px,7.4vw,124px)]">
         <Line delay={0.05}>Nothing gets</Line>
         <Line delay={0.15}>past it.</Line>
       </h1>
@@ -147,10 +155,7 @@ export function Hero() {
     return (
       <>
         <section className="wrap relative pb-16 pt-32">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-            <div>{copy}</div>
-            <Eagle on="light" size={560} priority className="mx-auto h-auto w-[min(80vw,560px)]" />
-          </div>
+          <div>{copy}</div>
           <div className="mt-12">{seen}</div>
         </section>
         <section data-tone="night" className="night py-20">
@@ -161,48 +166,62 @@ export function Hero() {
   }
 
   return (
-    <section ref={section} className="relative h-[260vh]">
+    <section ref={section} className="relative h-[230vh]">
       <div ref={stage} data-tone={night ? "night" : undefined} className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* The eagle. It scales about its eye, and the eye travels to the middle of the screen. */}
-        <motion.div
-          ref={box}
-          style={{ x, y, scale, opacity: eagleOpacity, transformOrigin: `${EYE.x * 100}% ${EYE.y * 100}%` }}
-          className="absolute bottom-[4svh] right-[-14vw] aspect-square w-[min(92vw,54svh)] will-change-transform sm:right-[-6vw] lg:bottom-auto lg:right-[-2vw] lg:top-[9svh] lg:w-[min(56vw,86svh)]"
-        >
-          <motion.div style={{ x: px, y: py }} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EASE, delay: 0.1 }} className="h-full w-full">
-            <Eagle on="light" size={900} priority className="h-full w-full select-none" />
-          </motion.div>
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: pupil, scale: pupilScale, left: `${EYE.x * 100}%`, top: `${EYE.y * 100}%` }}
-            className="absolute -ml-[3.7%] -mt-[3.7%] aspect-square w-[7.4%] rounded-full bg-night"
-          />
-        </motion.div>
-
         <motion.div style={{ opacity: copyOpacity, y: copyY }} className="wrap relative flex h-full flex-col justify-between pb-6 pt-24 lg:pt-28">
-          <div className="lg:mt-[6svh] lg:max-w-[62%]">{copy}</div>
-          <div className="relative">
-            <div className="hidden lg:block">
-              <Note style={{ right: "41%", bottom: "calc(100% + 22svh)", fontSize: 34 }} delay={1.5} rotate={-5}>
-                sees every request
-              </Note>
-              <Mark shape="arrow" style={{ right: "32%", bottom: "calc(100% + 26svh)", width: 120, height: 150 }} delay={2.3} />
-            </div>
-            {seen}
-          </div>
+          <div className="lg:mt-[9svh] lg:max-w-[52%]">{copy}</div>
+          {seen}
         </motion.div>
 
         <motion.div aria-hidden="true" style={{ opacity: veil }} className="pointer-events-none absolute inset-0 bg-night" />
 
-        {/* The other side of the eye. */}
-        <motion.div style={{ opacity: shotOpacity }} className="night pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-transparent px-[4vw] pt-14">
-          <p className="head mb-[3svh] text-center text-[clamp(26px,3.4vw,52px)]">
-            This is what it <em>sees.</em>
-          </p>
-          <motion.div style={{ scale: shotScale, y: shotY }} className="w-[min(1240px,92vw,calc((100svh-230px)*1.6))]">
-            {shot}
+        {/* The lens barrel: it lets go as the lens opens. */}
+        <motion.div
+          aria-hidden="true"
+          style={{ left: ringLeft, top: ringTop, width: ringSize, height: ringSize, scale: ringScale, opacity: ringOpacity }}
+          className="pointer-events-none absolute"
+        >
+          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.2, ease: EASE, delay: 0.25 }} className="h-full w-full">
+            <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" fill="none">
+              <circle cx="100" cy="100" r="100.6" stroke="var(--ink)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+              <circle cx="100" cy="100" r="107" stroke="var(--mist)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              <motion.circle
+                cx="100"
+                cy="100"
+                r="112"
+                stroke="var(--slate)"
+                strokeWidth="5"
+                strokeDasharray="0.5 5.364"
+                style={{ transformOrigin: "100px 100px" }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 240, ease: "linear", repeat: Infinity }}
+              />
+              <path d="M 100 -17 L 100 -9" stroke="var(--indigo)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <div className="hidden lg:block">
+              <Note style={{ right: "97%", bottom: "9%", fontSize: 32 }} delay={1.6} rotate={-4}>
+                your API, right now
+              </Note>
+              <Mark shape="arrow" style={{ left: "3%", bottom: "14%", width: "13%", height: "10%" }} delay={2.4} />
+            </div>
           </motion.div>
         </motion.div>
+
+        {/* The product. At first only what the lens covers; then all of it. */}
+        <div style={{ background: "transparent" }} className="night pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-[4vw] pt-14">
+          <motion.p style={{ opacity: capOpacity, y: capY }} className="head mb-[3svh] text-center text-[clamp(26px,3.4vw,52px)]">
+            This is what it <em>sees.</em>
+          </motion.p>
+          <motion.div
+            ref={fig}
+            style={{ x, y, scale, clipPath, transformOrigin: `${FOCUS.x * 100}% ${FOCUS.y * 100}%` }}
+            className="w-[min(1240px,92vw,calc((100svh-230px)*1.6))] will-change-transform"
+          >
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, ease: EASE, delay: 0.25 }}>
+              {shot}
+            </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
