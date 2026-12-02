@@ -1,156 +1,209 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef, useState } from "react";
-import { GITHUB_URL, SIGNUP_URL } from "@/lib/links";
-import { WordReveal } from "./reveal";
-import { RequestField } from "./request-field";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
+import { Mark, Note } from "./annotate";
+import { EYE, Eagle } from "./brand";
+import { Shot } from "./shot";
+import { Typed } from "./typed";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const FOCUS_Y = 0.8;
+const ZOOM = 80;
 
-/** The lens: three aperture rings with tick marks, turning at different speeds. */
-function Aperture() {
-  const ticks = Array.from({ length: 72 }, (_, i) => i);
+// What the eagle just saw: typed out one after another under the headline.
+const SEEN = [
+  "POST /v1/checkout  500  2,841 ms  Acme Mobile  QueryCanceled: statement timeout",
+  "GET /v1/products/{id}  200  38 ms  Shopify connector",
+  "POST /v1/auth/token  401  12 ms  unknown consumer  bad client_secret",
+  "GET /v1/orders/{id}  200  64 ms  Globex ERP  3 SQL queries",
+];
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const span = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+function seenLine(text: string) {
+  // Colour only the status code: errors in Indigo, the rest in Ink.
+  const m = text.match(/^(\S+ \S+\s+)(\d{3})?(.*)$/);
+  if (!m) return text;
+  const bad = m[2] && Number(m[2]) >= 400;
   return (
-    <svg viewBox="-260 -260 520 520" className="h-[380px] w-[380px]" aria-hidden="true">
-      <defs>
-        <linearGradient id="ap-ring" x1="-260" y1="-260" x2="260" y2="260" gradientUnits="userSpaceOnUse">
-          <stop stopColor="rgba(255,255,255,0.35)" />
-          <stop offset="0.5" stopColor="rgba(94,234,212,0.25)" />
-          <stop offset="1" stopColor="rgba(255,255,255,0.02)" />
-        </linearGradient>
-      </defs>
-      <g style={{ transformOrigin: "0 0", animation: "spin 90s linear infinite" }}>
-        <circle r="240" fill="none" stroke="url(#ap-ring)" strokeWidth="1" />
-        {ticks.map((i) => (
-          <line
-            key={i}
-            x1="0"
-            y1={-240}
-            x2="0"
-            y2={i % 6 === 0 ? -226 : -233}
-            stroke="rgba(255,255,255,0.22)"
-            strokeWidth="1"
-            transform={`rotate(${i * 5})`}
-          />
-        ))}
-      </g>
-      <g style={{ transformOrigin: "0 0", animation: "spin 60s linear infinite reverse" }}>
-        <circle r="150" fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="1" strokeDasharray="2 6" />
-        <circle r="150" fill="none" stroke="rgba(94,234,212,0.6)" strokeWidth="1.5" strokeDasharray="60 882" />
-      </g>
-      <circle r="72" fill="none" stroke="rgba(94,234,212,0.35)" strokeWidth="1" />
-      <circle r="6" fill="#ccfbf1" />
-    </svg>
+    <>
+      <span className="text-ink">{m[1]}</span>
+      {m[2] && <span className={bad ? "font-medium text-indigo-ink" : "text-ink"}>{m[2]}</span>}
+      {m[3]}
+    </>
   );
 }
 
-export function Hero() {
-  const ref = useRef<HTMLElement>(null);
+function Line({ children, delay }: { children: string; delay: number }) {
   const reduced = useReducedMotion();
-  const [focus, setFocus] = useState({ x: 0.5, y: FOCUS_Y });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
-
-  // Parallax layers: copy drifts up fastest, the aperture grows and dims, the field lags.
-  const copyY = useTransform(p, [0, 1], [0, -160]);
-  const copyO = useTransform(p, [0, 0.55], [1, 0]);
-  const ringScale = useTransform(p, [0, 1], [1, 1.7]);
-  const ringO = useTransform(p, [0, 0.8], [1, 0]);
-  const fieldY = useTransform(p, [0, 1], [0, 120]);
-
   return (
-    <section
-      ref={ref}
-      className="grain relative isolate min-h-[max(115svh,880px)] overflow-hidden"
-      onPointerMove={(e) => {
-        if (reduced) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width;
-        const ny = (e.clientY - r.top) / r.height;
-        setFocus({ x: 0.5 + (nx - 0.5) * 0.12, y: FOCUS_Y + (ny - 0.5) * 0.06 });
-      }}
-    >
-      <div className="hairline-grid absolute inset-0 -z-10 opacity-60" />
-      <div
-        className="absolute inset-x-0 top-0 -z-10 h-[70vh]"
-        style={{ background: "radial-gradient(ellipse 60% 70% at 50% 0%, rgba(94,234,212,0.10), transparent 70%)" }}
-      />
+    <span className="block overflow-hidden pb-[0.12em]">
+      <motion.span className="block" initial={reduced ? false : { y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1.1, ease: EASE, delay }}>
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
-      <motion.div style={reduced ? undefined : { y: fieldY }} className="absolute inset-0 -z-10">
-        <RequestField focus={focus} />
-      </motion.div>
+/**
+ * The opening: the eagle and the claim. Scrolling dives into its eye; the pupil
+ * swallows the screen and the product comes into view on the other side.
+ */
+export function Hero() {
+  const reduced = useReducedMotion();
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: section, offset: ["start start", "end end"] });
 
-      <motion.div
-        style={reduced ? undefined : { scale: ringScale, opacity: ringO, left: `${focus.x * 100}%`, top: `${focus.y * 100}%` }}
-        className="pointer-events-none absolute -z-10 transition-[left,top] duration-700 ease-out"
-      >
-        <div className="-translate-x-1/2 -translate-y-1/2">
-          <Aperture />
+  // How far the eye is from the middle of the screen, measured unscaled.
+  const dx = useMotionValue(0);
+  const dy = useMotionValue(0);
+  useEffect(() => {
+    const measure = () => {
+      const s = stage.current;
+      const b = box.current;
+      if (!s || !b) return;
+      dx.set(s.clientWidth / 2 - (b.offsetLeft + b.offsetWidth * EYE.x));
+      dy.set(s.clientHeight / 2 - (b.offsetTop + b.offsetHeight * EYE.y));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (stage.current) ro.observe(stage.current);
+    return () => ro.disconnect();
+  }, [dx, dy]);
+
+  const zoom = useTransform(p, (v) => span(v, 0.06, 0.7));
+  const scale = useTransform(zoom, (t) => ZOOM ** (t ** 1.5));
+  const x = useTransform([zoom, dx], ([t, d]: number[]) => smooth(clamp01(t / 0.55)) * d);
+  const y = useTransform([zoom, dy], ([t, d]: number[]) => smooth(clamp01(t / 0.55)) * d);
+  const pupil = useTransform(zoom, [0.18, 0.4], [0, 1]);
+  // The pupil opens faster than the eagle grows, so the dark arrives before the drawing goes soft.
+  const pupilScale = useTransform(zoom, [0.25, 0.62], [1, 6]);
+  const veil = useTransform(p, [0.44, 0.5], [0, 1]);
+  const eagleOpacity = useTransform(p, [0.5, 0.51], [1, 0]);
+  const copyOpacity = useTransform(p, [0.02, 0.2], [1, 0]);
+  const copyY = useTransform(p, [0, 0.25], [0, -80]);
+  const shotOpacity = useTransform(p, [0.5, 0.68], [0, 1]);
+  const shotScale = useTransform(p, [0.5, 0.9], [1.18, 1]);
+  const shotY = useTransform(p, [0.5, 0.9], [60, 0]);
+
+  // The eagle leans a few pixels away from the pointer.
+  const px = useSpring(0, { stiffness: 60, damping: 18 });
+  const py = useSpring(0, { stiffness: 60, damping: 18 });
+  useEffect(() => {
+    if (reduced) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      px.set((e.clientX / window.innerWidth - 0.5) * -22);
+      py.set((e.clientY / window.innerHeight - 0.5) * -16);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, [px, py, reduced]);
+
+  const [night, setNight] = useState(false);
+  useMotionValueEvent(p, "change", (v) => setNight(v > 0.47));
+
+  const copy = (
+    <>
+      <p className="label">Open-source API observability</p>
+      <h1 className="head mt-5 text-[clamp(56px,9.6vw,156px)]">
+        <Line delay={0.05}>Nothing gets</Line>
+        <Line delay={0.15}>past it.</Line>
+      </h1>
+      <motion.div initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: EASE, delay: 0.5 }}>
+        <p className="body-lg mt-7 max-w-[520px]">
+          APILens records every request your API serves: who called, what they sent, how long each step took and exactly why it failed.
+          Two lines of code, any framework.
+        </p>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <a href={SIGNUP_URL} className="btn btn-ink">
+            Start free <span className="arr">→</span>
+          </a>
+          <a href={DOCS_URL} className="btn btn-line">
+            Read the docs
+          </a>
         </div>
       </motion.div>
+    </>
+  );
 
-      <motion.div
-        style={reduced ? undefined : { y: copyY, opacity: copyO }}
-        className="mx-auto flex max-w-[1100px] flex-col items-center px-6 pt-[clamp(120px,18vh,180px)] text-center"
-      >
-        <motion.a
-          href="#ai"
-          initial={reduced ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="group mb-8 inline-flex items-center gap-2 rounded-full border border-line-2 bg-white/[0.03] py-1 pl-1 pr-3 text-[13px] text-ink-2 backdrop-blur transition-colors hover:border-white/25"
-        >
-          <span className="rounded-full bg-lens/15 px-2 py-0.5 font-mono text-[11px] text-lens">NEW</span>
-          <span className="sm:hidden">LLM cost per endpoint</span>
-          <span className="max-sm:hidden">LLM tokens and cost, per endpoint and consumer</span>
-          <span className="text-ink-3 transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-        </motion.a>
+  const seen = (
+    <p className="flex min-h-[3.2em] items-start gap-3 border-t border-mist pt-4 font-mono text-[12.5px] leading-[1.6] text-slate sm:min-h-0 sm:text-[13.5px]">
+      <span className="shrink-0 text-ink">seen just now</span>
+      <Typed lines={SEEN} loop speed={22} hold={2200} render={seenLine} className="whitespace-pre-wrap" />
+    </p>
+  );
 
-        <h1 className="display text-[clamp(44px,8.4vw,112px)]">
-          <WordReveal text="Every API request," className="block" wordClassName="lit" delay={0.1} />
-          <WordReveal text="in focus." className="block text-lens" delay={0.3} />
-        </h1>
+  const shot = (
+    <Shot src="/shots/traffic.png" alt="The APILens traffic page for a demo project: request volume, error rate, latency and the busiest endpoints over the last 24 hours" url="app.apilens.ai/project/storefront/traffic" priority />
+  );
 
-        <motion.p
-          initial={reduced ? false : { opacity: 0, y: 12, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 1, ease: EASE, delay: 0.55 }}
-          className="lede mt-7 max-w-[620px]"
-        >
-          APILens captures every request with its body, trace and error, makes any field searchable, and shows what
-          each endpoint and LLM call costs you. Open source, and one command to self-host.
-        </motion.p>
+  if (reduced) {
+    return (
+      <>
+        <section className="wrap relative pb-16 pt-32">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+            <div>{copy}</div>
+            <Eagle on="light" size={560} priority className="mx-auto h-auto w-[min(80vw,560px)]" />
+          </div>
+          <div className="mt-12">{seen}</div>
+        </section>
+        <section data-tone="night" className="night py-20">
+          <div className="wrap">{shot}</div>
+        </section>
+      </>
+    );
+  }
 
+  return (
+    <section ref={section} className="relative h-[260vh]">
+      <div ref={stage} data-tone={night ? "night" : undefined} className="sticky top-0 h-[100svh] overflow-hidden">
+        {/* The eagle. It scales about its eye, and the eye travels to the middle of the screen. */}
         <motion.div
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.7 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-3"
+          ref={box}
+          style={{ x, y, scale, opacity: eagleOpacity, transformOrigin: `${EYE.x * 100}% ${EYE.y * 100}%` }}
+          className="absolute bottom-[4svh] right-[-14vw] aspect-square w-[min(92vw,54svh)] will-change-transform sm:right-[-6vw] lg:bottom-auto lg:right-[-2vw] lg:top-[9svh] lg:w-[min(56vw,86svh)]"
         >
-          <a href={SIGNUP_URL} className="btn btn-primary">
-            Start free <span className="arrow">→</span>
-          </a>
-          <a href={GITHUB_URL} className="btn btn-ghost">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z" />
-            </svg>
-            Star on GitHub
-          </a>
+          <motion.div style={{ x: px, y: py }} initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: EASE, delay: 0.1 }} className="h-full w-full">
+            <Eagle on="light" size={900} priority className="h-full w-full select-none" />
+          </motion.div>
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: pupil, scale: pupilScale, left: `${EYE.x * 100}%`, top: `${EYE.y * 100}%` }}
+            className="absolute -ml-[3.7%] -mt-[3.7%] aspect-square w-[7.4%] rounded-full bg-night"
+          />
         </motion.div>
-        <motion.p
-          initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1 }}
-          className="mt-5 font-mono text-[12px] text-ink-3"
-        >
-          pip install apilenss · npm i apilens-js-sdk · or any OpenTelemetry exporter
-        </motion.p>
-      </motion.div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
-      <style>{"@keyframes spin{to{transform:rotate(360deg)}}"}</style>
+        <motion.div style={{ opacity: copyOpacity, y: copyY }} className="wrap relative flex h-full flex-col justify-between pb-6 pt-24 lg:pt-28">
+          <div className="lg:mt-[6svh] lg:max-w-[62%]">{copy}</div>
+          <div className="relative">
+            <div className="hidden lg:block">
+              <Note style={{ right: "41%", bottom: "calc(100% + 22svh)", fontSize: 34 }} delay={1.5} rotate={-5}>
+                sees every request
+              </Note>
+              <Mark shape="arrow" style={{ right: "32%", bottom: "calc(100% + 26svh)", width: 120, height: 150 }} delay={2.3} />
+            </div>
+            {seen}
+          </div>
+        </motion.div>
+
+        <motion.div aria-hidden="true" style={{ opacity: veil }} className="pointer-events-none absolute inset-0 bg-night" />
+
+        {/* The other side of the eye. */}
+        <motion.div style={{ opacity: shotOpacity }} className="night pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-transparent px-[4vw] pt-14">
+          <p className="head mb-[3svh] text-center text-[clamp(26px,3.4vw,52px)]">
+            This is what it <em>sees.</em>
+          </p>
+          <motion.div style={{ scale: shotScale, y: shotY }} className="w-[min(1240px,92vw,calc((100svh-230px)*1.6))]">
+            {shot}
+          </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }

@@ -1,64 +1,139 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { useEffect, useState } from "react";
 import { DOCS_URL, GITHUB_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
-import { Logo } from "./logo";
+import { Wordmark } from "./brand";
 
 const LINKS = [
-  { label: "Product", href: "#product" },
-  { label: "Open source", href: "#open-source" },
-  { label: "Pricing", href: "#pricing" },
+  { label: "Product", href: "/#product" },
+  { label: "Install", href: "/#install" },
+  { label: "Open source", href: "/#open-source" },
+  { label: "Pricing", href: "/#pricing" },
   { label: "Docs", href: DOCS_URL },
 ];
 
-/** A transparent bar that condenses into a glass capsule once the page scrolls. */
+/** True while a Night section sits under the bar, so the bar can match it. */
+function nightAt(y: number) {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-tone='night']")) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= y && r.bottom > y) return true;
+  }
+  return false;
+}
+
+/**
+ * A plain bar: it steps aside while you read down, returns when you scroll up,
+ * and takes the colour of the section beneath it.
+ */
 export function Nav() {
   const { scrollY } = useScroll();
-  const [solid, setSolid] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 24));
+  const [hidden, setHidden] = useState(false);
+  const [top, setTop] = useState(true);
+  const [night, setNight] = useState(false);
+  const [open, setOpen] = useState(false);
 
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setTop(y < 8);
+    setHidden(y > 120 && y > prev);
+    setNight(nightAt(28));
+  });
+
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
+
+  const dark = night && !open;
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-3">
-      <motion.nav
-        aria-label="Main"
-        animate={{
-          maxWidth: solid ? 980 : 1200,
-          backgroundColor: solid ? "rgba(8,11,16,0.72)" : "rgba(8,11,16,0)",
-          borderColor: solid ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0)",
-          paddingTop: solid ? 8 : 14,
-          paddingBottom: solid ? 8 : 14,
-        }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="flex w-full items-center justify-between rounded-full border px-4 backdrop-blur-xl"
-      >
-        <Link href="/" aria-label="APILens home" className="pl-1">
-          <Logo />
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,color] duration-300 ${
+        hidden && !open ? "-translate-y-full" : ""
+      } ${dark ? "text-snow" : "text-ink"} ${
+        top && !open ? "border-b border-transparent" : dark ? "border-b border-night-line bg-night" : "border-b border-mist bg-paper"
+      }`}
+    >
+      <nav aria-label="Main" className="wrap flex h-16 items-center justify-between">
+        <Link href="/" aria-label="APILens home" onClick={() => setOpen(false)}>
+          <Wordmark on={dark ? "dark" : "light"} height={15} />
         </Link>
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-8 text-[15px] md:flex">
           {LINKS.map((l) => (
             <li key={l.label}>
-              <a href={l.href} className="rounded-full px-3.5 py-2 text-[14px] text-ink-2 transition-colors hover:text-ink">
+              <a href={l.href} className="opacity-70 transition-opacity hover:opacity-100">
                 {l.label}
               </a>
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
-          <a href={GITHUB_URL} aria-label="APILens on GitHub" className="hidden rounded-full p-2 text-ink-2 transition-colors hover:text-ink sm:block">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-            </svg>
+        <div className="flex items-center gap-5 text-[15px]">
+          <a href={GITHUB_URL} className="hidden opacity-70 transition-opacity hover:opacity-100 lg:block">
+            GitHub
           </a>
-          <a href={LOGIN_URL} className="hidden px-3 text-[14px] text-ink-2 transition-colors hover:text-ink sm:block">
+          <a href={LOGIN_URL} className="hidden opacity-70 transition-opacity hover:opacity-100 sm:block">
             Sign in
           </a>
-          <a href={SIGNUP_URL} className="btn btn-primary !h-9 !px-4 !text-[14px]">
+          <a
+            href={SIGNUP_URL}
+            className={`hidden h-9 items-center rounded-full px-4 font-medium transition-colors sm:inline-flex ${
+              dark ? "bg-snow text-night hover:bg-indigo-light" : "bg-ink text-white hover:bg-indigo"
+            }`}
+          >
             Start free
           </a>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => setOpen(!open)}
+            className="-mr-2 flex h-11 w-11 items-center justify-center md:hidden"
+          >
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+            <span aria-hidden="true" className="relative block h-3 w-6">
+              <span className={`absolute left-0 h-[1.5px] w-6 bg-current transition-transform duration-300 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
+              <span className={`absolute left-0 h-[1.5px] w-6 bg-current transition-transform duration-300 ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+            </span>
+          </button>
         </div>
-      </motion.nav>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-x-0 top-16 h-[calc(100dvh-64px)] overflow-y-auto bg-paper md:hidden"
+          >
+            <ul className="wrap pt-6">
+              {[...LINKS, { label: "GitHub", href: GITHUB_URL }, { label: "Sign in", href: LOGIN_URL }].map((l, i) => (
+                <motion.li
+                  key={l.label}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.04 * i, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                  className="border-b border-mist"
+                >
+                  <a href={l.href} onClick={() => setOpen(false)} className="head block py-4 text-[34px]">
+                    {l.label}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+            <div className="wrap pb-10 pt-8">
+              <a href={SIGNUP_URL} className="btn btn-ink w-full justify-center">
+                Start free
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

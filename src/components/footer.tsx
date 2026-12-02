@@ -1,13 +1,13 @@
 import { CONTACT_URL, DOCS_URL, GITHUB_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
-import { Logo } from "./logo";
+import { Wordmark } from "./brand";
 
 const COLS = [
   {
     title: "Product",
     links: [
-      ["How it works", "#product"],
-      ["AI calls", "#ai"],
-      ["Pricing", "#pricing"],
+      ["How it works", "/#product"],
+      ["Install", "/#install"],
+      ["Pricing", "/#pricing"],
       ["Sign in", LOGIN_URL],
       ["Start free", SIGNUP_URL],
     ],
@@ -17,7 +17,7 @@ const COLS = [
     links: [
       ["Documentation", DOCS_URL],
       ["GitHub", GITHUB_URL],
-      ["Self-hosting", "#open-source"],
+      ["Self-hosting", "/#open-source"],
     ],
   },
   {
@@ -32,19 +32,19 @@ const COLS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto grid max-w-[1180px] grid-cols-[1.4fr_repeat(3,1fr)] gap-10 px-6 py-16 max-md:grid-cols-2">
-        <div className="max-md:col-span-2">
-          <Logo />
-          <p className="mt-4 max-w-[280px] text-[14px] leading-6 text-ink-3">Open-source API observability. Every request, in focus.</p>
+    <footer data-tone="night" className="night">
+      <div className="wrap grid grid-cols-2 gap-x-10 gap-y-12 py-16 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+        <div className="col-span-2 md:col-span-1">
+          <Wordmark on="dark" height={18} />
+          <p className="mt-5 max-w-[260px] text-[15px] leading-[1.5] text-snow-2">Open-source API observability. Nothing gets past it.</p>
         </div>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h3 className="text-[13px] font-medium text-ink">{c.title}</h3>
+            <h3 className="text-[14px] font-medium">{c.title}</h3>
             <ul className="mt-4 space-y-2.5">
               {c.links.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href} className="text-[14px] text-ink-3 transition-colors hover:text-ink">
+                  <a href={href} className="text-[15px] text-snow-2 transition-colors hover:text-snow">
                     {label}
                   </a>
                 </li>
@@ -53,9 +53,9 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-4 border-t border-line px-6 py-6 text-[12px] text-ink-3">
+      <div className="wrap flex flex-wrap justify-between gap-3 border-t border-night-line py-6 font-mono text-[12px] text-snow-2">
         <span>© {new Date().getFullYear()} APILens</span>
-        <span className="font-mono">MIT licensed · Made for people who read their logs</span>
+        <span>MIT licensed</span>
       </div>
     </footer>
   );

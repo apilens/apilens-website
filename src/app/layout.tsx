@@ -1,27 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import { Geist, Geist_Mono, Nanum_Pen_Script, Newsreader } from "next/font/google";
 import "./globals.css";
 
-const geist = Geist({
+const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
+const geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-geist-mono" });
+// Headlines. The optical-size axis keeps the big sizes sharp and the small ones sturdy.
+const newsreader = Newsreader({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-geist",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
 });
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-geist-mono",
-});
+// The pen used for notes written over the product photos.
+const pen = Nanum_Pen_Script({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-pen" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://apilens.ai"),
-  title: "APILens · Every API request, in focus",
+  title: "APILens · Nothing gets past it",
   description:
-    "Open-source API observability. Capture every request with its body, trace and error, search any field, and see what each endpoint and LLM call costs. Self-host in one command or use APILens Cloud.",
+    "Open-source API observability. APILens records every request your API serves with its body, trace and error, so you can search any field and see what broke, for whom and why. Self-host one binary or use APILens Cloud.",
   openGraph: {
-    title: "APILens · Every API request, in focus",
+    title: "APILens · Nothing gets past it",
     description: "Open-source API observability: every request, body, trace and error, searchable by any field.",
     url: "https://apilens.ai",
     siteName: "APILens",
@@ -30,15 +30,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070a",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
-      <body>
-        <SmoothScroll>{children}</SmoothScroll>
-      </body>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${pen.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

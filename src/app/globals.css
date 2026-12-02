@@ -1,320 +1,204 @@
 @import "tailwindcss";
 
-/* ── Tokens ─────────────────────────────────────────────────────────────── */
-
+/* APILens brand kit v1.0: Paper, Ink and one accent, Lens Indigo. */
 :root {
-  --bg: #05070a;
-  --bg-1: #080b10;
-  --bg-2: #0c1016;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.12);
-  --ink: #eef2f6;
-  --ink-2: #a3adba;
-  --ink-3: #66717f;
-  --lens: #5eead4;
-  --lens-2: #22d3ee;
-  --ok: #4ade80;
-  --warn: #f5b84b;
-  --err: #fb7185;
-  --get: #7dd3fc;
-  --post: #86efac;
-  --put: #fcd34d;
-  --del: #fda4af;
+  --paper: #ffffff;
+  --paper-2: #f5f6f8;
+  --ink: #0d1117;
+  --slate: #556070;
+  --mist: #dde2e9;
+  --indigo: #5b4bff;
+  --indigo-ink: #4a3ae6;
+  --indigo-light: #8d82ff;
+  --indigo-mist: #c9c4ff;
+  --night: #0b0b0d;
+  --night-2: #131316;
+  --snow: #f2f2f5;
+  --snow-2: #a3a6b0;
+  --night-line: #26262c;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist);
-  --font-mono: var(--font-geist-mono);
-  --color-bg: var(--bg);
-  --color-bg-1: var(--bg-1);
-  --color-bg-2: var(--bg-2);
-  --color-line: var(--line);
-  --color-line-2: var(--line-2);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
   --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-ink-3: var(--ink-3);
-  --color-lens: var(--lens);
-  --color-lens-2: var(--lens-2);
-  --color-ok: var(--ok);
-  --color-warn: var(--warn);
-  --color-err: var(--err);
+  --color-slate: var(--slate);
+  --color-mist: var(--mist);
+  --color-indigo: var(--indigo);
+  --color-indigo-ink: var(--indigo-ink);
+  --color-indigo-light: var(--indigo-light);
+  --color-indigo-mist: var(--indigo-mist);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-snow: var(--snow);
+  --color-snow-2: var(--snow-2);
+  --color-night-line: var(--night-line);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-hand: var(--font-pen), cursive;
 }
-
-/* ── Base (layered, so Tailwind utilities win over it) ─────────────────── */
 
 @layer base {
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 80px;
+  }
+  body {
+    margin: 0;
+    overflow-x: clip;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  ::selection {
+    background: var(--indigo);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--indigo);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 }
 
-html {
-  background: var(--bg);
-  color-scheme: dark;
+/* Sections on Night flip the text colours for everything inside them. */
+.night {
+  background: var(--night);
+  color: var(--snow);
 }
 
-/* Lenis owns smooth scrolling; native smooth scroll would fight it. */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 56px);
 }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overflow-x: clip;
-}
-
-::selection {
-  background: rgba(94, 234, 212, 0.25);
-  color: #fff;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--lens);
-  outline-offset: 3px;
-  border-radius: 6px;
-}
-
-}
-
-/* ── Type ───────────────────────────────────────────────────────────────── */
-
-.display {
-  font-weight: 560;
-  letter-spacing: -0.035em;
-  line-height: 1;
+/* Headlines: Newsreader, set tight like a broadsheet. */
+.head {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 0.98;
   text-wrap: balance;
 }
-
-.eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--lens);
+.head em {
+  font-style: italic;
+  letter-spacing: -0.02em;
 }
 
-.lede {
-  color: var(--ink-2);
-  font-size: clamp(16px, 1.35vw, 19px);
-  line-height: 1.6;
-  letter-spacing: -0.01em;
+.label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--slate);
+}
+.night .label {
+  color: var(--snow-2);
 }
 
-/* Text lit by the lens: bright at the top, falling to grey. */
-.lit {
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 40%, #9aa6b4 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.body-lg {
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.5;
+  color: var(--slate);
+  text-wrap: pretty;
+}
+.night .body-lg {
+  color: var(--snow-2);
 }
 
-/* ── Surfaces ───────────────────────────────────────────────────────────── */
-
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+/* The pen: notes written on the page in Indigo. */
+.hand {
+  font-family: var(--font-hand);
+  color: var(--indigo-ink);
+  line-height: 1;
 }
-
-.hairline-grid {
-  background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+.night .hand {
+  color: var(--indigo-light);
 }
-
-.panel {
-  background: linear-gradient(180deg, rgba(20, 26, 35, 0.82), rgba(10, 13, 18, 0.92));
-  border: 1px solid var(--line-2);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 30px 80px -20px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-/* A card whose border and surface follow the cursor (--mx, --my set in JS). */
-.spot {
-  position: relative;
-  isolation: isolate;
-  background: var(--bg-1);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.spot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -20%), rgba(94, 234, 212, 0.08), transparent 60%);
-  opacity: var(--spot-o, 0);
-  transition: opacity 0.4s var(--ease-out);
-}
-.spot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, -20%), rgba(94, 234, 212, 0.55), transparent 60%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: var(--spot-o, 0);
-  transition: opacity 0.4s var(--ease-out);
-  pointer-events: none;
-}
-.spot:hover {
-  --spot-o: 1;
-}
-
-/* ── Controls ───────────────────────────────────────────────────────────── */
 
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px;
+  gap: 10px;
+  height: 48px;
+  padding-inline: 22px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  transition:
-    background 0.3s var(--ease-out),
-    border-color 0.3s var(--ease-out),
-    color 0.3s var(--ease-out),
-    box-shadow 0.3s var(--ease-out);
   white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
-.btn-primary {
+.btn-ink {
   background: var(--ink);
-  color: #05070a;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 8px 30px -8px rgba(94, 234, 212, 0.55);
+  color: #fff;
 }
-.btn-primary:hover {
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.4),
-    0 10px 40px -6px rgba(94, 234, 212, 0.75);
+.btn-ink:hover {
+  background: var(--indigo);
 }
-.btn-ghost {
-  border: 1px solid var(--line-2);
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.02);
+.btn-line {
+  border: 1px solid var(--ink);
 }
-.btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.05);
+.btn-line:hover {
+  background: var(--ink);
+  color: #fff;
 }
-.btn .arrow {
-  transition: transform 0.3s var(--ease-out);
+.night .btn-ink {
+  background: var(--snow);
+  color: var(--night);
 }
-.btn:hover .arrow {
-  transform: translateX(3px);
+.night .btn-ink:hover {
+  background: var(--indigo-light);
 }
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 500;
+.night .btn-line {
+  border-color: var(--snow-2);
+}
+.night .btn-line:hover {
+  background: var(--snow);
+  color: var(--night);
+}
+.btn .arr {
+  transition: transform 0.25s var(--ease-out);
+}
+.btn:hover .arr {
+  transform: translateX(4px);
 }
 
-/* ── Motion helpers ─────────────────────────────────────────────────────── */
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--mist);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
 }
-.marquee-track {
-  animation: marquee 48s linear infinite;
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
-@keyframes caret {
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--indigo);
+  animation: blink 1.05s steps(1) infinite;
+}
+@keyframes blink {
   50% {
     opacity: 0;
   }
 }
-.caret {
-  display: inline-block;
-  width: 7px;
-  height: 1.1em;
-  margin-left: 1px;
-  vertical-align: -2px;
-  background: var(--lens);
-  animation: caret 1s steps(1) infinite;
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgba(74, 222, 128, 0);
-  }
-}
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 99px;
-  background: var(--ok);
-  animation: pulse-dot 2s var(--ease-in-out) infinite;
-}
-
-@keyframes beam {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -400;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  .caret {
+    animation: none;
   }
 }

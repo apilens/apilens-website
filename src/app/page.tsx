@@ -1,14 +1,13 @@
-import { Architecture } from "@/components/architecture";
-import { Bento } from "@/components/bento";
-import { FinalCta } from "@/components/final-cta";
-import { FocusStory } from "@/components/focus-story";
+import { Closing } from "@/components/closing";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/hero";
 import { Install } from "@/components/install";
-import { Marquee } from "@/components/marquee";
+import { Ledger } from "@/components/ledger";
 import { Nav } from "@/components/nav";
+import { OpenSource } from "@/components/open-source";
 import { Pricing } from "@/components/pricing";
-import { ProductShot } from "@/components/product-shot";
+import { Story } from "@/components/story";
+import { Ticker } from "@/components/ticker";
 
 export default function Home() {
   return (
@@ -16,14 +15,13 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <ProductShot />
-        <Marquee />
-        <FocusStory />
-        <Bento />
+        <Story />
+        <Ticker />
+        <Ledger />
         <Install />
-        <Architecture />
+        <OpenSource />
         <Pricing />
-        <FinalCta />
+        <Closing />
       </main>
       <Footer />
     </>

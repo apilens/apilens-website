@@ -1,11 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { DOCS_URL } from "@/lib/links";
-import { Reveal } from "./reveal";
+import { Mark, Note } from "./annotate";
+import { Typed } from "./typed";
 
-type Tab = { key: string; label: string; install: string; file: string; code: string[] };
+type Tab = { key: string; label: string; install: string; file: string; code: string };
 
 const TABS: Tab[] = [
   {
@@ -13,159 +13,158 @@ const TABS: Tab[] = [
     label: "FastAPI",
     install: "pip install 'apilenss[fastapi]'",
     file: "main.py",
-    code: [
-      "from fastapi import FastAPI",
-      "from apilens.fastapi import ApiLensMiddleware",
-      "",
-      "app = FastAPI()",
-      'app.add_middleware(ApiLensMiddleware, api_key="apilens_…", app_id="orders-api")',
-    ],
+    code: `from fastapi import FastAPI
+from apilens.fastapi import ApiLensMiddleware
+
+app = FastAPI()
+app.add_middleware(ApiLensMiddleware, api_key="apilens_…", app_id="checkout-api")`,
   },
   {
     key: "django",
     label: "Django",
     install: "pip install 'apilenss[django]'",
     file: "settings.py",
-    code: [
-      "MIDDLEWARE = [",
-      '    "apilens.django.ApiLensMiddleware",',
-      "    # …your middleware",
-      "]",
-      'APILENS_API_KEY = "apilens_…"',
-    ],
+    code: `MIDDLEWARE = [
+    "apilens.django.ApiLensMiddleware",
+    # …your middleware
+]
+APILENS_API_KEY = "apilens_…"`,
   },
   {
     key: "express",
     label: "Express",
     install: "npm install apilens-js-sdk",
     file: "server.ts",
-    code: [
-      'import express from "express";',
-      'import { useApiLens } from "apilens-js-sdk/express";',
-      "",
-      "const app = express();",
-      'useApiLens(app, { apiKey: "apilens_…", appId: "orders-api" });',
-    ],
+    code: `import express from "express";
+import { useApiLens } from "apilens-js-sdk/express";
+
+const app = express();
+useApiLens(app, { apiKey: "apilens_…", appId: "catalog-api" });`,
   },
   {
     key: "spring",
     label: "Spring Boot",
     install: "implementation 'ai.apilens:apilens-java-sdk'",
     file: "application.properties",
-    code: ["apilens.api-key=${APILENS_API_KEY}", "apilens.app-id=orders-api"],
+    code: `apilens.api-key=\${APILENS_API_KEY}
+apilens.app-id=accounts-api`,
   },
   {
     key: "otel",
     label: "OpenTelemetry",
     install: "# no SDK needed",
     file: ".env",
-    code: ["OTEL_EXPORTER_OTLP_ENDPOINT=https://ingest.apilens.ai/otlp", "OTEL_EXPORTER_OTLP_HEADERS=x-api-key=apilens_…"],
+    code: `OTEL_EXPORTER_OTLP_ENDPOINT=https://ingest.apilens.ai/otlp
+OTEL_EXPORTER_OTLP_HEADERS=x-api-key=apilens_…`,
   },
 ];
 
-function tint(line: string) {
-  // Light-touch highlighting: strings, keywords, comments.
-  if (line.trim().startsWith("#")) return <span className="text-ink-3">{line}</span>;
-  const parts = line.split(/("[^"]*")/g);
-  return parts.map((p, i) =>
-    p.startsWith('"') ? (
-      <span key={i} className="text-[#fcd34d]">
-        {p}
+function tint(text: string) {
+  // Strings and comments only: enough to read as code, quiet enough to stay on brand.
+  return text.split(/("[^"\n]*"?|#[^\n]*)/g).map((part, i) =>
+    part.startsWith('"') ? (
+      <span key={i} className="text-indigo-light">
+        {part}
+      </span>
+    ) : part.startsWith("#") ? (
+      <span key={i} className="text-snow-2">
+        {part}
       </span>
     ) : (
-      <span key={i}>
-        {p.split(/\b(from|import|const)\b/g).map((w, j) =>
-          ["from", "import", "const"].includes(w) ? (
-            <span key={j} className="text-[#c4b5fd]">
-              {w}
-            </span>
-          ) : (
-            w
-          ),
-        )}
-      </span>
+      part
     ),
   );
 }
 
+/** The whole integration, typed out in front of you. */
 export function Install() {
-  const [tab, setTab] = useState(TABS[0]);
+  const [key, setKey] = useState(TABS[0].key);
   const [copied, setCopied] = useState(false);
+  const [typed, setTyped] = useState(false);
+  const tab = TABS.find((t) => t.key === key) ?? TABS[0];
+  const lines = tab.code.split("\n").length;
 
   return (
-    <section aria-labelledby="install" className="mx-auto grid max-w-[1180px] grid-cols-[1fr_1.3fr] items-center gap-16 px-6 py-28 max-lg:grid-cols-1">
-      <Reveal>
-        <p className="eyebrow">Two minutes to first request</p>
-        <h2 id="install" className="display mt-4 text-[clamp(36px,4.6vw,58px)]">
-          One line in your app. No agent, no sidecar.
-        </h2>
-        <p className="lede mt-5 max-w-[460px]">
-          Add the middleware, deploy, and requests appear in seconds. Capture runs on a background thread with a bounded queue,
-          so APILens can never slow down or break your API.
-        </p>
-        <a href={DOCS_URL} className="btn btn-ghost mt-8">
-          Read the quickstart <span className="arrow">→</span>
-        </a>
-      </Reveal>
+    <section id="install" aria-labelledby="install-h" className="bg-paper-2">
+      <div className="wrap grid items-start gap-x-16 gap-y-12 py-[clamp(80px,11vw,170px)] lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <p className="label">Install</p>
+          <h2 id="install-h" className="head mt-5 text-[clamp(40px,5.4vw,84px)]">
+            Two lines. Then it <em>watches.</em>
+          </h2>
+          <p className="body-lg mt-6 max-w-[440px]">
+            Add the middleware and deploy. Routes, consumers, traces and errors are picked up from your framework; there is nothing to
+            annotate and no agent to run.
+          </p>
+          <a href={DOCS_URL} className="link mt-7 inline-block text-[16px] font-medium">
+            Every framework in the docs →
+          </a>
+        </div>
 
-      <Reveal delay={0.1}>
-        <div className="panel overflow-hidden rounded-[20px]">
-          <div role="tablist" aria-label="Framework" className="flex gap-1 overflow-x-auto border-b border-line p-2">
+        <div className="relative">
+          <div role="tablist" aria-label="Framework" className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
             {TABS.map((t) => (
               <button
                 key={t.key}
+                type="button"
                 role="tab"
-                aria-selected={t.key === tab.key}
-                onClick={() => setTab(t)}
-                className={`relative whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] transition-colors ${
-                  t.key === tab.key ? "text-ink" : "text-ink-3 hover:text-ink-2"
-                }`}
+                aria-selected={t.key === key}
+                onClick={() => {
+                  setKey(t.key);
+                  setTyped(false);
+                  setCopied(false);
+                }}
+                className={`border-b pb-1.5 transition-colors ${t.key === key ? "border-ink text-ink" : "border-transparent text-slate hover:text-ink"}`}
               >
-                {t.key === tab.key ? (
-                  <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-lg bg-white/[0.07]" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
-                ) : null}
-                <span className="relative">{t.label}</span>
+                {t.label}
               </button>
             ))}
           </div>
-          <div className="border-b border-line px-5 py-3 font-mono text-[12.5px]">
-            <div className="flex items-center justify-between gap-3">
-              <span className="truncate">
-                <span className="text-ink-3">$ </span>
+
+          <div className="night mt-6 overflow-hidden rounded-[14px] font-mono text-[13px] leading-[1.75] sm:text-[14px]">
+            <div className="flex items-center justify-between border-b border-night-line px-5 py-3 text-snow-2">
+              <span>
+                <span className="select-none text-indigo-light">$ </span>
                 {tab.install}
               </span>
               <button
+                type="button"
                 onClick={() => {
-                  navigator.clipboard?.writeText(tab.install).then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1400);
-                  });
+                  void navigator.clipboard?.writeText(tab.code);
+                  setCopied(true);
                 }}
-                className="shrink-0 rounded-md border border-line-2 px-2 py-1 text-[11px] text-ink-2 hover:text-ink"
+                className="ml-4 shrink-0 text-[12px] transition-colors hover:text-snow"
               >
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-          </div>
-          <div className="relative min-h-[220px] px-5 py-4 font-mono text-[13px] leading-7">
-            <div className="mb-2 text-[11px] text-ink-3">{tab.file}</div>
-            <AnimatePresence mode="wait">
-              <motion.pre
-                key={tab.key}
-                initial={{ opacity: 0, y: 8, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -6, filter: "blur(6px)" }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="overflow-x-auto whitespace-pre text-ink"
-              >
-                {tab.code.map((l, i) => (
-                  <div key={i}>{l ? tint(l) : " "}</div>
+            <div className="flex overflow-x-auto px-5 py-5">
+              <span aria-hidden="true" className="mr-5 select-none text-right text-[#4a4a55]">
+                {Array.from({ length: lines }, (_, i) => (
+                  <span key={i} className="block">
+                    {i + 1}
+                  </span>
                 ))}
-              </motion.pre>
-            </AnimatePresence>
+              </span>
+              <pre className="m-0 min-h-[8.75em] font-mono">
+                <code>
+                  <Typed key={tab.key} lines={[tab.code]} speed={13} render={tint} onDone={() => setTyped(true)} />
+                </code>
+              </pre>
+            </div>
+            <div className="border-t border-night-line px-5 py-2.5 text-[12px] text-snow-2">{tab.file}</div>
           </div>
+
+          {typed && (
+            <div className="hidden xl:block">
+              <Mark shape="arrow" flip="x" style={{ right: -92, bottom: 62, width: 84, height: 64 }} delay={0.1} />
+              <Note style={{ right: -150, bottom: 132, fontSize: 30 }} delay={0.7} rotate={4}>
+                that is all of it
+              </Note>
+            </div>
+          )}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }
