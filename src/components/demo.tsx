@@ -18,7 +18,7 @@ export function Demo({
   url,
   cues = [],
   steps = [],
-  priority,
+  rate = 1.4,
   className,
 }: {
   name: string;
@@ -26,7 +26,8 @@ export function Demo({
   url: string;
   cues?: Cue[];
   steps?: Step[];
-  priority?: boolean;
+  /** Playback speed. Recordings are made at a human pace and shown a little faster. */
+  rate?: number;
   className?: string;
 }) {
   const reduced = useReducedMotion();
@@ -41,12 +42,14 @@ export function Demo({
   useEffect(() => {
     const v = video.current;
     if (!v || reduced) return;
+    v.defaultPlaybackRate = rate;
+    v.playbackRate = rate;
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) v.play().catch(() => {});
         else v.pause();
       },
-      { threshold: 0.35 },
+      { threshold: 0.15 },
     );
     // Watch the frame, not the video: the video grows past its frame when the camera moves in.
     if (frame.current) io.observe(frame.current);
@@ -73,7 +76,7 @@ export function Demo({
       io.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [cues, steps, reduced]);
+  }, [cues, steps, rate, reduced]);
 
   const z = cue >= 0 ? cues[cue].z : 1;
   return (
@@ -97,8 +100,8 @@ export function Demo({
             loop
             playsInline
             controls={reduced ?? false}
-            preload={priority ? "auto" : "metadata"}
-            className="block h-full w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+            preload="auto"
+            className="block h-full w-full transition-transform duration-[600ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
             style={{ transform: `scale(${z})`, transformOrigin: `${origin.x * 100}% ${origin.y * 100}%` }}
           />
         </div>

@@ -76,11 +76,11 @@ export function Pricing() {
         <div>
           <p className="label">Pricing</p>
           <h2 id="pricing-h" className="head mt-5 max-w-[820px] text-[clamp(40px,5.4vw,84px)]">
-            Pay for the requests you <em>keep.</em>
+            No per-seat bill. No per-host bill. No <em>surprise</em> bill.
           </h2>
           <p className="body-lg mt-6 max-w-[600px]">
-            Metrics are unlimited on every plan. You pay only for requests stored with their full detail, so sampling lowers the bill
-            without blurring a single chart. Seats, projects and single sign-on are never extra.
+            You pay for one thing: requests stored with their full detail. Metrics are unlimited on every plan, so sampling lowers the
+            bill without blurring a single chart, and seats, projects and single sign-on are never extra.
           </p>
         </div>
         <div role="group" aria-label="Billing period" className="flex gap-6 text-[15px]">

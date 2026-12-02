@@ -42,7 +42,7 @@ const LABELS: { x: number; y: number; text: string; size: number; at: number; an
 
 function Sketch() {
   const ref = useRef<SVGSVGElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -25% 0px" });
+  const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
   const reduced = useReducedMotion();
   const on = inView || reduced;
   return (
@@ -64,7 +64,7 @@ function Sketch() {
           strokeWidth={2.2}
           initial={reduced ? false : { pathLength: 0, opacity: 0 }}
           animate={on ? { pathLength: 1, opacity: 1 } : undefined}
-          transition={{ pathLength: { duration: s.dur ?? 0.7, delay: s.at, ease: [0.6, 0, 0.3, 1] }, opacity: { duration: 0.01, delay: s.at } }}
+          transition={{ pathLength: { duration: (s.dur ?? 0.7) * 0.6, delay: s.at * 0.45, ease: [0.6, 0, 0.3, 1] }, opacity: { duration: 0.01, delay: s.at * 0.45 } }}
         />
       ))}
       {LABELS.map((l) => (
@@ -78,7 +78,7 @@ function Sketch() {
           style={{ fontFamily: "var(--font-pen), cursive" }}
           initial={reduced ? false : { opacity: 0 }}
           animate={on ? { opacity: 1 } : undefined}
-          transition={{ duration: 0.5, delay: l.at }}
+          transition={{ duration: 0.3, delay: l.at * 0.45 }}
         >
           {l.text}
         </motion.text>
@@ -98,12 +98,12 @@ export function OpenSource() {
             One binary. <em>Your</em> servers.
           </h2>
           <p className="body-lg mt-6 max-w-[480px]">
-            The APILens you host is the APILens we host: the same code, every feature, no licence key. Request bodies never have to
-            leave your network.
+            Request bodies are exactly the data your security team will not send to a vendor. So keep them: the APILens you host is
+            the APILens we host, the same code, every feature, no licence key.
           </p>
           <p className="mt-9 max-w-[480px] rounded-[12px] border border-night-line bg-night-2 px-5 py-4 font-mono text-[14px] text-snow">
             <span className="select-none text-indigo-light">$ </span>
-            <Typed lines={["docker compose up -d --wait"]} speed={48} />
+            <Typed lines={["docker compose up -d --wait"]} speed={28} />
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a href={GITHUB_URL} className="btn btn-ink">

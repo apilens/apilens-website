@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { DOCS_URL } from "@/lib/links";
-import { Mark, Note } from "./annotate";
 import { Typed } from "./typed";
 
 type Tab = { key: string; label: string; install: string; file: string; code: string };
@@ -80,21 +79,20 @@ function tint(text: string) {
 export function Install() {
   const [key, setKey] = useState(TABS[0].key);
   const [copied, setCopied] = useState(false);
-  const [typed, setTyped] = useState(false);
   const tab = TABS.find((t) => t.key === key) ?? TABS[0];
   const lines = tab.code.split("\n").length;
 
   return (
     <section id="install" aria-labelledby="install-h" className="bg-paper-2">
-      <div className="wrap grid items-start gap-x-16 gap-y-12 py-[clamp(80px,11vw,170px)] lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="wrap grid items-start gap-x-16 gap-y-12 py-[clamp(80px,11vw,170px)] lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div>
           <p className="label">Install</p>
           <h2 id="install-h" className="head mt-5 text-[clamp(40px,5.4vw,84px)]">
-            Two lines. Then it <em>watches.</em>
+            Two lines. Not a <em>two-week</em> rollout.
           </h2>
           <p className="body-lg mt-6 max-w-[440px]">
-            Add the middleware and deploy. Routes, consumers, traces and errors are picked up from your framework; there is nothing to
-            annotate and no agent to run.
+            No agent to run, no collector to size, no dashboards to build first. Add the middleware and deploy: routes, consumers,
+            traces and errors are picked up from your framework.
           </p>
           <a href={DOCS_URL} className="link mt-7 inline-block text-[16px] font-medium">
             Every framework in the docs →
@@ -111,7 +109,6 @@ export function Install() {
                 aria-selected={t.key === key}
                 onClick={() => {
                   setKey(t.key);
-                  setTyped(false);
                   setCopied(false);
                 }}
                 className={`border-b pb-1.5 transition-colors ${t.key === key ? "border-ink text-ink" : "border-transparent text-slate hover:text-ink"}`}
@@ -148,21 +145,13 @@ export function Install() {
               </span>
               <pre className="m-0 min-h-[8.75em] font-mono">
                 <code>
-                  <Typed key={tab.key} lines={[tab.code]} speed={13} render={tint} onDone={() => setTyped(true)} />
+                  <Typed key={tab.key} lines={[tab.code]} speed={7} render={tint} />
                 </code>
               </pre>
             </div>
             <div className="border-t border-night-line px-5 py-2.5 text-[12px] text-snow-2">{tab.file}</div>
           </div>
 
-          {typed && (
-            <div className="hidden xl:block">
-              <Mark shape="arrow" flip="x" style={{ right: -92, bottom: 62, width: 84, height: 64 }} delay={0.1} />
-              <Note style={{ right: -150, bottom: 132, fontSize: 30 }} delay={0.7} rotate={4}>
-                that is all of it
-              </Note>
-            </div>
-          )}
         </div>
       </div>
     </section>
