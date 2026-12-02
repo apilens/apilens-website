@@ -78,7 +78,7 @@ export default function TermsAndConditions() {
         </h1>
 
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
-          Welcome to ApiLens! These terms and conditions outline the rules and regulations for the use of ApiLens's Website.
+          Welcome to ApiLens! These terms and conditions outline the rules and regulations for the use of ApiLens&apos;s Website.
         </p>
 
         <h2
@@ -164,7 +164,7 @@ export default function TermsAndConditions() {
           No Warranties
         </h2>
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
-          This Website is provided "as is," with all faults, and ApiLens express no representations or warranties, of
+          This Website is provided &ldquo;as is,&rdquo; with all faults, and ApiLens express no representations or warranties, of
           any kind related to this Website or the materials contained on this Website.
         </p>
 
