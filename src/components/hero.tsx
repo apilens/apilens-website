@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
 import { Mark, Note } from "./annotate";
 import { EYE, Eagle } from "./brand";
-import { Shot } from "./shot";
+import { Demo } from "./demo";
 import { Typed } from "./typed";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -200,7 +200,12 @@ export function Hero() {
   }).current;
 
   const shot = (
-    <Shot src="/shots/traffic.png" alt="The APILens traffic page for a demo project: request volume, error rate, latency and the busiest endpoints over the last 24 hours" url="app.apilens.ai/project/storefront/traffic" priority />
+    <Demo
+      name="live"
+      label="Recording of the APILens traffic page: clicking checkout-api and then POST narrows 140,000 requests to that app and method, and the numbers and table follow at once"
+      url="app.apilens.ai/project/storefront/traffic"
+      priority
+    />
   );
   const about = (
     <p className="body-lg max-w-[520px]">
