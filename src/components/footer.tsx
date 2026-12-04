@@ -29,7 +29,7 @@ const COLS = [
   },
 ];
 
-/** No block of its own: the footer sits on the closing section's paper, and ends on the name, cut off by the page edge. */
+/** No block of its own: the footer sits on the closing section's paper, and ends on the name. */
 export function Footer() {
   return (
     <footer className="overflow-hidden bg-paper-2">
@@ -54,7 +54,7 @@ export function Footer() {
         <span>© {new Date().getFullYear()} APILens</span>
         <span>MIT licensed</span>
       </div>
-      <div aria-hidden="true" className="wrap">
+      <div aria-hidden="true" className="wrap pb-[clamp(18px,2.6vw,40px)] pt-2">
         <div className="bigname">
           <span>APILens</span>
         </div>

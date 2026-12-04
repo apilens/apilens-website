@@ -245,23 +245,20 @@
   }
 }
 
-/* The footer name: full width, and only its top half makes it onto the page. */
+/* The footer name: whole and full width, dark along the top and thinning out toward the baseline. */
 .bigname {
   container-type: inline-size;
-  overflow: hidden;
   user-select: none;
 }
 .bigname span {
   display: block;
-  /* Cap height is about 0.71em; the box keeps a little over half of it. */
-  height: 0.44em;
   font-size: 28.3cqw;
   font-weight: 600;
   line-height: 0.76;
   letter-spacing: -0.055em;
   white-space: nowrap;
   color: transparent;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 16%, transparent), color-mix(in srgb, var(--ink) 5%, transparent));
+  background: linear-gradient(to bottom, var(--ink) 4%, color-mix(in srgb, var(--ink) 55%, transparent) 38%, color-mix(in srgb, var(--ink) 7%, transparent) 96%);
   -webkit-background-clip: text;
   background-clip: text;
 }
