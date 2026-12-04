@@ -1,5 +1,4 @@
 import { CONTACT_URL, DOCS_URL, GITHUB_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
-import { LensMark } from "./lens-mark";
 
 const COLS = [
   {
@@ -30,7 +29,7 @@ const COLS = [
   },
 ];
 
-/** No block of its own: the footer sits on the closing section's paper, over the wordmark. */
+/** No block of its own: the footer sits on the closing section's paper, and ends on the name, cut off by the page edge. */
 export function Footer() {
   return (
     <footer className="overflow-hidden bg-paper-2">
@@ -55,8 +54,10 @@ export function Footer() {
         <span>© {new Date().getFullYear()} APILens</span>
         <span>MIT licensed</span>
       </div>
-      <div className="wrap pb-[clamp(20px,3vw,44px)]">
-        <LensMark />
+      <div aria-hidden="true" className="wrap">
+        <div className="bigname">
+          <span>APILens</span>
+        </div>
       </div>
     </footer>
   );

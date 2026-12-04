@@ -245,66 +245,23 @@
   }
 }
 
-/* The footer name: a ghost of itself, solid only inside the lens. */
-.lensmark {
+/* The footer name: full width, and only its top half makes it onto the page. */
+.bigname {
   container-type: inline-size;
-  --lx: 20%;
-  --ly: 50%;
-  --lr: clamp(30px, 7vw, 100px);
+  overflow: hidden;
+  user-select: none;
 }
-.lensmark .word {
-  font-family: var(--font-sans);
+.bigname span {
+  display: block;
+  /* Cap height is about 0.71em; the box keeps a little over half of it. */
+  height: 0.44em;
   font-size: 28.3cqw;
   font-weight: 600;
   line-height: 0.76;
   letter-spacing: -0.055em;
   white-space: nowrap;
-  color: var(--ink);
-}
-.lensmark .ghost {
   color: transparent;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 14%, transparent), color-mix(in srgb, var(--ink) 4%, transparent));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 16%, transparent), color-mix(in srgb, var(--ink) 5%, transparent));
   -webkit-background-clip: text;
   background-clip: text;
-}
-.lensmark .lit {
-  clip-path: circle(var(--lr) at var(--lx) var(--ly));
-}
-.lensmark .ring {
-  position: absolute;
-  left: var(--lx);
-  top: var(--ly);
-  width: calc(var(--lr) * 2);
-  height: calc(var(--lr) * 2);
-  margin: calc(var(--lr) * -1) 0 0 calc(var(--lr) * -1);
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  pointer-events: none;
-}
-.lensmark .tag {
-  position: absolute;
-  left: calc(var(--lx) + var(--lr) * 0.707);
-  top: calc(var(--ly) - var(--lr) * 0.707);
-  transform: translateY(-100%);
-  padding: 5px 9px;
-  border-radius: 4px 4px 4px 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: clamp(10px, 0.9vw, 12.5px);
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.lensmark[data-flip] .tag {
-  left: calc(var(--lx) - var(--lr) * 0.707);
-  transform: translate(-100%, -100%);
-  border-radius: 4px 4px 0 4px;
-}
-.lensmark[data-bad] .tag {
-  background: var(--indigo);
-  color: #fff;
-}
-.lensmark[data-bad] .ring {
-  border-color: var(--indigo);
-  border-width: 2.5px;
 }
