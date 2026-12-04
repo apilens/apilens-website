@@ -1,5 +1,5 @@
 import { CONTACT_URL, DOCS_URL, GITHUB_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
-import { Wordmark } from "./brand";
+import { LensMark } from "./lens-mark";
 
 const COLS = [
   {
@@ -30,21 +30,19 @@ const COLS = [
   },
 ];
 
+/** No block of its own: the footer sits on the closing section's paper, over the wordmark. */
 export function Footer() {
   return (
-    <footer data-tone="night" className="night">
-      <div className="wrap grid grid-cols-2 gap-x-10 gap-y-12 py-16 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <div className="col-span-2 md:col-span-1">
-          <Wordmark on="dark" height={18} />
-          <p className="mt-5 max-w-[260px] text-[15px] leading-[1.5] text-snow-2">Open-source API observability. Nothing gets past it.</p>
-        </div>
+    <footer className="overflow-hidden bg-paper-2">
+      <div className="wrap grid grid-cols-2 gap-x-10 gap-y-12 border-t border-mist py-14 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+        <p className="col-span-2 max-w-[260px] text-[15px] leading-[1.5] text-slate md:col-span-1">Open-source API observability. Nothing gets past it.</p>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <h3 className="text-[14px] font-medium">{c.title}</h3>
             <ul className="mt-4 space-y-2.5">
               {c.links.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href} className="text-[15px] text-snow-2 transition-colors hover:text-snow">
+                  <a href={href} className="text-[15px] text-slate transition-colors hover:text-ink">
                     {label}
                   </a>
                 </li>
@@ -53,9 +51,12 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="wrap flex flex-wrap justify-between gap-3 border-t border-night-line py-6 font-mono text-[12px] text-snow-2">
+      <div className="wrap flex flex-wrap justify-between gap-3 pb-8 font-mono text-[12px] text-slate">
         <span>© {new Date().getFullYear()} APILens</span>
         <span>MIT licensed</span>
+      </div>
+      <div className="wrap pb-[clamp(20px,3vw,44px)]">
+        <LensMark />
       </div>
     </footer>
   );

@@ -244,3 +244,59 @@
     animation: none;
   }
 }
+
+/* The footer wordmark: a ghost of itself, solid only inside the lens.  */
+@property --lx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 12%;
+}
+.lensmark {
+  --ly: 50%;
+  /* The wordmark is about 13vw tall; the lens stays inside it. */
+  --lr: clamp(20px, 5.4vw, 80px);
+  animation: lens-sweep 7s ease-in-out infinite alternate;
+}
+.lensmark[data-held] {
+  animation: none;
+}
+@keyframes lens-sweep {
+  from {
+    --lx: 6%;
+  }
+  to {
+    --lx: 94%;
+  }
+}
+.lensmark .ghost,
+.lensmark .ink {
+  -webkit-mask: url(/brand/apilens-wordmark-light.svg) center / 100% 100% no-repeat;
+  mask: url(/brand/apilens-wordmark-light.svg) center / 100% 100% no-repeat;
+}
+.lensmark .ghost {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 3%, transparent));
+}
+.lensmark .ink {
+  background: var(--ink);
+}
+.lensmark .lit {
+  -webkit-mask: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 99%, transparent 100%);
+  mask: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 99%, transparent 100%);
+}
+.lensmark .ring {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  margin: calc(var(--lr) * -1) 0 0 calc(var(--lr) * -1);
+  border: 1.5px solid var(--indigo);
+  border-radius: 50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lensmark {
+    animation: none;
+    --lx: 50%;
+  }
+}
