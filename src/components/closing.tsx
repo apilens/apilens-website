@@ -4,6 +4,7 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { GITHUB_URL, SIGNUP_URL } from "@/lib/links";
 import { EYE, Eagle } from "./brand";
+import { Magnify } from "./magnify";
 
 /** The eagle, with a glint in its eye that turns to wherever the pointer is. */
 function Watching() {
@@ -29,7 +30,7 @@ function Watching() {
   }, [reduced]);
   return (
     <div ref={box} className="relative">
-      <Eagle on="light" size={640} className="h-auto w-full select-none" />
+      <Eagle on="light" size={230} className="h-auto w-full select-none" />
       <span
         aria-hidden="true"
         className="absolute aspect-square w-[1.5%] -translate-x-1/2 -translate-y-1/2"
@@ -44,26 +45,25 @@ function Watching() {
 /** The last word: the next failure, and who finds it. */
 export function Closing() {
   return (
-    <section className="relative overflow-hidden bg-paper-2">
-      <div className="wrap relative grid min-h-[min(92svh,860px)] items-center py-[clamp(90px,12vw,180px)]">
-        <div className="pointer-events-none absolute bottom-[-10%] right-[-16%] w-[min(88vw,600px)] opacity-25 sm:opacity-100 lg:right-[-4%] lg:w-[min(46vw,640px)]">
+    <section className="overflow-hidden bg-paper-2 pt-[clamp(72px,9vw,130px)]">
+      <div className="wrap flex flex-col items-center text-center">
+        <div className="w-[clamp(140px,17vw,230px)]">
           <Watching />
         </div>
-        <div className="relative max-w-[820px]">
-          <h2 className="head text-[clamp(48px,7.6vw,124px)]">
-            Your next 500 is coming. <em>See it first.</em>
-          </h2>
-          <p className="body-lg mt-7 max-w-[500px]">Two lines of code and about two minutes, and the next failure shows up here with its cause attached. A million captured requests a month are free, no card.</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href={SIGNUP_URL} className="btn btn-ink">
-              Start free <span className="arr">→</span>
-            </a>
-            <a href={GITHUB_URL} className="btn btn-line bg-paper-2">
-              Host it yourself
-            </a>
-          </div>
+        <h2 className="head mt-6 text-[clamp(46px,7.2vw,116px)]">
+          Your next 500 is coming. <em>See it first.</em>
+        </h2>
+        <p className="body-lg mt-7 max-w-[540px]">Two lines of code and about two minutes, and the next failure shows up here with its cause attached. A million captured requests a month are free, no card.</p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <a href={SIGNUP_URL} className="btn btn-ink">
+            Start free <span className="arr">→</span>
+          </a>
+          <a href={GITHUB_URL} className="btn btn-line bg-paper-2">
+            Host it yourself
+          </a>
         </div>
       </div>
+      <Magnify />
     </section>
   );
 }
