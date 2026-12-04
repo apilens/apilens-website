@@ -254,7 +254,7 @@
 .lensmark {
   --ly: 50%;
   /* The wordmark is about 13vw tall; the lens stays inside it. */
-  --lr: clamp(20px, 5.4vw, 80px);
+  --lr: clamp(24px, 6.2vw, 92px);
   animation: lens-sweep 7s ease-in-out infinite alternate;
 }
 .lensmark[data-held] {
@@ -300,49 +300,6 @@
     --lx: 50%;
   }
 }
-
-/* The closing wall of requests: a glass that enlarges what is under it. */
-@property --mx {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 50vw;
-}
-@property --my {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 150px;
-}
-.magnify {
-  --mr: clamp(64px, 8vw, 104px);
-  transition:
-    --mx 0.9s cubic-bezier(0.65, 0, 0.35, 1),
-    --my 0.9s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.magnify[data-held] {
-  transition: none;
-}
-.magnify .glass {
-  clip-path: circle(var(--mr) at var(--mx) var(--my));
-  pointer-events: none;
-}
-.magnify .zoom {
-  transform: scale(1.5);
-  /* The glass layer's padding is 96px; the origin is measured inside it. */
-  transform-origin: var(--mx) calc(var(--my) - 96px);
-}
-.magnify .rim {
-  position: absolute;
-  left: var(--mx);
-  top: var(--my);
-  width: calc(var(--mr) * 2);
-  height: calc(var(--mr) * 2);
-  margin: calc(var(--mr) * -1) 0 0 calc(var(--mr) * -1);
-  border: 1.5px solid var(--indigo);
-  border-radius: 50%;
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .magnify {
-    transition: none;
-  }
+.lensmark .lines {
+  font-size: clamp(7px, 0.8vw, 11.5px);
 }

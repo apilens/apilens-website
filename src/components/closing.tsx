@@ -4,7 +4,6 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { GITHUB_URL, SIGNUP_URL } from "@/lib/links";
 import { EYE, Eagle } from "./brand";
-import { Magnify } from "./magnify";
 
 /** The eagle, with a glint in its eye that turns to wherever the pointer is. */
 function Watching() {
@@ -45,7 +44,7 @@ function Watching() {
 /** The last word: the next failure, and who finds it. */
 export function Closing() {
   return (
-    <section className="overflow-hidden bg-paper-2 pt-[clamp(72px,9vw,130px)]">
+    <section className="overflow-hidden bg-paper-2 py-[clamp(72px,9vw,130px)]">
       <div className="wrap flex flex-col items-center text-center">
         <div className="w-[clamp(140px,17vw,230px)]">
           <Watching />
@@ -63,7 +62,6 @@ export function Closing() {
           </a>
         </div>
       </div>
-      <Magnify />
     </section>
   );
 }
