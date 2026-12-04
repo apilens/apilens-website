@@ -253,8 +253,8 @@
 }
 .bigname span {
   display: block;
-  /* Pulled up so the last row of the footer sits on top of the letters. */
-  margin-top: min(-9cqw, -46px);
+  /* Tucked up into the padding under the links; nothing crosses the letters. */
+  margin-top: -28px;
   font-size: 28.3cqw;
   font-weight: 600;
   line-height: 0.76;

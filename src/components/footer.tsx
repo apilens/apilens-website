@@ -34,7 +34,10 @@ export function Footer() {
   return (
     <footer className="overflow-hidden bg-paper-2">
       <div className="wrap relative z-10 grid grid-cols-2 gap-x-10 gap-y-12 border-t border-mist py-14 md:grid-cols-[1.5fr_repeat(3,1fr)]">
-        <p className="col-span-2 max-w-[260px] text-[15px] leading-[1.5] text-slate md:col-span-1">Open-source API observability. Nothing gets past it.</p>
+        <div className="col-span-2 md:col-span-1">
+          <p className="max-w-[260px] text-[15px] leading-[1.5] text-slate">Open-source API observability. Nothing gets past it.</p>
+          <p className="mt-5 font-mono text-[12px] text-slate">© {new Date().getFullYear()} APILens · MIT licensed</p>
+        </div>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <h3 className="text-[14px] font-medium">{c.title}</h3>
@@ -49,10 +52,6 @@ export function Footer() {
             </ul>
           </nav>
         ))}
-      </div>
-      <div className="wrap relative z-10 flex flex-wrap justify-between gap-3 pb-8 font-mono text-[12px] text-slate">
-        <span>© {new Date().getFullYear()} APILens</span>
-        <span>MIT licensed</span>
       </div>
       <div aria-hidden="true" className="wrap pb-[clamp(18px,2.6vw,40px)] pt-2">
         <div className="bigname">
