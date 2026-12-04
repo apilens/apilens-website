@@ -245,43 +245,30 @@
   }
 }
 
-/* The footer wordmark: a ghost of itself, solid only inside the lens.  */
-@property --lx {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 12%;
-}
+/* The footer name: a ghost of itself, solid only inside the lens. */
 .lensmark {
+  container-type: inline-size;
+  --lx: 20%;
   --ly: 50%;
-  /* The wordmark is about 13vw tall; the lens stays inside it. */
-  --lr: clamp(24px, 6.2vw, 92px);
-  animation: lens-sweep 7s ease-in-out infinite alternate;
+  --lr: clamp(30px, 7vw, 100px);
 }
-.lensmark[data-held] {
-  animation: none;
-}
-@keyframes lens-sweep {
-  from {
-    --lx: 6%;
-  }
-  to {
-    --lx: 94%;
-  }
-}
-.lensmark .ghost,
-.lensmark .ink {
-  -webkit-mask: url(/brand/apilens-wordmark-light.svg) center / 100% 100% no-repeat;
-  mask: url(/brand/apilens-wordmark-light.svg) center / 100% 100% no-repeat;
+.lensmark .word {
+  font-family: var(--font-sans);
+  font-size: 28.3cqw;
+  font-weight: 600;
+  line-height: 0.76;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--ink);
 }
 .lensmark .ghost {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 3%, transparent));
-}
-.lensmark .ink {
-  background: var(--ink);
+  color: transparent;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 14%, transparent), color-mix(in srgb, var(--ink) 4%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .lensmark .lit {
-  -webkit-mask: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 99%, transparent 100%);
-  mask: radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 99%, transparent 100%);
+  clip-path: circle(var(--lr) at var(--lx) var(--ly));
 }
 .lensmark .ring {
   position: absolute;
@@ -290,16 +277,34 @@
   width: calc(var(--lr) * 2);
   height: calc(var(--lr) * 2);
   margin: calc(var(--lr) * -1) 0 0 calc(var(--lr) * -1);
-  border: 1.5px solid var(--indigo);
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
   pointer-events: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .lensmark {
-    animation: none;
-    --lx: 50%;
-  }
+.lensmark .tag {
+  position: absolute;
+  left: calc(var(--lx) + var(--lr) * 0.707);
+  top: calc(var(--ly) - var(--lr) * 0.707);
+  transform: translateY(-100%);
+  padding: 5px 9px;
+  border-radius: 4px 4px 4px 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(10px, 0.9vw, 12.5px);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
 }
-.lensmark .lines {
-  font-size: clamp(7px, 0.8vw, 11.5px);
+.lensmark[data-flip] .tag {
+  left: calc(var(--lx) - var(--lr) * 0.707);
+  transform: translate(-100%, -100%);
+  border-radius: 4px 4px 0 4px;
+}
+.lensmark[data-bad] .tag {
+  background: var(--indigo);
+  color: #fff;
+}
+.lensmark[data-bad] .ring {
+  border-color: var(--indigo);
+  border-width: 2.5px;
 }
