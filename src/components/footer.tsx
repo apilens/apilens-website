@@ -53,9 +53,10 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div aria-hidden="true" className="wrap pb-[clamp(18px,2.6vw,40px)] pt-2">
+      <div aria-hidden="true" className="wrap -mt-5 pb-[clamp(18px,2.6vw,40px)]">
         <div className="bigname">
           <span>APILens</span>
+          <span className="live">APILens</span>
         </div>
       </div>
     </footer>

@@ -245,16 +245,14 @@
   }
 }
 
-/* The footer name: whole and full width, a quiet grey behind the footer, thinning toward the baseline. */
+/* The footer name: a quiet grey until the pointer is on it, then the letters fill with live traffic. */
 .bigname {
   container-type: inline-size;
+  position: relative;
   user-select: none;
-  pointer-events: none;
 }
 .bigname span {
   display: block;
-  /* Tucked up into the padding under the links; nothing crosses the letters. */
-  margin-top: -28px;
   font-size: 28.3cqw;
   font-weight: 600;
   line-height: 0.76;
@@ -264,4 +262,34 @@
   background: linear-gradient(to bottom, color-mix(in srgb, var(--ink) 20%, transparent) 6%, color-mix(in srgb, var(--ink) 3%, transparent) 94%);
   -webkit-background-clip: text;
   background-clip: text;
+}
+/* Two sheets of request lines sliding past each other, seen only through the letters. */
+.bigname .live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    url("/brand/requests-a.svg") 0 0 / 1200px 264px repeat,
+    url("/brand/requests-b.svg") 0 0 / 1200px 264px repeat,
+    var(--ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: opacity 0.35s ease;
+  animation: bigname-traffic 36s linear infinite paused;
+}
+@media (hover: hover) {
+  .bigname:hover .live {
+    opacity: 1;
+    animation-play-state: running;
+  }
+}
+@keyframes bigname-traffic {
+  to {
+    background-position: -1200px 0, 1200px 0, 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bigname .live {
+    animation: none;
+  }
 }
