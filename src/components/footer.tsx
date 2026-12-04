@@ -33,7 +33,7 @@ const COLS = [
 export function Footer() {
   return (
     <footer className="overflow-hidden bg-paper-2">
-      <div className="wrap grid grid-cols-2 gap-x-10 gap-y-12 border-t border-mist py-14 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+      <div className="wrap relative z-10 grid grid-cols-2 gap-x-10 gap-y-12 border-t border-mist py-14 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <p className="col-span-2 max-w-[260px] text-[15px] leading-[1.5] text-slate md:col-span-1">Open-source API observability. Nothing gets past it.</p>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
@@ -50,7 +50,7 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="wrap flex flex-wrap justify-between gap-3 pb-8 font-mono text-[12px] text-slate">
+      <div className="wrap relative z-10 flex flex-wrap justify-between gap-3 pb-8 font-mono text-[12px] text-slate">
         <span>© {new Date().getFullYear()} APILens</span>
         <span>MIT licensed</span>
       </div>
