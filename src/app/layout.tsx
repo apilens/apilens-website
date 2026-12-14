@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Nanum_Pen_Script, Newsreader } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
@@ -12,17 +12,15 @@ const newsreader = Newsreader({
   axes: ["opsz"],
   variable: "--font-newsreader",
 });
-// The pen used for notes written over the product photos.
-const pen = Nanum_Pen_Script({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-pen" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://apilens.ai"),
-  title: "APILens · Nothing gets past it",
+  title: "APILens · From incident to pull request",
   description:
-    "Open-source API observability. APILens records every request your API serves with its body, trace and error, so you can search any field and see what broke, for whom and why. Self-host one binary or use APILens Cloud.",
+    "Open-source API observability that follows a failing request from the user's click to the line that caused it, and opens the fix as a pull request with receipts. Break our demo shop and watch it happen.",
   openGraph: {
-    title: "APILens · Nothing gets past it",
-    description: "Open-source API observability: every request, body, trace and error, searchable by any field.",
+    title: "APILens · Break our shop. Watch the fix arrive.",
+    description: "Ship a bug to the APILens demo shop and watch it go from incident to a pull request you merge.",
     url: "https://apilens.ai",
     siteName: "APILens",
     type: "website",
@@ -30,12 +28,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${pen.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${newsreader.variable}`}>
       <body>{children}</body>
     </html>
   );
