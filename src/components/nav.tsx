@@ -1,18 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { DOCS_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
-import { Wordmark } from "./brand";
+import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
 
-/** The incident's minutes. The bar is the timeline: it fills in as you read. */
+/** N0 · the top bar is the incident scrubber: it fills in as you scroll. */
 const MARKS = [
-  { id: "break-it", time: "now", label: "break it", dot: "bg-red" },
-  { id: "detect", time: "03:12", label: "detect", dot: "bg-red" },
-  { id: "correlate", time: "03:13", label: "correlate", dot: "bg-ink" },
-  { id: "cause", time: "03:15", label: "cause", dot: "bg-ink" },
-  { id: "pr", time: "03:19", label: "PR", dot: "bg-green" },
-  { id: "merge", time: "03:23", label: "merge", dot: "bg-green" },
+  { id: "page", label: "03:12 page", dot: "bg-red" },
+  { id: "detect", label: "03:13 detect", dot: "bg-ink" },
+  { id: "correlate", label: "03:14 correlate", dot: "bg-ink" },
+  { id: "cause", label: "03:15 cause", dot: "bg-ink" },
+  { id: "pr", label: "03:19 PR", dot: "bg-green" },
+  { id: "merge", label: "03:23 merge", dot: "bg-green" },
 ];
 
 export function Nav() {
@@ -22,11 +20,9 @@ export function Nav() {
     const els = MARKS.map((m) => document.getElementById(m.id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(MARKS.findIndex((m) => m.id === e.target.id));
-        }
+        for (const e of entries) if (e.isIntersecting) setActive(MARKS.findIndex((m) => m.id === e.target.id));
       },
-      { rootMargin: "-45% 0px -50% 0px" },
+      { rootMargin: "-40% 0px -55% 0px" },
     );
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
@@ -34,28 +30,28 @@ export function Nav() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur-[6px]">
-      <nav aria-label="Main" className="wrap flex h-16 items-center justify-between gap-6">
-        <Link href="/" aria-label="APILens home" className="shrink-0">
-          <Wordmark height={15} />
-        </Link>
+      <nav aria-label="Main" className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 py-[18px] sm:px-10 xl:px-[120px]">
+        <a href="#page" className="text-[20px] font-semibold tracking-[-0.02em]">
+          APILens
+        </a>
 
-        <ol aria-label="The incident" className="hidden items-center lg:flex">
+        <ol aria-label="The incident" className="hidden items-center gap-1.5 lg:flex">
           {MARKS.map((m, i) => (
-            <li key={m.id} className="flex items-center">
-              {i > 0 && <span aria-hidden="true" className={`mx-1.5 block h-px w-7 transition-colors ${i <= active ? "bg-ink" : "bg-rule"}`} />}
+            <li key={m.id} className="flex items-center gap-1.5">
+              {i > 0 && <span aria-hidden="true" className={`block h-px w-9 transition-colors ${i <= active ? "bg-ink" : "bg-rule"}`} />}
               <a
                 href={`#${m.id}`}
                 aria-current={i === active ? "location" : undefined}
-                className={`flex flex-col items-center gap-0.5 font-mono text-[11px] transition-colors ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}
+                className={`flex flex-col items-center gap-0.5 font-mono text-[11px] ${i === active ? "text-ink" : "text-muted hover:text-ink"}`}
               >
-                <i className={`block h-2 w-2 rounded-full transition-opacity ${m.dot} ${i <= active ? "opacity-100" : "opacity-30"}`} />
-                {m.time} {m.label}
+                <i className={`block h-2 w-2 rounded-full ${m.dot}`} />
+                {m.label}
               </a>
             </li>
           ))}
         </ol>
 
-        <div className="flex shrink-0 items-center gap-5 text-[14px]">
+        <div className="flex shrink-0 items-center gap-6 text-[14px]">
           <a href="#plugs" className="hidden text-muted hover:text-ink md:inline">
             Self-host
           </a>
@@ -65,10 +61,7 @@ export function Nav() {
           <a href="#bill" className="hidden text-muted hover:text-ink md:inline">
             Pricing
           </a>
-          <a href={LOGIN_URL} className="hidden text-muted hover:text-ink sm:inline">
-            Sign in
-          </a>
-          <a href={SIGNUP_URL} className="btn btn-ink !min-h-9 !px-4 text-[14px]">
+          <a href={SIGNUP_URL} className="btn btn-ink">
             Start free
           </a>
         </div>

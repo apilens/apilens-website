@@ -1,14 +1,16 @@
-import { BUGS } from "@/lib/bugs";
+import { SIGNUP_URL } from "@/lib/links";
 import { Artifact, Diff, Receipt } from "./evidence";
 
-const LOCK = BUGS[0];
+/** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column. */
+export const PAGE = "mx-auto w-full max-w-[1440px] px-5 sm:px-10 xl:px-[120px]";
 
-/** One minute of the incident: a timestamp on the spine, the story beside it. */
-function Chapter({
+/** IF/Chapter marker on the spine, with the story beside it behind a 1 px rule. */
+export function Chapter({
   id,
   time,
   step,
   dot = "bg-ink",
+  tone = "bg-paper",
   title,
   lede,
   children,
@@ -17,39 +19,80 @@ function Chapter({
   time: string;
   step: string;
   dot?: string;
+  tone?: string;
   title: React.ReactNode;
-  lede: string;
-  children: React.ReactNode;
+  lede?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="wrap grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)]">
-      <div className="pt-16 lg:pt-[120px]">
-        <div className="lg:sticky lg:top-28">
+    <section id={id} aria-labelledby={`${id}-h`} className={tone}>
+      <div className={`${PAGE} grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
+        <div className="pt-16 lg:pt-32">
           <p className="flex items-center gap-2.5 font-mono text-[20px] font-medium tabular-nums">
-            <i className={`block h-3 w-3 rounded-full ${dot}`} />
+            <i className={`block h-3 w-3 shrink-0 rounded-full ${dot}`} />
             {time}
           </p>
-          <p className="kicker mt-1.5 text-[11px] text-muted">{step}</p>
+          <p className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted">{step}</p>
         </div>
-      </div>
-      <div className="pb-16 pt-6 lg:border-l lg:border-rule lg:py-[120px] lg:pl-16">
-        <h2 id={`${id}-h`} className="serif text-[clamp(44px,5.4vw,76px)]">
-          {title}
-        </h2>
-        <p className="lede mt-6 max-w-[680px]">{lede}</p>
-        <div className="mt-10">{children}</div>
+        <div className="flex flex-col gap-8 pb-16 pt-6 lg:border-l lg:border-rule lg:py-[120px] lg:pl-16">
+          <h2 id={`${id}-h`} className="serif max-w-[860px] text-[clamp(44px,5vw,72px)] leading-[1.02]">
+            {title}
+          </h2>
+          {lede && <p className="max-w-[720px] text-[clamp(17px,1.4vw,20px)] leading-[1.5] text-muted">{lede}</p>}
+          {children}
+        </div>
       </div>
     </section>
   );
 }
 
-/** Where each pin sits on the wall (percent of the wall), and which pins the red string joins. */
+/** H0 · Hero: the page opens on a page. */
+export function Hero() {
+  return (
+    <section id="page" aria-labelledby="hero-h" className="bg-paper">
+      <div className={`${PAGE} flex flex-col gap-10 pb-[120px] pt-[calc(64px+96px)]`}>
+        <p className="flex w-fit flex-wrap items-center gap-x-[18px] gap-y-1 rounded-[2px] border-[1.5px] border-red bg-card px-[18px] py-3.5">
+          <i className="block h-2.5 w-2.5 rounded-full bg-red" />
+          <span className="font-mono text-[14px] font-medium">03:12:07 PAGE · checkout-api · POST /v1/checkout 5xx 14% · p95 5.0 s</span>
+          <span className="font-mono text-[13px] text-green">[ acknowledged by APILens ]</span>
+        </p>
+        <h1 id="hero-h" className="serif text-[clamp(56px,8.9vw,128px)] leading-[1.02]">
+          Your incident,
+          <br />
+          <em>already a pull request.</em>
+        </h1>
+        <div className="w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2">
+          <Diff
+            lines={[
+              { kind: "-", code: "You wake up, open six tabs, and grep logs until 4 a.m." },
+              { kind: "+", code: "APILens followed the failing request to the line, and opened the fix. You review it." },
+            ]}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a href="#detect" className="btn btn-ink">
+            ▶&nbsp; Replay this incident&nbsp; (11 min in 90 s)
+          </a>
+          <a href={SIGNUP_URL} className="btn btn-line">
+            Start free
+          </a>
+          <a href="#plugs" className="font-mono text-[14px] text-muted hover:text-ink">
+            or&nbsp; $ docker compose up&nbsp; →&nbsp; self-host
+          </a>
+        </div>
+        <p className="font-mono text-[14px] text-muted">Scroll = time. Every chapter below is one minute of an incident on our demo shop.</p>
+      </div>
+    </section>
+  );
+}
+
+/** C2's evidence wall: pin positions and tilt from the Figma frame (936 × 640). */
 const PINS = [
-  { x: 2, y: 4, w: 30, r: -1.2 },
-  { x: 36, y: 10, w: 29, r: 0.8 },
-  { x: 68, y: 2, w: 31, r: 1.1 },
-  { x: 40, y: 56, w: 32, r: -0.7 },
-  { x: 4, y: 60, w: 31, r: 0.6 },
+  { x: 24, y: 28, w: 280, r: -0.9, type: "Session replay", ref: "user 41f…", title: "Clicked “Place order”, spinner 5 s", body: "view /checkout · Safari iOS\nINP 4 800 ms" },
+  { x: 340, y: 60, w: 270, r: 0.7, type: "Request", ref: "req_8f2a…", title: "POST /v1/checkout → 500", body: "consumer Retail Kiosk\nbody.cart.items = 2" },
+  { x: 628, y: 24, w: 284, r: 1.1, type: "Trace", ref: "span 9c1e…", title: "SELECT … FOR UPDATE · 5 006 ms", body: "inventory row lock\nthen payment.capture()" },
+  { x: 380, y: 360, w: 300, r: -0.6, type: "Log", ref: "ERROR", title: "QueryCanceled: lock timeout", body: "psycopg.errors.QueryCanceled\ninventory/reserve.py:88" },
+  { x: 40, y: 380, w: 290, r: 0.5, type: "Deploy", ref: "v2.41.1", title: "Shipped 03:02, ten minutes before", body: "#412 “reserve stock earlier”\nby @dana" },
 ];
 const STRING = [
   [0, 1],
@@ -58,28 +101,48 @@ const STRING = [
   [3, 4],
   [1, 3],
 ];
-const WALL = [
-  { type: "Session replay", ref: "user 41f", title: "Clicked “Place order”, spinner 5 s", body: "view /checkout · Safari iOS · INP 4 800 ms" },
-  { type: "Request", ref: "req_8f2a", title: "POST /v1/checkout → 500", body: "consumer Retail Kiosk · body.cart.items = 2" },
-  { type: "Trace", ref: "span 9c1e", title: "SELECT … FOR UPDATE · 5 006 ms", body: "inventory row lock, then payment.capture()" },
-  { type: "Log", ref: "ERROR", title: "QueryCanceled: lock timeout", body: "inventory/reserve.py:88" },
-  { type: "Deploy", ref: "v2.41.1", title: "Shipped 03:02, ten minutes before", body: "#412 “reserve stock earlier”" },
-];
+
+function EvidenceWall() {
+  const c = (i: number) => [PINS[i].x + PINS[i].w / 2, PINS[i].y + 70];
+  return (
+    <div className="rounded-[2px] bg-paper-2 p-4 lg:p-0">
+      <div className="relative hidden lg:block" style={{ aspectRatio: "936 / 640" }}>
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 936 640" aria-hidden="true">
+          {STRING.map(([a, b]) => {
+            const [x1, y1] = c(a);
+            const [x2, y2] = c(b);
+            return <line key={`${a}${b}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--red)" strokeWidth="1.5" />;
+          })}
+        </svg>
+        {PINS.map((p) => (
+          <Artifact
+            key={p.type}
+            type={p.type}
+            refLabel={p.ref}
+            title={p.title}
+            className="absolute"
+            style={{ left: `${(p.x / 936) * 100}%`, top: `${(p.y / 640) * 100}%`, width: `${(p.w / 936) * 100}%`, rotate: `${p.r}deg` }}
+          >
+            {p.body}
+          </Artifact>
+        ))}
+        <p className="absolute bottom-4 right-5 font-mono text-[12px] text-red">red string = one trace_id</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+        {PINS.map((p) => (
+          <Artifact key={p.type} type={p.type} refLabel={p.ref} title={p.title}>
+            {p.body}
+          </Artifact>
+        ))}
+        <p className="font-mono text-[12px] text-red">red string = one trace_id</p>
+      </div>
+    </div>
+  );
+}
 
 export function Incident() {
   return (
-    <div className="border-t border-rule">
-      <header className="wrap pt-[clamp(80px,10vw,140px)]">
-        <p className="kicker text-red">The same incident, slowed down</p>
-        <h2 className="serif mt-5 max-w-[1000px] text-[clamp(48px,6.4vw,96px)]">
-          What just happened, <em>minute by minute.</em>
-        </h2>
-        <p className="lede mt-6 max-w-[640px]">
-          The “lock the row too early” run, as it would play out on a real night: every step APILens took, and the evidence it took it
-          from.
-        </p>
-      </header>
-
+    <>
       <Chapter
         id="detect"
         time="03:12:07"
@@ -87,29 +150,23 @@ export function Incident() {
         dot="bg-red"
         title={
           <>
-            It saw it <em>before</em> the customer did.
+            It saw it <em>before</em>
+            <br />
+            the customer did.
           </>
         }
-        lede="Errors split into client and server, against the last deploy, per endpoint. The page fires on the change, not on a threshold somebody guessed in March."
+        lede="Errors split into client and server, against the last deploy, per endpoint. The page fires on the shape, not a threshold you guessed in March."
       >
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-[440px_448px]">
           <Artifact type="Alert" refLabel="#inc-2291" title="POST /v1/checkout · 5xx 0.1% → 14%">
-            since 03:02 · 30 failing calls
-            <br />
-            4xx unchanged · p95 552 ms → 5.0 s
+            {"since 03:02 · 30 failing calls\nall consumer \"Retail Kiosk\"\n4xx unchanged · p95 552 ms → 5.0 s"}
           </Artifact>
           <Artifact type="Requests" refLabel="30 rows" title="The 30 calls that failed, kept in full">
-            {LOCK.log
-              .filter((r) => r.status >= 500)
-              .map((r, i) => (
-                <span key={i} className="block">
-                  {r.status} {r.method} {r.path} {((r.ms ?? 0) / 1000).toFixed(2)} s
-                </span>
-              ))}
+            {"03:12:02  500  POST /v1/checkout  5.02 s\n03:11:47  500  POST /v1/checkout  5.01 s\n03:11:19  500  POST /v1/checkout  5.03 s\n…"}
           </Artifact>
         </div>
-        <p className="mt-5 inline-block rounded-[2px] border border-dashed border-muted px-4 py-3 font-mono text-[13px] text-muted">
-          03:31 · support ticket: “checkout spinning forever”, 19 minutes after APILens knew.
+        <p className="w-fit rounded-[2px] border border-dashed border-muted px-4 py-3 font-mono text-[13px] text-muted">
+          03:31&nbsp; Support ticket: “checkout spinning forever” — 19 min after APILens knew.
         </p>
       </Chapter>
 
@@ -119,36 +176,14 @@ export function Incident() {
         step="Correlate"
         title={
           <>
-            Every clue, pinned to <em>the same thread.</em>
+            Every clue, pinned
+            <br />
+            to the <em>same thread.</em>
           </>
         }
-        lede="The session, the request, the trace, the log and the deploy are not five tools. They are one request, followed up to the user and down to the database."
+        lede="The session, the request, the trace, the log and the deploy are not five tools. They are one request, followed up and down."
       >
-        <div className="relative rounded-[2px] bg-paper-2 p-4 lg:h-[600px] lg:p-0">
-          <svg className="absolute inset-0 hidden h-full w-full lg:block" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {STRING.map(([a, b]) => {
-              const c = (i: number) => [PINS[i].x + PINS[i].w / 2, PINS[i].y + 14];
-              const [x1, y1] = c(a);
-              const [x2, y2] = c(b);
-              return <line key={`${a}-${b}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--red)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />;
-            })}
-          </svg>
-          <div className="grid gap-3 sm:grid-cols-2 lg:block">
-            {WALL.map((e, i) => (
-              <Artifact
-                key={e.type}
-                type={e.type}
-                refLabel={e.ref}
-                title={e.title}
-                className="lg:absolute lg:w-[var(--w)]"
-                style={{ left: `${PINS[i].x}%`, top: `${PINS[i].y}%`, ["--w" as string]: `${PINS[i].w}%`, rotate: `${PINS[i].r}deg` }}
-              >
-                {e.body}
-              </Artifact>
-            ))}
-          </div>
-          <p className="mt-3 font-mono text-[12px] text-red lg:absolute lg:bottom-4 lg:right-5 lg:mt-0">red string = one trace_id</p>
-        </div>
+        <EvidenceWall />
       </Chapter>
 
       <Chapter
@@ -157,43 +192,43 @@ export function Incident() {
         step="Root cause"
         title={
           <>
-            It reads <em>your code,</em> not just your logs.
+            It reads <em>your code,</em>
+            <br />
+            not just your logs.
           </>
         }
         lede="Runtime evidence on one side, your repository on the other. It names the line and the commit, and shows its working."
       >
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 xl:grid-cols-[520px_392px]">
           <div className="overflow-hidden rounded-[2px] border border-ink bg-card">
-            <div className="flex flex-wrap justify-between gap-2 border-b border-ink bg-paper-2 px-3.5 py-2 font-mono text-[12px]">
+            <div className="flex flex-wrap justify-between gap-2 bg-paper-2 px-3.5 py-[9px] font-mono text-[12px]">
               <span className="font-medium">inventory/reserve.py</span>
               <span className="text-muted">blame: #412 · v2.41.1 · @dana</span>
             </div>
             <Diff
-              className="!rounded-none !border-0"
               lines={[
                 { kind: " ", code: "84  def reserve(cart):" },
                 { kind: " ", code: "85      with db.transaction():" },
-                { kind: "-", code: "86          rows = select_for_update(cart.skus)  # lock" },
-                { kind: " ", code: "87          charge = payment.capture(cart)       # 5 s" },
+                { kind: "-", code: "86          rows = select_for_update(cart.skus)   # lock taken here" },
+                { kind: " ", code: "87          charge = payment.capture(cart)       # 5 s under load" },
                 { kind: " ", code: "88          decrement(rows)" },
+                { kind: " ", code: "89      return charge" },
               ]}
             />
           </div>
-          <ol className="space-y-4 rounded-[2px] border border-rule bg-card p-5">
-            <li className="kicker text-[11px] text-muted">Working, with receipts</li>
+          <ol className="flex flex-col gap-3.5 rounded-[2px] border border-rule bg-card p-5">
+            <li className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Working, with receipts</li>
             {[
-              ["30 of 30 failures waited over 5 s on one row lock", "span 9c1e"],
-              ["They started 10 minutes after v2.41.1", "deploy"],
+              ["30 of 30 failures waited > 5 s on one row lock", "span 9c1e"],
+              ["They started 10 min after v2.41.1", "deploy"],
               ["#412 moved the lock before payment.capture()", "diff #412"],
               ["Other endpoints on the table are healthy", "query"],
             ].map(([s, r], i) => (
-              <li key={s}>
+              <li key={s} className="flex flex-col items-start gap-1.5">
                 <p className="text-[15px] leading-[1.45]">
                   {i + 1}. {s}
                 </p>
-                <p className="mt-1.5">
-                  <Receipt>{r}</Receipt>
-                </p>
+                <Receipt>{r}</Receipt>
               </li>
             ))}
           </ol>
@@ -207,40 +242,58 @@ export function Incident() {
         dot="bg-green"
         title={
           <>
-            A pull request you’d have written. <em>With receipts.</em>
+            A pull request you’d
+            <br />
+            have written. <em>With receipts.</em>
           </>
         }
         lede="Small, reviewable, and tested against the exact request that failed in production."
       >
-        <div className="overflow-hidden rounded-[2px] border border-ink bg-card">
-          <div className="border-b border-rule px-5 py-5 sm:px-6">
-            <p className="text-[clamp(18px,1.8vw,22px)] font-semibold leading-snug">
-              {LOCK.pr.title} <span className="font-normal text-muted">#418</span>
+        <div className="max-w-[936px] overflow-hidden rounded-[2px] border border-ink bg-card">
+          <div className="flex flex-col gap-2 border-b border-rule px-6 pb-4 pt-5">
+            <p className="text-[clamp(18px,1.6vw,22px)] font-semibold leading-snug">
+              fix(checkout): take the inventory lock after payment capture <span className="font-normal text-muted">#418</span>
             </p>
-            <p className="mt-2 flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
-              <span className="rounded-full bg-green px-2.5 py-0.5 text-[12px] font-medium text-white">Open</span>
-              apilens-bot wants to merge 1 commit into main from fix/inc-2291
+            <p className="flex flex-wrap items-center gap-2.5 text-[13px] text-muted">
+              <span className="rounded-full bg-green px-2.5 py-1 text-[12px] font-medium text-white">Open</span>
+              apilens-bot wants to merge 1 commit into main from fix/inc-2291 · links incident #inc-2291
             </p>
           </div>
-          <div className="space-y-4 px-5 py-5 sm:px-6">
+          <div className="flex flex-col gap-4 px-6 py-5">
             <p className="text-[15px] font-semibold">Why</p>
-            <p className="max-w-[820px] text-[15px] leading-[1.6]">{LOCK.pr.why}</p>
+            <p className="max-w-[880px] text-[15px] leading-[1.55]">
+              Since #412, reserve() holds a row lock on inventory while payment.capture() runs (p95 5 s under load). Concurrent checkouts on
+              the same SKU time out. Move the lock after capture and re-check stock.
+            </p>
             <p className="flex flex-wrap gap-2">
               {["inc-2291", "req_8f2a", "span 9c1e", "deploy v2.41.1", "replay 41f"].map((r) => (
-                <Receipt key={r}>{r}</Receipt>
+                <span key={r} className="rounded-[2px] bg-paper-2 px-2 py-[3px] font-mono text-[12px]">
+                  ↗ {r}
+                </span>
               ))}
             </p>
-            <Diff lines={LOCK.pr.diff} />
-            <div className="space-y-1 rounded-[2px] bg-paper-2 px-4 py-3.5 font-mono text-[13px] leading-[1.6]">
-              <p className="text-green">✓ Regression test generated from captured request req_8f2a: fails before, passes after</p>
-              <p className="text-green">✓ CI · 142 tests passed</p>
-              <p className="text-green">✓ No personal data in the test fixture (masked in the SDK)</p>
-              <p className="text-muted">○ Waiting for your review</p>
+            <div className="overflow-hidden rounded-[2px] border border-rule">
+              <Diff
+                lines={[
+                  { kind: " ", code: "  with db.transaction():" },
+                  { kind: "-", code: "      rows = select_for_update(cart.skus)" },
+                  { kind: " ", code: "      charge = payment.capture(cart)" },
+                  { kind: "+", code: "      rows = select_for_update(cart.skus)" },
+                  { kind: "+", code: "      if not in_stock(rows, cart): return refund(charge)" },
+                  { kind: " ", code: "      decrement(rows)" },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col gap-2 rounded-[2px] bg-paper-2 px-4 py-3.5 font-mono text-[14px]">
+              <p className="text-green">✓&nbsp; Regression test generated from captured request req_8f2a: fails before, passes after</p>
+              <p className="text-green">✓&nbsp; CI · 142 tests passed</p>
+              <p className="text-green">✓&nbsp; No PII in test fixture (redacted in SDK)</p>
+              <p className="text-muted">○&nbsp; Waiting for your review</p>
             </div>
           </div>
         </div>
-        <p className="mt-6 font-mono text-[14px] text-green">
-          The failing production request becomes the regression test. Nobody writes the repro.
+        <p className="max-w-[936px] font-mono text-[16px] text-green">
+          ★ The unique bit: the production request that failed becomes the regression test. Nobody writes the repro.
         </p>
       </Chapter>
 
@@ -251,32 +304,38 @@ export function Incident() {
         dot="bg-green"
         title={
           <>
-            You stay the one <em>who ships.</em>
+            You stay the one
+            <br />
+            <em>who ships.</em>
           </>
         }
-        lede="It never pushes to main. It asks in the channel you already watch, and closes the incident when you merge."
+        lede="It never pushes to main. It asks, in the channel you already watch, and closes the incident when you merge."
       >
-        <div className="flex flex-wrap items-center gap-10">
-          <div className="w-full max-w-[520px] space-y-3.5 rounded-[2px] border border-rule bg-card p-5">
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex w-full max-w-[500px] flex-col gap-3 rounded-[2px] border border-rule bg-card p-5">
             <p className="font-mono text-[12px] font-medium text-muted">#incidents</p>
             {[
               ["APILens · 03:19", "PR #418 is ready for inc-2291. Fails before, passes after. 1 file, +2 −1."],
               ["you · 03:22", "looks right, merging"],
-              ["APILens · 03:23", "Merged. Error rate back to 0.1%. The postmortem draft is in the incident."],
+              ["APILens · 03:23", "Merged. Error rate back to 0.1%. Postmortem draft is in the incident."],
             ].map(([w, m]) => (
-              <div key={w}>
+              <div key={w} className="flex flex-col gap-0.5">
                 <p className="text-[13px] font-semibold">{w}</p>
-                <p className="text-[15px] leading-[1.5]">{m}</p>
+                <p className="text-[14px] leading-[1.5]">{m}</p>
               </div>
             ))}
           </div>
-          <div className="stamp rounded-[4px] border-[3px] border-green px-7 py-5 text-center text-green">
-            <p className="font-mono text-[clamp(28px,3vw,40px)] font-medium tracking-[0.2em]">RESOLVED</p>
-            <p className="font-mono text-[15px]">page → merge · 11 min 04 s</p>
-            <p className="font-mono text-[11px] text-muted">(demo incident)</p>
+          <div className="stamp flex flex-col items-center gap-1 rounded-[4px] border-[3px] border-green px-7 py-5 text-green">
+            <p className="font-mono text-[40px] font-medium tracking-[0.12em]">RESOLVED</p>
+            <p className="font-mono text-[16px]">page → merge&nbsp; 11 min 04 s</p>
+            <p className="font-mono text-[12px] text-muted">(demo incident)</p>
           </div>
         </div>
       </Chapter>
-    </div>
+
+      <div className="bg-ink py-7 text-center">
+        <p className="font-mono text-[13px] font-medium tracking-[0.1em] text-paper">— END OF INCIDENT inc-2291 · APPENDICES FOLLOW —</p>
+      </div>
+    </>
   );
 }
