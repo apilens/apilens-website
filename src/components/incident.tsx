@@ -88,11 +88,6 @@ export function Hero() {
   return (
     <section id="page" aria-labelledby="hero-h" className="bg-paper">
       <div className={`${PAGE} flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
-        <p className="flex w-fit flex-wrap items-center gap-x-[14px] gap-y-1 rounded-[6px] border-[1.5px] border-red bg-card px-4 py-3 shadow-[0_12px_28px_-20px_rgba(207,34,46,0.6)]">
-          <Logo name="pagerduty" size={16} />
-          <span className="font-mono text-[14px] font-medium">03:12:07 · checkout-api · POST /v1/checkout 5xx 14% · p95 5.0 s</span>
-          <span className="font-mono text-[13px] text-green">✓ acknowledged by APILens</span>
-        </p>
         <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
           Your incident,
           <br />
