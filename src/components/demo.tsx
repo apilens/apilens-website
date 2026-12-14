@@ -81,12 +81,12 @@ export function Demo({
   const z = cue >= 0 ? cues[cue].z : 1;
   return (
     <figure className={`relative m-0 ${className ?? ""}`}>
-      <div className="overflow-hidden rounded-[10px] border border-night-line bg-night-2 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.65)] sm:rounded-[14px]">
+      <div className="overflow-hidden rounded-[10px] border border-mist bg-paper shadow-[0_30px_80px_-30px_rgba(13,17,23,0.28)] sm:rounded-[14px]">
         <div className="flex h-8 items-center gap-3 border-b border-night-line px-3 sm:h-9 sm:px-4">
           <span aria-hidden="true" className="flex gap-1.5">
-            <i className="block h-2.5 w-2.5 rounded-full bg-[#2c2c33]" />
-            <i className="block h-2.5 w-2.5 rounded-full bg-[#2c2c33]" />
-            <i className="block h-2.5 w-2.5 rounded-full bg-[#2c2c33]" />
+            <i className="block h-2.5 w-2.5 rounded-full bg-mist" />
+            <i className="block h-2.5 w-2.5 rounded-full bg-mist" />
+            <i className="block h-2.5 w-2.5 rounded-full bg-mist" />
           </span>
           <span className="min-w-0 truncate font-mono text-[11px] text-snow-2 sm:text-[12px]">{url}</span>
         </div>

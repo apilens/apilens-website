@@ -118,7 +118,7 @@ export function Install() {
             ))}
           </div>
 
-          <div className="night mt-6 overflow-hidden rounded-[14px] font-mono text-[13px] leading-[1.75] sm:text-[14px]">
+          <div className="night mt-6 overflow-hidden rounded-[14px] border border-mist !bg-paper font-mono text-[13px] leading-[1.75] sm:text-[14px]">
             <div className="flex items-center justify-between border-b border-night-line px-5 py-3 text-snow-2">
               <span>
                 <span className="select-none text-indigo-light">$ </span>

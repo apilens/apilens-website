@@ -14,31 +14,20 @@ const LINKS = [
   { label: "Docs", href: DOCS_URL },
 ];
 
-/** True while a Night section sits under the bar, so the bar can match it. */
-function nightAt(y: number) {
-  for (const el of document.querySelectorAll<HTMLElement>("[data-tone='night']")) {
-    const r = el.getBoundingClientRect();
-    if (r.top <= y && r.bottom > y) return true;
-  }
-  return false;
-}
-
 /**
  * A plain bar: it steps aside while you read down, returns when you scroll up,
- * and takes the colour of the section beneath it.
+ * and sits on Paper once the page has moved.
  */
 export function Nav() {
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
   const [top, setTop] = useState(true);
-  const [night, setNight] = useState(false);
   const [open, setOpen] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
     setTop(y < 8);
     setHidden(y > 120 && y > prev);
-    setNight(nightAt(28));
   });
 
   useEffect(() => {
@@ -48,18 +37,15 @@ export function Nav() {
     };
   }, [open]);
 
-  const dark = night && !open;
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color,color] duration-300 ${
         hidden && !open ? "-translate-y-full" : ""
-      } ${dark ? "text-snow" : "text-ink"} ${
-        top && !open ? "border-b border-transparent" : dark ? "border-b border-night-line bg-night" : "border-b border-mist bg-paper"
-      }`}
+      } text-ink ${top && !open ? "border-b border-transparent" : "border-b border-mist bg-paper"}`}
     >
       <nav aria-label="Main" className="wrap flex h-16 items-center justify-between">
         <Link href="/" aria-label="APILens home" onClick={() => setOpen(false)}>
-          <Wordmark on={dark ? "dark" : "light"} height={15} />
+          <Wordmark on="light" height={15} />
         </Link>
         <ul className="hidden items-center gap-8 text-[15px] md:flex">
           {LINKS.map((l) => (
@@ -79,9 +65,7 @@ export function Nav() {
           </a>
           <a
             href={SIGNUP_URL}
-            className={`hidden h-9 items-center rounded-full px-4 font-medium transition-colors sm:inline-flex ${
-              dark ? "bg-snow text-night hover:bg-indigo-light" : "bg-ink text-white hover:bg-indigo"
-            }`}
+            className="hidden h-9 items-center rounded-full bg-ink px-4 font-medium text-white transition-colors hover:bg-indigo sm:inline-flex"
           >
             Start free
           </a>

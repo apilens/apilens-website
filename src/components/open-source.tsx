@@ -90,7 +90,7 @@ function Sketch() {
 /** Self-hosting: the claim, the command, and the whole architecture in one sketch. */
 export function OpenSource() {
   return (
-    <section id="open-source" data-tone="night" aria-labelledby="oss-h" className="night">
+    <section id="open-source" data-tone="night" aria-labelledby="oss-h" className="night border-t border-mist">
       <div className="wrap grid items-center gap-x-16 gap-y-14 py-[clamp(80px,11vw,170px)] lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="label">Open source · MIT</p>

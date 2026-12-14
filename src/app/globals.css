@@ -9,13 +9,15 @@
   --mist: #dde2e9;
   --indigo: #5b4bff;
   --indigo-ink: #4a3ae6;
-  --indigo-light: #8d82ff;
+  /* The site is light only. The tokens the dark bands used now carry the light palette:
+     a band is Paper 2 under Ink, its panels are Paper, and the accent is the inked Indigo. */
+  --indigo-light: #4a3ae6;
   --indigo-mist: #c9c4ff;
-  --night: #0b0b0d;
-  --night-2: #131316;
-  --snow: #f2f2f5;
-  --snow-2: #a3a6b0;
-  --night-line: #26262c;
+  --night: #f5f6f8;
+  --night-2: #ffffff;
+  --snow: #0d1117;
+  --snow-2: #556070;
+  --night-line: #dde2e9;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -66,7 +68,7 @@
   }
 }
 
-/* Sections on Night flip the text colours for everything inside them. */
+/* Bands set apart from the page: Paper 2 under Ink. */
 .night {
   background: var(--night);
   color: var(--snow);
@@ -150,20 +152,6 @@
 .btn-line:hover {
   background: var(--ink);
   color: #fff;
-}
-.night .btn-ink {
-  background: var(--snow);
-  color: var(--night);
-}
-.night .btn-ink:hover {
-  background: var(--indigo-light);
-}
-.night .btn-line {
-  border-color: var(--snow-2);
-}
-.night .btn-line:hover {
-  background: var(--snow);
-  color: var(--night);
 }
 .btn .arr {
   transition: transform 0.25s var(--ease-out);
