@@ -78,19 +78,18 @@ export function Eagle({ size = 28, onDark = false, className }: { size?: number;
   );
 }
 
-/** Eagle + wordmark, as in the product. */
+/** Eagle + word, as in the product's lockup: the word is Space Grotesk Bold at 0.64 of the eagle, 0.43 of it apart. */
 export function Lockup({ onDark = false, height = 28 }: { onDark?: boolean; height?: number }) {
   return (
-    <span role="img" aria-label="APILens" className="inline-flex items-center" style={{ gap: Math.round(height * 0.36) }}>
+    <span role="img" aria-label="APILens" className="inline-flex items-center" style={{ gap: Math.round(height * 0.43) }}>
       <Eagle size={height} onDark={onDark} />
-      <Image
-        src={`/brand/apilens-wordmark-${onDark ? "dark" : "light"}.svg`}
-        alt=""
+      <span
         aria-hidden="true"
-        unoptimized
-        width={Math.round(height * 0.5 * (9241 / 1434))}
-        height={Math.round(height * 0.5)}
-      />
+        className={`whitespace-nowrap font-display font-bold leading-none tracking-[0.03em] ${onDark ? "text-paper" : "text-ink"}`}
+        style={{ fontSize: Math.round(height * 0.64) }}
+      >
+        APILens
+      </span>
     </span>
   );
 }
