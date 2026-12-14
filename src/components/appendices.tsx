@@ -138,8 +138,8 @@ export function Appendices() {
       </Chapter>
 
       <footer className="bg-ink text-paper">
-        <div className={`${PAGE} flex flex-col gap-14 pb-16 pt-[140px]`}>
-          <p className="serif text-[clamp(52px,6.7vw,96px)] leading-none">
+        <div className={`${PAGE} fit flex flex-col justify-center gap-[clamp(20px,4.4vh,56px)] py-[clamp(40px,8vh,120px)]`}>
+          <p className="serif text-[clamp(44px,min(6.7vw,10vh),96px)] leading-none">
             The next page is already
             <br className="hidden lg:block" /> queued.
             <br />

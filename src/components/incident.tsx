@@ -1,8 +1,9 @@
 import { SIGNUP_URL } from "@/lib/links";
 import { Artifact, Diff, Receipt } from "./evidence";
 
-/** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column. */
-export const PAGE = "mx-auto w-full max-w-[1440px] px-5 sm:px-10 xl:px-[120px]";
+/** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column.
+ * Sections are one screen tall on laptops (`fit`), spaced by screen height. */
+export const PAGE = "mx-auto w-full max-w-[1440px] px-5 sm:px-10 xl:px-[clamp(40px,calc((100vw-1200px)/2),120px)]";
 
 /** IF/Chapter marker on the spine, with the story beside it behind a 1 px rule. */
 export function Chapter({
@@ -13,6 +14,7 @@ export function Chapter({
   tone = "bg-paper",
   title,
   lede,
+  wide = false,
   children,
 }: {
   id: string;
@@ -22,23 +24,31 @@ export function Chapter({
   tone?: string;
   title: React.ReactNode;
   lede?: string;
+  /** Lede beside the title on wide screens, for chapters whose evidence needs the height. */
+  wide?: boolean;
   children?: React.ReactNode;
 }) {
+  const marker = (
+    <div className="lg:absolute lg:-left-[264px] lg:top-2 lg:w-[200px]">
+      <p className="flex items-center gap-2.5 font-mono text-[20px] font-medium tabular-nums">
+        <i className={`block h-3 w-3 shrink-0 rounded-full ${dot}`} />
+        {time}
+      </p>
+      <p className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted">{step}</p>
+    </div>
+  );
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={tone}>
-      <div className={`${PAGE} grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
-        <div className="pt-16 lg:pt-32">
-          <p className="flex items-center gap-2.5 font-mono text-[20px] font-medium tabular-nums">
-            <i className={`block h-3 w-3 shrink-0 rounded-full ${dot}`} />
-            {time}
-          </p>
-          <p className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted">{step}</p>
-        </div>
-        <div className="flex flex-col gap-8 pb-16 pt-6 lg:border-l lg:border-rule lg:py-[120px] lg:pl-16">
-          <h2 id={`${id}-h`} className="serif max-w-[860px] text-[clamp(44px,5vw,72px)] leading-[1.02]">
-            {title}
-          </h2>
-          {lede && <p className="max-w-[720px] text-[clamp(17px,1.4vw,20px)] leading-[1.5] text-muted">{lede}</p>}
+      <div className={`${PAGE} fit grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
+        <div aria-hidden="true" className="hidden lg:block" />
+        <div className="flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-16 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
+          <div className={`relative flex flex-col gap-[clamp(12px,2.4vh,24px)] ${wide ? "xl:flex-row xl:items-start xl:justify-between xl:gap-10" : ""}`}>
+            {marker}
+            <h2 id={`${id}-h`} className="serif max-w-[860px] shrink-0 text-[clamp(40px,min(5vw,7.4vh),72px)] leading-[1.02]">
+              {title}
+            </h2>
+            {lede && <p className={`${wide ? "xl:max-w-[340px] xl:pt-2" : ""} max-w-[720px] text-[clamp(16px,min(1.4vw,2.2vh),20px)] leading-[1.5] text-muted`}>{lede}</p>}
+          </div>
           {children}
         </div>
       </div>
@@ -50,13 +60,13 @@ export function Chapter({
 export function Hero() {
   return (
     <section id="page" aria-labelledby="hero-h" className="bg-paper">
-      <div className={`${PAGE} flex flex-col gap-10 pb-[120px] pt-[calc(64px+96px)]`}>
+      <div className={`${PAGE} flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
         <p className="flex w-fit flex-wrap items-center gap-x-[18px] gap-y-1 rounded-[2px] border-[1.5px] border-red bg-card px-[18px] py-3.5">
           <i className="block h-2.5 w-2.5 rounded-full bg-red" />
           <span className="font-mono text-[14px] font-medium">03:12:07 PAGE · checkout-api · POST /v1/checkout 5xx 14% · p95 5.0 s</span>
           <span className="font-mono text-[13px] text-green">[ acknowledged by APILens ]</span>
         </p>
-        <h1 id="hero-h" className="serif text-[clamp(56px,8.9vw,128px)] leading-[1.02]">
+        <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
           Your incident,
           <br />
           <em>already a pull request.</em>
@@ -86,13 +96,13 @@ export function Hero() {
   );
 }
 
-/** C2's evidence wall: pin positions and tilt from the Figma frame (936 × 640). */
+/** C2's evidence wall: pin positions and tilt from the Figma frame, rows pulled up to fit a laptop screen (936 × 460). */
 const PINS = [
   { x: 24, y: 28, w: 280, r: -0.9, type: "Session replay", ref: "user 41f…", title: "Clicked “Place order”, spinner 5 s", body: "view /checkout · Safari iOS\nINP 4 800 ms" },
   { x: 340, y: 60, w: 270, r: 0.7, type: "Request", ref: "req_8f2a…", title: "POST /v1/checkout → 500", body: "consumer Retail Kiosk\nbody.cart.items = 2" },
   { x: 628, y: 24, w: 284, r: 1.1, type: "Trace", ref: "span 9c1e…", title: "SELECT … FOR UPDATE · 5 006 ms", body: "inventory row lock\nthen payment.capture()" },
-  { x: 380, y: 360, w: 300, r: -0.6, type: "Log", ref: "ERROR", title: "QueryCanceled: lock timeout", body: "psycopg.errors.QueryCanceled\ninventory/reserve.py:88" },
-  { x: 40, y: 380, w: 290, r: 0.5, type: "Deploy", ref: "v2.41.1", title: "Shipped 03:02, ten minutes before", body: "#412 “reserve stock earlier”\nby @dana" },
+  { x: 380, y: 270, w: 300, r: -0.6, type: "Log", ref: "ERROR", title: "QueryCanceled: lock timeout", body: "psycopg.errors.QueryCanceled\ninventory/reserve.py:88" },
+  { x: 40, y: 290, w: 290, r: 0.5, type: "Deploy", ref: "v2.41.1", title: "Shipped 03:02, ten minutes before", body: "#412 “reserve stock earlier”\nby @dana" },
 ];
 const STRING = [
   [0, 1],
@@ -106,8 +116,8 @@ function EvidenceWall() {
   const c = (i: number) => [PINS[i].x + PINS[i].w / 2, PINS[i].y + 70];
   return (
     <div className="rounded-[2px] bg-paper-2 p-4 lg:p-0">
-      <div className="relative hidden lg:block" style={{ aspectRatio: "936 / 640" }}>
-        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 936 640" aria-hidden="true">
+      <div className="relative hidden lg:block" style={{ aspectRatio: "936 / 460" }}>
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 936 460" aria-hidden="true">
           {STRING.map(([a, b]) => {
             const [x1, y1] = c(a);
             const [x2, y2] = c(b);
@@ -121,7 +131,7 @@ function EvidenceWall() {
             refLabel={p.ref}
             title={p.title}
             className="absolute"
-            style={{ left: `${(p.x / 936) * 100}%`, top: `${(p.y / 640) * 100}%`, width: `${(p.w / 936) * 100}%`, rotate: `${p.r}deg` }}
+            style={{ left: `${(p.x / 936) * 100}%`, top: `${(p.y / 460) * 100}%`, width: `${(p.w / 936) * 100}%`, rotate: `${p.r}deg` }}
           >
             {p.body}
           </Artifact>
@@ -181,6 +191,7 @@ export function Incident() {
             to the <em>same thread.</em>
           </>
         }
+        wide
         lede="The session, the request, the trace, the log and the deploy are not five tools. They are one request, followed up and down."
       >
         <EvidenceWall />
@@ -247,10 +258,11 @@ export function Incident() {
             have written. <em>With receipts.</em>
           </>
         }
+        wide
         lede="Small, reviewable, and tested against the exact request that failed in production."
       >
         <div className="max-w-[936px] overflow-hidden rounded-[2px] border border-ink bg-card">
-          <div className="flex flex-col gap-2 border-b border-rule px-6 pb-4 pt-5">
+          <div className="flex flex-col gap-2 border-b border-rule px-6 pb-[clamp(12px,1.8vh,16px)] pt-[clamp(14px,2.2vh,20px)]">
             <p className="text-[clamp(18px,1.6vw,22px)] font-semibold leading-snug">
               fix(checkout): take the inventory lock after payment capture <span className="font-normal text-muted">#418</span>
             </p>
@@ -259,9 +271,9 @@ export function Incident() {
               apilens-bot wants to merge 1 commit into main from fix/inc-2291 · links incident #inc-2291
             </p>
           </div>
-          <div className="flex flex-col gap-4 px-6 py-5">
-            <p className="text-[15px] font-semibold">Why</p>
+          <div className="flex flex-col gap-[clamp(12px,1.8vh,16px)] px-6 py-[clamp(14px,2.2vh,20px)]">
             <p className="max-w-[880px] text-[15px] leading-[1.55]">
+              <span className="font-semibold">Why.&nbsp;</span>
               Since #412, reserve() holds a row lock on inventory while payment.capture() runs (p95 5 s under load). Concurrent checkouts on
               the same SKU time out. Move the lock after capture and re-check stock.
             </p>
@@ -272,23 +284,26 @@ export function Incident() {
                 </span>
               ))}
             </p>
-            <div className="overflow-hidden rounded-[2px] border border-rule">
-              <Diff
-                lines={[
-                  { kind: " ", code: "  with db.transaction():" },
-                  { kind: "-", code: "      rows = select_for_update(cart.skus)" },
-                  { kind: " ", code: "      charge = payment.capture(cart)" },
-                  { kind: "+", code: "      rows = select_for_update(cart.skus)" },
-                  { kind: "+", code: "      if not in_stock(rows, cart): return refund(charge)" },
-                  { kind: " ", code: "      decrement(rows)" },
-                ]}
-              />
-            </div>
-            <div className="flex flex-col gap-2 rounded-[2px] bg-paper-2 px-4 py-3.5 font-mono text-[14px]">
-              <p className="text-green">✓&nbsp; Regression test generated from captured request req_8f2a: fails before, passes after</p>
-              <p className="text-green">✓&nbsp; CI · 142 tests passed</p>
-              <p className="text-green">✓&nbsp; No PII in test fixture (redacted in SDK)</p>
-              <p className="text-muted">○&nbsp; Waiting for your review</p>
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+              <div className="overflow-hidden rounded-[2px] border border-rule">
+                <Diff
+                  className="[&>div]:py-0.5"
+                  lines={[
+                    { kind: " ", code: "with db.transaction():" },
+                    { kind: "-", code: "    rows = select_for_update(cart.skus)" },
+                    { kind: " ", code: "    charge = payment.capture(cart)" },
+                    { kind: "+", code: "    rows = select_for_update(cart.skus)" },
+                    { kind: "+", code: "    if not in_stock(rows, cart): return refund(charge)" },
+                    { kind: " ", code: "    decrement(rows)" },
+                  ]}
+                />
+              </div>
+              <div className="flex flex-col gap-2 rounded-[2px] bg-paper-2 px-4 py-3.5 font-mono text-[13px] leading-[1.5]">
+                <p className="text-green">✓&nbsp; Regression test from captured request req_8f2a: fails before, passes after</p>
+                <p className="text-green">✓&nbsp; CI · 142 tests passed</p>
+                <p className="text-green">✓&nbsp; No PII in test fixture (redacted in SDK)</p>
+                <p className="text-muted">○&nbsp; Waiting for your review</p>
+              </div>
             </div>
           </div>
         </div>

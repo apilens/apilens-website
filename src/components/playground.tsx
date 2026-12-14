@@ -94,6 +94,7 @@ export function Playground() {
           <em>Break our shop.</em>
         </>
       }
+      wide
       lede="A demo store wired to APILens. Pick a bug, ship it, and watch the incident open and the PR arrive, right here in your browser."
     >
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,612px)]">

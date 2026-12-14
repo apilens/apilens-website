@@ -3,6 +3,8 @@
 /* The Incident File: an incident report, not a SaaS template. Paper and ink,
    and colour only where a diff would use it: red is broken, green is fixed. */
 :root {
+  /* Fixed bar height; every section below fills exactly one screen under it. */
+  --nav: 76px;
   --paper: #faf9f6;
   --paper-2: #f0eee8;
   --card: #ffffff;
@@ -45,7 +47,7 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-padding-top: 88px;
+    scroll-padding-top: var(--nav);
   }
   body {
     margin: 0;
@@ -210,5 +212,13 @@
   .pulse,
   .spin {
     animation: none;
+  }
+}
+
+/* One section, one laptop screen: tall enough to own the view, centred, and
+   spaced by the screen's height so nothing spills past the fold. */
+@media (min-width: 1024px) {
+  .fit {
+    min-height: calc(100svh - var(--nav));
   }
 }

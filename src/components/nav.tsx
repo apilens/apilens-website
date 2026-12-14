@@ -30,7 +30,7 @@ export function Nav() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur-[6px]">
-      <nav aria-label="Main" className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 py-[18px] sm:px-10 xl:px-[120px]">
+      <nav aria-label="Main" className="mx-auto flex w-full max-w-[1440px] h-[calc(var(--nav)-1px)] items-center justify-between gap-6 px-5 sm:px-10 xl:px-[clamp(40px,calc((100vw-1200px)/2),120px)]">
         <a href="#page" className="text-[20px] font-semibold tracking-[-0.02em]">
           APILens
         </a>
