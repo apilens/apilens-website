@@ -5,11 +5,11 @@ import { Chapter, PAGE } from "./incident";
 import { Lockup, Logo, type LogoName } from "./logos";
 
 const RULES = [
-  ["Never pushes to main.", "Opens pull requests only, in repos you allow, from a branch you can delete."],
-  ["Never sees what you masked.", "Bodies are redacted in the SDK before anything leaves your server, and before any model reads them."],
-  ["Never guesses without receipts.", "Every sentence in a PR links to the request, span, log or deploy it came from. No link, no claim."],
-  ["Never locks you to one model.", "Bring your own model key, or point it at a model you run."],
-  ["Never acts alone on big changes.", "Above a size or risk you set, it writes the diagnosis and stops. You decide."],
+  ["Never changes your code on its own.", "It only opens pull requests, in the repos you allow. You decide what gets merged."],
+  ["Never sees what you hide.", "Passwords, cards and anything you mark are removed inside your app, before data leaves your server."],
+  ["Never guesses.", "Every fix links to the request, trace, log or release it came from."],
+  ["Never locks you to one AI model.", "Use your own model key, or a model you run yourself."],
+  ["Never makes big changes alone.", "For anything large, it explains the problem and stops. You decide."],
 ];
 
 const FAQ = [
@@ -55,11 +55,11 @@ export function Appendices() {
             What it will <em>never</em> do.
           </>
         }
-        lede="Rules for the pull-request agent, now in early access."
+        lede="Rules for the fixing part of APILens, now in early access."
       >
         <ol className="max-w-[936px] border-t border-rule">
           {RULES.map(([h, b], i) => (
-            <li key={h} className="grid gap-3 border-b border-rule py-6 md:grid-cols-[auto_380px_minmax(0,1fr)] md:gap-8">
+            <li key={h} className="grid gap-3 border-b border-rule py-5 md:grid-cols-[auto_380px_minmax(0,1fr)] md:gap-8">
               <span className="font-mono text-[16px] text-red">§{i + 1}</span>
               <p className="serif text-[30px] leading-[1.1]">{h}</p>
               <p className="text-[16px] leading-[1.55] text-muted">{b}</p>

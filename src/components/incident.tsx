@@ -96,8 +96,8 @@ export function Hero() {
         <div className="w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2">
           <Diff
             lines={[
-              { kind: "-", code: "You wake up, open six tabs, and grep logs until 4 a.m." },
-              { kind: "+", code: "APILens followed the failing request to the line, and opened the fix. You review it." },
+              { kind: "-", code: "You wake up at 3 a.m., open six tools, and search logs for an hour." },
+              { kind: "+", code: "APILens finds the broken request and the line of code, and opens the fix." },
             ]}
           />
         </div>
@@ -123,6 +123,28 @@ export function Hero() {
   );
 }
 
+/** O0 · The whole idea in one animation, right after the hero. */
+export function Overview() {
+  return (
+    <Chapter
+      id="how"
+      time="How it works"
+      step="In one look"
+      wide
+      title={
+        <>
+          One request,
+          <br />
+          <em>everything about it.</em>
+        </>
+      }
+      lede="Everything your app does flows into APILens. When something breaks, it finds out why and sends the fix to GitHub and Slack."
+    >
+      <RequestHub />
+    </Chapter>
+  );
+}
+
 export function Incident() {
   return (
     <>
@@ -139,26 +161,9 @@ export function Incident() {
             the customer did.
           </>
         }
-        lede="APILens watches every endpoint. When errors or latency jump after a deploy, it opens an incident and alerts your team."
+        lede="APILens watches every API call. When errors jump after a release, it opens an incident and tells your team."
       >
         <IncidentView />
-      </Chapter>
-
-      <Chapter
-        id="correlate"
-        time="03:13:40"
-        step="Correlate"
-        wide
-        title={
-          <>
-            One request,
-            <br />
-            <em>everything about it.</em>
-          </>
-        }
-        lede="Replay, API requests, traces, logs and AI calls flow in and get linked to one request. The incident opens, and the fix goes out to GitHub and Slack."
-      >
-        <RequestHub />
       </Chapter>
 
       <Chapter
@@ -173,7 +178,7 @@ export function Incident() {
             <em>your code too.</em>
           </>
         }
-        lede="In early access. It connects the evidence to your repository and points to the line and the commit that caused the problem."
+        lede="In early access. It looks at your code and points to the exact line and change that caused the problem."
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <BlameView />
@@ -210,7 +215,7 @@ export function Incident() {
             <em>as a pull request.</em>
           </>
         }
-        lede="In early access. A small pull request, tested against the exact request that failed."
+        lede="In early access. A small fix, tested against the same request that failed."
       >
         <PullRequest />
       </Chapter>
@@ -229,7 +234,7 @@ export function Incident() {
             <em>You merge.</em>
           </>
         }
-        lede="In early access. It never pushes to main. It asks in Slack and closes the incident when you merge."
+        lede="In early access. It never changes your code on its own. It asks you in Slack, and closes the incident when you merge."
       >
         <MergeFlow />
         <div className="flex flex-wrap items-center gap-4">

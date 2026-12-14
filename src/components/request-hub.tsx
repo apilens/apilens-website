@@ -19,8 +19,8 @@ const LOOP = 12;
 type Node = { id: string; label: string; logos?: LogoName[]; icon?: string; x: number; y: number; out?: boolean };
 /** Signals in on the left (uneven on purpose), the fix out on the right. */
 const NODES: Node[] = [
-  { id: "replay", label: "Session replay", logos: ["safari"], x: 150, y: 78 },
-  { id: "api", label: "API requests", logos: ["python", "node"], x: 104, y: 162 },
+  { id: "replay", label: "User sessions", logos: ["safari"], x: 150, y: 78 },
+  { id: "api", label: "API calls", logos: ["python", "node"], x: 104, y: 162 },
   { id: "trace", label: "Traces", logos: ["otel"], x: 152, y: 246 },
   { id: "logs", label: "Logs", icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", x: 108, y: 330 },
   { id: "ai", label: "AI calls", logos: ["anthropic", "gemini"], x: 156, y: 410 },
@@ -52,16 +52,16 @@ function at(n: Node, t: number): Pt {
 type Packet = { node: string; text?: string; tone?: "bad" | "ok"; start: number; travel: number };
 /** One incident: the signals arrive, the incident opens, the fix goes out, it merges, Slack hears. */
 const PACKETS: Packet[] = [
-  { node: "replay", text: "tap “Place order” · 5.0 s", start: 0, travel: 2.4 },
-  { node: "api", text: "POST /v1/checkout 500", tone: "bad", start: 0.7, travel: 2.3 },
-  { node: "trace", text: "span 5,006 ms", start: 1.4, travel: 2.4 },
-  { node: "logs", text: "ERROR QueryCanceled", tone: "bad", start: 2.1, travel: 2.3 },
-  { node: "ai", text: "ai.call fraud-check 3.9 s", start: 2.8, travel: 2.3 },
+  { node: "replay", text: "user taps “Place order”", start: 0, travel: 2.4 },
+  { node: "api", text: "checkout failed · 500", tone: "bad", start: 0.7, travel: 2.3 },
+  { node: "trace", text: "database waited 5 s", start: 1.4, travel: 2.4 },
+  { node: "logs", text: "error: query timed out", tone: "bad", start: 2.1, travel: 2.3 },
+  { node: "ai", text: "AI call took 3.9 s", start: 2.8, travel: 2.3 },
   { node: "api", start: 3.6, travel: 1.9 },
-  { node: "gh", text: "PR #418 · fix(checkout)", start: 6.1, travel: 2.0 },
-  { node: "slack", text: "#incidents · paged", start: 6.7, travel: 2.0 },
-  { node: "gh", text: "merged · fixed", tone: "ok", start: 9.0, travel: 1.9 },
-  { node: "slack", text: "resolved · error rate 0.1%", tone: "ok", start: 9.6, travel: 1.9 },
+  { node: "gh", text: "fix opened · PR #418", start: 6.1, travel: 2.0 },
+  { node: "slack", text: "team alerted", start: 6.7, travel: 2.0 },
+  { node: "gh", text: "fix merged", tone: "ok", start: 9.0, travel: 1.9 },
+  { node: "slack", text: "all clear", tone: "ok", start: 9.6, travel: 1.9 },
   { node: "trace", start: 10.4, travel: 1.5 },
 ];
 const EASE = "0.45 0 0.2 1";
@@ -168,10 +168,10 @@ export function RequestHub() {
         </defs>
 
         <text x={40} y={36} fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          SIGNALS IN
+          WHAT COMES IN
         </text>
         <text x={W - 40} y={36} textAnchor="end" fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          FIX OUT
+          WHAT GOES OUT
         </text>
 
         <circle cx={C.x} cy={C.y} r={150} fill="url(#hub-glow)" />
@@ -198,20 +198,20 @@ export function RequestHub() {
           APILens
         </text>
         <text x={C.x} y={C.y + HUB + 42} textAnchor="middle" fontSize={10.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          linked by req_8f2a1c
+          everything linked to one request
         </text>
 
         {/* incident state above the hub: opened, then resolved */}
         {!reduced && (
           <Show from={OPEN[0]} to={OPEN[1]} reduced={false}>
             <g transform={`translate(${C.x},${C.y - HUB - 30})`}>
-              <Chip text="INCIDENT inc-2291 · opened" tone="bad" strong />
+              <Chip text="Checkout is broken" tone="bad" strong />
             </g>
           </Show>
         )}
         <Show from={DONE[0]} to={DONE[1]} reduced={reduced}>
           <g transform={`translate(${C.x},${C.y - HUB - 30})`}>
-            <Chip text="RESOLVED · 11 min 04 s" tone="ok" strong />
+            <Chip text="Fixed in 11 minutes" tone="ok" strong />
           </g>
         </Show>
 
