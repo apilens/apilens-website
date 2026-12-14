@@ -193,6 +193,7 @@ export function Appendices() {
             Get <em>early access.</em>
           </>
         }
+        lede="Leave your work email and a person from the team writes back."
       >
         <EarlyAccess />
       </Chapter>
