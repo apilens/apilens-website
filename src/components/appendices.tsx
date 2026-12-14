@@ -1,31 +1,53 @@
-import { DOCS_URL, GITHUB_URL, SIGNUP_URL } from "@/lib/links";
+import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
 import { Bill } from "./bill";
-import { Artifact } from "./evidence";
 import { Chapter, PAGE } from "./incident";
+import { Lockup, Logo, type LogoName } from "./logos";
 
 const RULES = [
   ["Never pushes to main.", "Opens pull requests only, in repos you allow, from a branch you can delete."],
   ["Never sees what you masked.", "Bodies are redacted in the SDK before anything leaves your server, and before any model reads them."],
   ["Never guesses without receipts.", "Every sentence in a PR links to the request, span, log or deploy it came from. No link, no claim."],
-  ["Never locks you in.", "Bring your own model key, or run a local model. Self-host the whole thing, MIT."],
+  ["Never locks you to one model.", "Bring your own model key, or point it at a model you run."],
   ["Never acts alone on big changes.", "Above a size or risk you set, it writes the diagnosis and stops. You decide."],
 ];
 
 const FAQ = [
   ["What if the fix is wrong? (You review it; it can’t merge itself.)", "Every change arrives as a pull request for you to review. If it isn’t confident, you get the diagnosis with its evidence and no pull request."],
-  ["Which model reads my code? Can I bring my own or run local?", "The one you choose: bring your own model key, or point it at a model you run. Self-hosted, nothing has to leave your network."],
+  ["Which model reads my code? Can I bring my own or run local?", "The one you choose: bring your own model key, or point it at a model you run."],
   ["Does my code or data train anything?", "No. Your code and your requests are used to answer your incident, and nothing else."],
   ["What if my repo isn’t on GitHub?", "GitHub comes first. Tell us what you use and we’ll tell you honestly when it’s coming."],
   ["How big a change will it attempt?", "Small, reviewable ones. You set the limit; above it, you get the diagnosis instead of a diff."],
-  ["Does it work without the AI part? (Yes: the observability is the base product.)", "Every request with its body, traces, logs, errors and session replay is the base product, open source and self-hostable."],
+  ["Does it work without the AI part? (Yes: the observability is the base product.)", "Every request with its body, traces, logs, errors and session replay is the base product, on every plan."],
 ];
 
-/** Real commits from github.com/apilens/apilens. */
-const LOG = [
-  ["a162a7fb", "feat(sdk-browser): leave stylesheet images out of a recording, and record canvas on request"],
-  ["bd4f48df", "feat(sdk-browser): compress replay segments in a worker, off the main thread"],
-  ["ca0811a7", "feat(sdk-python): send application logs at a chosen level, linked to their request"],
-  ["3d758403", "feat(sdk-js): ship app logs at a chosen level, linked to their request"],
+/** The three things you connect, with what each one is for. */
+const PLUGS: { n: string; what: string; title: string; logos: LogoName[]; body: React.ReactNode }[] = [
+  {
+    n: "Plug 1",
+    what: "runtime evidence",
+    title: "SDK",
+    logos: ["python", "node", "java", "otel"],
+    body: (
+      <pre className="overflow-x-auto rounded-[3px] bg-[#16140f] px-3 py-2.5 font-mono text-[12px] leading-[1.6] text-[#d8d3c7]">
+        <span className="text-[#8f8a7e]">$</span> pip install apilenss{"\n"}app.add_middleware({"\n  "}
+        <span className="text-[#e3b341]">ApiLensMiddleware</span>)
+      </pre>
+    ),
+  },
+  {
+    n: "Plug 2",
+    what: "your code",
+    title: "GitHub app",
+    logos: ["github"],
+    body: <p className="text-[14px] leading-[1.5] text-muted">Install on the repos it may open PRs in. Read code, open PRs, nothing else.</p>,
+  },
+  {
+    n: "Plug 3",
+    what: "your humans",
+    title: "Slack and PagerDuty",
+    logos: ["slack", "pagerduty"],
+    body: <p className="text-[14px] leading-[1.5] text-muted">Where it pages you, and asks for your review.</p>,
+  },
 ];
 
 export function Appendices() {
@@ -68,21 +90,28 @@ export function Appendices() {
         }
       >
         <div className="flex flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-0">
-          <Artifact type="Plug 1" refLabel="runtime evidence" title="SDK" className="lg:w-[250px]">
-            {"$ pip install apilenss\napp.add_middleware(ApiLensMiddleware)"}
-          </Artifact>
-          <span aria-hidden="true" className="hidden px-2 font-mono text-[16px] text-green lg:block">
-            ──●──
-          </span>
-          <Artifact type="Plug 2" refLabel="your code" title="GitHub app" className="lg:w-[250px]">
-            {"Install on the repos it may open PRs in.\nRead code · open PRs · nothing else"}
-          </Artifact>
-          <span aria-hidden="true" className="hidden px-2 font-mono text-[16px] text-green lg:block">
-            ──●──
-          </span>
-          <Artifact type="Plug 3" refLabel="your humans" title="Slack / PagerDuty" className="lg:w-[250px]">
-            Where it pages you and asks for review.
-          </Artifact>
+          {PLUGS.map((p, i) => (
+            <div key={p.n} className="contents">
+              {i > 0 && (
+                <span aria-hidden="true" className="hidden px-2 font-mono text-[16px] text-green lg:block">
+                  ──●──
+                </span>
+              )}
+              <div className="flex flex-col gap-3 rounded-[6px] border border-ink bg-card p-4 lg:w-[268px] lg:self-stretch">
+                <p className="flex justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
+                  <span className="font-medium text-ink">{p.n}</span>
+                  {p.what}
+                </p>
+                <p className="flex items-center gap-2">
+                  {p.logos.map((l) => (
+                    <Logo key={l} name={l} size={22} />
+                  ))}
+                </p>
+                <p className="text-[17px] font-semibold">{p.title}</p>
+                {p.body}
+              </div>
+            </div>
+          ))}
         </div>
         <p className="font-mono text-[14px] text-muted">
           Python · Node · Java · Browser · OpenTelemetry. Two lines of code; the rest is clicks.{" "}
@@ -150,35 +179,29 @@ export function Appendices() {
               Start free
             </a>
             <a
-              href="#detect"
+              href={DOCS_URL}
               className="inline-flex min-h-[48px] items-center rounded-[2px] border border-paper px-[22px] text-[16px] font-medium text-paper hover:bg-paper hover:text-ink"
             >
-              ▶&nbsp; Replay the incident
+              Read the docs
             </a>
           </div>
-          <div className="flex flex-col gap-1.5 border-t border-[#3a362e] pt-8 font-mono text-[14px]">
-            <p className="text-[13px] text-night-muted">$ git log --oneline apilens/apilens</p>
-            {LOG.map(([sha, msg]) => (
-              <a key={sha} href={`${GITHUB_URL}/commit/${sha}`} className="truncate hover:underline">
-                <span className="text-[#e3b341]">{sha}</span>&nbsp; {msg}
-              </a>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-6 border-t border-[#3a362e] pt-8">
+            <Lockup onDark height={30} />
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 font-mono text-[13px] text-night-muted">
+              {[
+                ["Docs", DOCS_URL],
+                ["Pricing", "#bill"],
+                ["Contact", CONTACT_URL],
+                ["Privacy", "/privacy"],
+                ["Terms", "/terms"],
+              ].map(([l, h]) => (
+                <a key={l} href={h} className="hover:text-paper">
+                  {l}
+                </a>
+              ))}
+              <span>© {new Date().getFullYear()} APILens</span>
+            </nav>
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-2 font-mono text-[13px] text-night-muted">
-            {[
-              ["Docs", DOCS_URL],
-              ["GitHub", GITHUB_URL],
-              ["Changelog", `${GITHUB_URL}/commits`],
-              ["Security", `${GITHUB_URL}/security`],
-              ["Privacy", "/privacy"],
-              ["Terms", "/terms"],
-            ].map(([l, h]) => (
-              <a key={l} href={h} className="hover:text-paper">
-                {l}
-              </a>
-            ))}
-            <span>© {new Date().getFullYear()} APILens</span>
-          </nav>
         </div>
       </footer>
     </>

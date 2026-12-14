@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
+import { DOCS_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
+import { Lockup } from "./logos";
 
 /** N0 · the top bar is the incident scrubber: it fills in as you scroll. */
 const MARKS = [
@@ -31,8 +32,8 @@ export function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-rule bg-paper/95 backdrop-blur-[6px]">
       <nav aria-label="Main" className="mx-auto flex w-full max-w-[1440px] h-[calc(var(--nav)-1px)] items-center justify-between gap-6 px-5 sm:px-10 xl:px-[clamp(40px,calc((100vw-1200px)/2),120px)]">
-        <a href="#page" className="text-[20px] font-semibold tracking-[-0.02em]">
-          APILens
+        <a href="#page" className="shrink-0">
+          <Lockup height={30} />
         </a>
 
         <ol aria-label="The incident" className="hidden items-center gap-1.5 lg:flex">
@@ -52,14 +53,14 @@ export function Nav() {
         </ol>
 
         <div className="flex shrink-0 items-center gap-6 text-[14px]">
-          <a href="#plugs" className="hidden text-muted hover:text-ink md:inline">
-            Self-host
-          </a>
           <a href={DOCS_URL} className="hidden text-muted hover:text-ink md:inline">
             Docs
           </a>
           <a href="#bill" className="hidden text-muted hover:text-ink md:inline">
             Pricing
+          </a>
+          <a href={LOGIN_URL} className="hidden text-muted hover:text-ink md:inline">
+            Sign in
           </a>
           <a href={SIGNUP_URL} className="btn btn-ink">
             Start free

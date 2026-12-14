@@ -1,35 +1,5 @@
 export type DiffLine = { kind: "-" | "+" | " "; code: string };
 
-/** IF/Artifact: a document with a typed header bar, 2 px corners and a 1 px ink rule. */
-export function Artifact({
-  type,
-  refLabel,
-  title,
-  children,
-  className,
-  style,
-}: {
-  type: string;
-  refLabel?: string;
-  title: string;
-  children?: React.ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <div className={`overflow-hidden rounded-[2px] border border-ink bg-card ${className ?? ""}`} style={style}>
-      <div className="flex items-center justify-between gap-2.5 border-b border-ink bg-paper-2 px-3.5 py-[9px]">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.06em]">{type}</span>
-        {refLabel && <span className="truncate font-mono text-[11px] text-muted">{refLabel}</span>}
-      </div>
-      <div className="flex flex-col gap-2 p-4">
-        <p className="text-[15px] font-medium leading-snug">{title}</p>
-        {children && <div className="whitespace-pre-line font-mono text-[13px] leading-[1.6] text-muted">{children}</div>}
-      </div>
-    </div>
-  );
-}
-
 /** IF/Diff line: removed lines on red, added on green, context plain. */
 export function Diff({ lines, className }: { lines: DiffLine[]; className?: string }) {
   return (

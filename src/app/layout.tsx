@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://apilens.ai"),
   title: "APILens · From incident to pull request",
   description:
-    "Open-source API observability that follows a failing request from the user's click to the line that caused it, and opens the fix as a pull request with receipts.",
+    "API observability that follows a failing request from the user's click to the line that caused it, and opens the fix as a pull request with receipts.",
   openGraph: {
     title: "APILens · Your incident, already a pull request.",
     description: "APILens follows the failing request to the line and opens the fix as a pull request you review.",

@@ -176,7 +176,7 @@ export default function PrivacyPolicy() {
             letterSpacing: "0.02em",
           }}
         >
-          Open Source · Built for Developers
+          Built for Developers
         </p>
       </footer>
     </div>

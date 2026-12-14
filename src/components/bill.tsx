@@ -9,7 +9,7 @@ const PLANS: Plan[] = [
   { name: "Free", price: 0, tag: "$0", requests: "1M", llm: "10,000", over: ["Over 1M:", "capture pauses"] },
   { name: "Team", price: 24, tag: "$24", requests: "5M", llm: "100,000", over: ["Over 5M: $2 / M, capped at", "your budget"] },
   { name: "Business", price: 124, tag: "$124", requests: "25M", llm: "1M", over: ["Over 25M: $1.50 / M, capped at", "your budget"] },
-  { name: "Enterprise / self-host", price: null, tag: "talk", requests: "committed", llm: "committed", over: ["Over commitment:", "contract rate"] },
+  { name: "Enterprise", price: null, tag: "talk", requests: "committed", llm: "committed", over: ["Over commitment:", "contract rate"] },
 ];
 
 const DASHES = "--------------------------------------";
