@@ -12,12 +12,12 @@ const RULES = [
 ];
 
 const FAQ = [
-  ["What if the fix is wrong? (You review it; it can’t merge itself.)", "Every change arrives as a pull request for you to review. If it isn’t confident, you get the diagnosis with its evidence and no pull request."],
-  ["Which model reads my code? Can I bring my own or run local?", "The one you choose: bring your own model key, or point it at a model you run."],
-  ["Does my code or data train anything?", "No. Your code and your requests are used to answer your incident, and nothing else."],
-  ["What if my repo isn’t on GitHub?", "GitHub comes first. Tell us what you use and we’ll tell you honestly when it’s coming."],
-  ["How big a change will it attempt?", "Small, reviewable ones. You set the limit; above it, you get the diagnosis instead of a diff."],
-  ["Does it work without the AI part? (Yes: the observability is the base product.)", "Every request with its body, traces, logs, errors and session replay is the base product, on every plan."],
+  ["Will it slow my API down?", "No. The SDK sends data in the background, in small batches every few seconds. Bodies are capped at 64 KB."],
+  ["What data leaves my servers?", "Only what you allow. You choose metadata only, redacted, or full capture, and redaction runs in the SDK before anything is sent."],
+  ["Do I need to replace my current tools?", "No. Start with one service next to what you use today. If you already send OpenTelemetry traces or logs, APILens accepts them."],
+  ["Which frameworks are supported?", "Python (FastAPI, Django, Flask, Starlette, Litestar), Node (Express, Fastify, NestJS, Koa, Hono), Java (Spring Boot) and the browser."],
+  ["Is the pull-request agent available?", "Not yet. It’s in early access. Everything else on this page, from request capture to incidents and alerts, works today."],
+  ["Does my code or data train any model?", "No. Your code and your requests are used for your incidents and nothing else."],
 ];
 
 /** The three things you connect, with what each one is for. */
@@ -36,17 +36,17 @@ const PLUGS: { n: string; what: string; title: string; logos: LogoName[]; body: 
   },
   {
     n: "Plug 2",
-    what: "your code",
+    what: "early access",
     title: "GitHub app",
     logos: ["github"],
-    body: <p className="text-[14px] leading-[1.5] text-muted">Install on the repos it may open PRs in. Read code, open PRs, nothing else.</p>,
+    body: <p className="text-[14px] leading-[1.5] text-muted">For the pull-request agent: install on the repos it may open PRs in.</p>,
   },
   {
     n: "Plug 3",
-    what: "your humans",
-    title: "Slack and PagerDuty",
-    logos: ["slack", "pagerduty"],
-    body: <p className="text-[14px] leading-[1.5] text-muted">Where it pages you, and asks for your review.</p>,
+    what: "your team",
+    title: "Slack, Teams or email",
+    logos: ["slack"],
+    body: <p className="text-[14px] leading-[1.5] text-muted">Where alerts and incidents reach your team. Webhooks work too.</p>,
   },
 ];
 
@@ -58,11 +58,13 @@ export function Appendices() {
         time="APPX A"
         step="Guardrails"
         dot="bg-muted"
+        early
         title={
           <>
             What it will <em>never</em> do.
           </>
         }
+        lede="Rules for the pull-request agent, now in early access."
       >
         <ol className="max-w-[936px] border-t border-rule">
           {RULES.map(([h, b], i) => (
@@ -83,9 +85,9 @@ export function Appendices() {
         tone="bg-paper-2"
         title={
           <>
-            Three plugs.
+            Set up in
             <br />
-            <em>Before your next page.</em>
+            <em>three steps.</em>
           </>
         }
       >
@@ -114,7 +116,7 @@ export function Appendices() {
           ))}
         </div>
         <p className="font-mono text-[14px] text-muted">
-          Python · Node · Java · Browser · OpenTelemetry. Two lines of code; the rest is clicks.{" "}
+          Python, Node, Java, browser and OpenTelemetry. Two lines of code to start.{" "}
           <a href={DOCS_URL} className="link text-ink">
             Docs →
           </a>
@@ -128,9 +130,9 @@ export function Appendices() {
         dot="bg-muted"
         title={
           <>
-            A bill you can read
+            Simple pricing.
             <br />
-            <em>like a receipt.</em>
+            <em>No per-seat fees.</em>
           </>
         }
       >
@@ -145,9 +147,9 @@ export function Appendices() {
         tone="bg-paper-2"
         title={
           <>
-            Questions from
+            Common
             <br />
-            <em>the postmortem.</em>
+            <em>questions.</em>
           </>
         }
       >
@@ -169,10 +171,9 @@ export function Appendices() {
       <footer className="bg-ink text-paper">
         <div className={`${PAGE} fit flex flex-col justify-center gap-[clamp(20px,4.4vh,56px)] py-[clamp(40px,8vh,120px)]`}>
           <p className="serif text-[clamp(44px,min(6.7vw,10vh),96px)] leading-none">
-            The next page is already
-            <br className="hidden lg:block" /> queued.
+            Set it up before
             <br />
-            <em>Sleep through it.</em>
+            <em>your next incident.</em>
           </p>
           <div className="flex flex-wrap gap-3">
             <a href={SIGNUP_URL} className="inline-flex min-h-[48px] items-center rounded-[2px] bg-paper px-[22px] text-[16px] font-medium text-ink hover:bg-paper-2">

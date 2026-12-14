@@ -15,12 +15,12 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://apilens.ai"),
-  title: "APILens · From incident to pull request",
+  title: "APILens · See why production broke",
   description:
-    "API observability that follows a failing request from the user's click to the line that caused it, and opens the fix as a pull request with receipts.",
+    "API observability that keeps every failing request with its body, trace, logs and session replay, so you can see why production broke.",
   openGraph: {
-    title: "APILens · Your incident, already a pull request.",
-    description: "APILens follows the failing request to the line and opens the fix as a pull request you review.",
+    title: "APILens · See why production broke, down to the line.",
+    description: "Every failing API request with its body, trace, logs and session replay, in one place.",
     url: "https://apilens.ai",
     siteName: "APILens",
     type: "website",

@@ -1,4 +1,4 @@
-import { DOCS_URL, SIGNUP_URL } from "@/lib/links";
+import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
 import { Diff, Receipt } from "./evidence";
 import { Logo, type LogoName } from "./logos";
 import {
@@ -29,6 +29,7 @@ export function Chapter({
   title,
   lede,
   wide = false,
+  early = false,
   children,
 }: {
   id: string;
@@ -40,6 +41,8 @@ export function Chapter({
   lede?: string;
   /** Lede beside the title on wide screens, for chapters whose evidence needs the height. */
   wide?: boolean;
+  /** Marks a chapter about the pull-request agent, which is in early access. */
+  early?: boolean;
   children?: React.ReactNode;
 }) {
   const marker = (
@@ -49,6 +52,11 @@ export function Chapter({
         {time}
       </p>
       <p className="mt-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted">{step}</p>
+      {early && (
+        <p className="mt-2.5 inline-flex rounded-full border border-amber px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-amber">
+          Early access
+        </p>
+      )}
     </div>
   );
   return (
@@ -76,9 +84,7 @@ const WORKS_WITH: [LogoName, string][] = [
   ["node", "Node.js"],
   ["java", "Java"],
   ["otel", "OpenTelemetry"],
-  ["github", "GitHub"],
   ["slack", "Slack"],
-  ["pagerduty", "PagerDuty"],
 ];
 
 /** H0 · Hero: the page opens on a page. */
@@ -87,20 +93,20 @@ export function Hero() {
     <section id="page" aria-labelledby="hero-h" className="bg-paper">
       <div className={`${PAGE} flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
         <p className="flex w-fit flex-wrap items-center gap-x-[14px] gap-y-1 rounded-[6px] border-[1.5px] border-red bg-card px-4 py-3 shadow-[0_12px_28px_-20px_rgba(207,34,46,0.6)]">
-          <Logo name="pagerduty" size={16} />
+          <Logo name="slack" size={16} />
           <span className="font-mono text-[14px] font-medium">03:12:07 · checkout-api · POST /v1/checkout 5xx 14% · p95 5.0 s</span>
-          <span className="font-mono text-[13px] text-green">✓ acknowledged by APILens</span>
+          <span className="font-mono text-[13px] text-green">alert from APILens</span>
         </p>
         <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
-          Your incident,
+          See why production broke,
           <br />
-          <em>already a pull request.</em>
+          <em>down to the line.</em>
         </h1>
         <div className="w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2">
           <Diff
             lines={[
               { kind: "-", code: "You wake up, open six tabs, and grep logs until 4 a.m." },
-              { kind: "+", code: "APILens followed the failing request to the line, and opened the fix. You review it." },
+              { kind: "+", code: "APILens shows the failing request with its body, trace, logs and replay, in one place." },
             ]}
           />
         </div>
@@ -197,7 +203,7 @@ export function Incident() {
             the customer did.
           </>
         }
-        lede="Errors split into client and server, against the last deploy, per endpoint. The page fires on the shape, not a threshold you guessed in March."
+        lede="APILens watches every endpoint. When errors or latency jump after a deploy, it opens an incident and alerts your team."
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <AlertPanel />
@@ -215,12 +221,12 @@ export function Incident() {
         wide
         title={
           <>
-            Every clue, pinned
+            One request,
             <br />
-            to the <em>same thread.</em>
+            <em>everything about it.</em>
           </>
         }
-        lede="The session, the request, the trace, the log and the deploy are not five tools. They are one request, followed up and down."
+        lede="The user’s session, the request body, the trace, the logs and the deploy, all linked to the same request."
       >
         <EvidenceWall />
       </Chapter>
@@ -229,19 +235,20 @@ export function Incident() {
         id="cause"
         time="03:15:22"
         step="Root cause"
+        early
         title={
           <>
-            It reads <em>your code,</em>
+            Next: it reads
             <br />
-            not just your logs.
+            <em>your code too.</em>
           </>
         }
-        lede="Runtime evidence on one side, your repository on the other. It names the line and the commit, and shows its working."
+        lede="In early access. It connects the evidence to your repository and points to the line and the commit that caused the problem."
       >
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <BlameView />
           <ol className="flex flex-col gap-3.5 rounded-[6px] border border-rule bg-card p-5">
-            <li className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Working, with receipts</li>
+            <li className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">How it got there</li>
             {[
               ["30 of 30 failures waited > 5 s on one row lock", "span 9c1e"],
               ["They started 10 min after v2.41.1", "deploy"],
@@ -265,14 +272,15 @@ export function Incident() {
         step="Pull request"
         dot="bg-green"
         wide
+        early
         title={
           <>
-            A pull request you’d
+            The fix arrives
             <br />
-            have written. <em>With receipts.</em>
+            <em>as a pull request.</em>
           </>
         }
-        lede="Small and reviewable. The request that failed in production becomes its regression test."
+        lede="In early access. A small pull request, tested against the exact request that failed."
       >
         <PullRequest />
       </Chapter>
@@ -282,14 +290,15 @@ export function Incident() {
         time="03:23:11"
         step="Merged · resolved"
         dot="bg-green"
+        early
         title={
           <>
-            You stay the one
+            You review.
             <br />
-            <em>who ships.</em>
+            <em>You merge.</em>
           </>
         }
-        lede="It never pushes to main. It asks, in the channel you already watch, and closes the incident when you merge."
+        lede="In early access. It never pushes to main. It asks in Slack and closes the incident when you merge."
       >
         <div className="flex flex-wrap items-center gap-8">
           <SlackThread />
@@ -298,6 +307,12 @@ export function Incident() {
             <p className="font-mono text-[16px]">page → merge&nbsp; 11 min 04 s</p>
             <p className="font-mono text-[12px] text-muted">(demo incident)</p>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <a href={`${CONTACT_URL}?subject=APILens%20early%20access`} className="btn btn-ink">
+            Join early access
+          </a>
+          <p className="font-mono text-[13px] text-muted">We’re adding a few teams at a time.</p>
         </div>
       </Chapter>
 
