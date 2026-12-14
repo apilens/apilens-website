@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Logo, type LogoName } from "./logos";
+import { Eagle, Logo, type LogoName } from "./logos";
 
 /**
  * C2 · Correlate, told left to right: signals of one request flow into APILens (replay, API
@@ -149,7 +149,9 @@ export function RequestHub() {
   ringValues.push("0");
 
   return (
-    <div className="rounded-[12px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)]">
+    <>
+    <MobileFlow />
+    <div className="hidden rounded-[12px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block">
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
@@ -275,6 +277,76 @@ export function RequestHub() {
               );
             })}
       </svg>
+    </div>
+    </>
+  );
+}
+
+const IN: { logos?: LogoName[]; icon?: string; label: string; what: string; bad?: boolean }[] = [
+  { logos: ["safari"], label: "User sessions", what: "user taps “Place order”" },
+  { logos: ["python", "node"], label: "API calls", what: "checkout failed · 500", bad: true },
+  { logos: ["otel"], label: "Traces", what: "database waited 5 s" },
+  { icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", label: "Logs", what: "error: query timed out", bad: true },
+  { logos: ["anthropic", "gemini"], label: "AI calls", what: "AI call took 3.9 s" },
+];
+const OUT: { logos: LogoName[]; label: string; what: string }[] = [
+  { logos: ["github"], label: "GitHub", what: "fix opened → merged" },
+  { logos: ["slack"], label: "Slack", what: "team alerted → all clear" },
+];
+
+function Tile({ logos, icon }: { logos?: LogoName[]; icon?: string }) {
+  return (
+    <span className="flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-[9px] border border-rule bg-card px-1.5">
+      {icon ? (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+          <path d={icon} />
+        </svg>
+      ) : (
+        logos?.map((l) => <Logo key={l} name={l} size={logos.length > 1 ? 15 : 18} />)
+      )}
+    </span>
+  );
+}
+
+/** Phones: the same story, top to bottom, at a size you can read. */
+function MobileFlow() {
+  return (
+    <div className="flex flex-col items-stretch rounded-[12px] border border-rule bg-card p-4 shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:hidden">
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What comes in</p>
+      <ul className="mt-2 flex flex-col divide-y divide-rule">
+        {IN.map((r) => (
+          <li key={r.label} className="flex items-center gap-3 py-2">
+            <Tile logos={r.logos} icon={r.icon} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-medium">{r.label}</span>
+              <span className={`block truncate font-mono text-[11px] ${r.bad ? "text-red" : "text-muted"}`}>{r.what}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <span aria-hidden="true" className="flow-down mx-auto my-1 block h-8 w-px text-ink/40" />
+      <div className="flex flex-col items-center gap-2">
+        <span className="rounded-[6px] bg-red px-2 py-0.5 font-mono text-[11px] font-semibold text-white">Checkout is broken</span>
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-rule bg-paper">
+          <Eagle size={44} />
+        </span>
+        <span className="font-display text-[15px] font-bold tracking-[0.03em]">APILens</span>
+        <span className="font-mono text-[10.5px] text-muted">everything linked to one request</span>
+      </div>
+      <span aria-hidden="true" className="flow-down mx-auto my-1 block h-8 w-px text-green" />
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What goes out</p>
+      <ul className="mt-2 flex flex-col divide-y divide-rule">
+        {OUT.map((r) => (
+          <li key={r.label} className="flex items-center gap-3 py-2">
+            <Tile logos={r.logos} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-medium">{r.label}</span>
+              <span className="block truncate font-mono text-[11px] text-green">{r.what}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 rounded-[8px] bg-green-bg px-3 py-2 text-center font-mono text-[11.5px] font-medium text-green">Fixed in 11 minutes</p>
     </div>
   );
 }

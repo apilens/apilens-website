@@ -46,7 +46,7 @@ export function BlameView() {
       <div className="overflow-x-auto font-mono text-[12px] leading-[1.7]">
         {CODE.map(([n, code, hot]) => (
           <div key={n} className={`flex min-w-max ${hot ? "bg-red-bg" : ""}`}>
-            <span className={`flex w-[150px] shrink-0 items-center gap-1.5 truncate border-r border-[#d0d7de] px-2 text-[10.5px] ${hot ? "text-ink" : "text-[#8c959f]"}`}>
+            <span className={`hidden w-[150px] shrink-0 items-center gap-1.5 truncate border-r sm:flex border-[#d0d7de] px-2 text-[10.5px] ${hot ? "text-ink" : "text-[#8c959f]"}`}>
               {hot ? (
                 <>
                   <Avatar name="dana" tone="#8250df" size={14} /> #412 · 21 min ago
@@ -116,7 +116,10 @@ export function PullRequest() {
             ["Checks", "3"],
             ["Files changed", "1"],
           ].map(([t, n, on]) => (
-            <span key={t as string} className={`flex items-center gap-1.5 pb-2 ${on ? "border-b-2 border-[#fd8c73] font-semibold" : "text-[#59636e]"}`}>
+            <span
+              key={t as string}
+              className={`items-center gap-1.5 whitespace-nowrap pb-2 ${t === "Checks" || t === "Files changed" ? "hidden sm:flex" : "flex"} ${on ? "border-b-2 border-[#fd8c73] font-semibold" : "text-[#59636e]"}`}
+            >
               {t}
               <span className="rounded-full bg-[#eff2f5] px-1.5 text-[11px] font-medium">{n}</span>
             </span>

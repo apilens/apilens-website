@@ -57,7 +57,7 @@ export function Chapter({
     <section id={id} aria-labelledby={`${id}-h`} className={tone}>
       <div className={`${PAGE} fit grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
         <div aria-hidden="true" className="hidden lg:block" />
-        <div className="flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-16 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
+        <div className="flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-12 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
           <div className={`relative flex flex-col gap-[clamp(12px,2.4vh,24px)] ${wide ? "xl:flex-row xl:items-start xl:justify-between xl:gap-10" : ""}`}>
             {marker}
             <h2 id={`${id}-h`} className="serif max-w-[860px] shrink-0 text-[clamp(40px,min(5vw,7.4vh),72px)] leading-[1.02]">
@@ -95,6 +95,7 @@ export function Hero() {
         </h1>
         <div className="w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2">
           <Diff
+            wrap
             lines={[
               { kind: "-", code: "You wake up at 3 a.m., open six tools, and search logs for an hour." },
               { kind: "+", code: "APILens finds the broken request and the line of code, and opens the fix." },
@@ -245,8 +246,8 @@ export function Incident() {
         </div>
       </Chapter>
 
-      <div className="bg-ink py-7 text-center">
-        <p className="font-mono text-[13px] font-medium tracking-[0.1em] text-paper">— END OF INCIDENT inc-2291 · APPENDICES FOLLOW —</p>
+      <div className="bg-ink px-5 py-6 text-center sm:py-7">
+        <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-paper sm:text-[13px] sm:tracking-[0.1em]">— END OF INCIDENT inc-2291 · APPENDICES FOLLOW —</p>
       </div>
     </>
   );

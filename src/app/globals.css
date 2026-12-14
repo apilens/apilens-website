@@ -288,3 +288,18 @@
     stroke-dashoffset: 0;
   }
 }
+
+/* Phones: the hub's dashed connector, flowing downward. */
+.flow-down {
+  background: linear-gradient(to bottom, currentColor 50%, transparent 0) 0 0 / 1px 8px repeat-y;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-down {
+    animation: flow-down 0.8s linear infinite;
+  }
+}
+@keyframes flow-down {
+  to {
+    background-position: 0 8px;
+  }
+}

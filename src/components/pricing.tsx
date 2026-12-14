@@ -186,11 +186,13 @@ const ROWS: { group: string; rows: [string, string, string, string, string][] }[
 /** APPX C · The same four plans, line by line. */
 export function ComparePlans() {
   return (
+    <div className="flex flex-col gap-2">
+    <p className="font-mono text-[11px] text-muted md:hidden">Swipe the table to compare plans →</p>
     <div className="overflow-x-auto rounded-[10px] border border-rule bg-card">
-      <table className="w-full min-w-[720px] text-[13px]">
+      <table className="w-full min-w-[640px] text-[12.5px] sm:min-w-[720px] sm:text-[13px]">
         <thead>
           <tr className="border-b border-rule text-left">
-            <th className="w-[34%] px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Plan</th>
+            <th className="sticky left-0 z-10 w-[34%] bg-card px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Plan</th>
             {["Free", "Team", "Business", "Enterprise"].map((n) => (
               <th key={n} className={`px-4 py-3 text-[14px] font-semibold ${n === "Team" ? "bg-paper-2" : ""}`}>
                 {n}
@@ -202,7 +204,7 @@ export function ComparePlans() {
           <tbody key={g.group}>
             {g.rows.map(([k, ...v], r) => (
               <tr key={k} className={r === 0 ? "border-t-2 border-rule" : "border-t border-rule/60"}>
-                <td className="px-5 py-[5px]">
+                <td className="sticky left-0 z-10 min-w-[140px] bg-card px-4 py-[5px] sm:min-w-[170px] sm:px-5">
                   {r === 0 && <span className="mr-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">{g.group}</span>}
                   {k}
                 </td>
@@ -216,6 +218,7 @@ export function ComparePlans() {
           </tbody>
         ))}
       </table>
+    </div>
     </div>
   );
 }
