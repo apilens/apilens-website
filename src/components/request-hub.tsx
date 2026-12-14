@@ -4,44 +4,42 @@ import { useEffect, useRef, useState } from "react";
 import { Logo, type LogoName } from "./logos";
 
 /**
- * C2 · Correlate: every source of one request flows into APILens and is linked there.
- * Inline SVG on a 960 × 440 stage; packets ride the paths with SMIL animateMotion on one shared
- * loop, so arrival times are known and the hub can pulse in step. Paused off screen; static
- * under reduced motion.
+ * C2 · Correlate, told left to right: signals of one request flow into APILens (replay, API
+ * requests, traces, logs, AI calls), it opens the incident, and the fix goes out the other side
+ * (a pull request on GitHub, merged; Slack told). One SVG on a 960 × 450 stage; packets ride the
+ * paths with SMIL animateMotion on one shared loop. Paused off screen; static under reduced motion.
  */
 
 const W = 960;
-const H = 440;
-const C = { x: 480, y: 214 };
+const H = 450;
+const C = { x: 480, y: 228 };
 const HUB = 52;
 const LOOP = 12;
 
-type Node = { id: string; label: string; logo: LogoName; x: number; y: number; out?: boolean };
-/** Deliberately uneven: no clock-face spokes. */
+type Node = { id: string; label: string; logos?: LogoName[]; icon?: string; x: number; y: number; out?: boolean };
+/** Signals in on the left (uneven on purpose), the fix out on the right. */
 const NODES: Node[] = [
-  { id: "replay", label: "Session replay", logo: "safari", x: 150, y: 62 },
-  { id: "py", label: "Python", logo: "python", x: 74, y: 212 },
-  { id: "node", label: "Node.js", logo: "node", x: 138, y: 342 },
-  { id: "java", label: "Java", logo: "java", x: 330, y: 380 },
-  { id: "pg", label: "PostgreSQL", logo: "postgres", x: 640, y: 374 },
-  { id: "otel", label: "OpenTelemetry", logo: "otel", x: 800, y: 62 },
-  { id: "gh", label: "Deploys", logo: "github", x: 884, y: 214 },
-  { id: "slack", label: "Slack", logo: "slack", x: 826, y: 338, out: true },
+  { id: "replay", label: "Session replay", logos: ["safari"], x: 112, y: 50 },
+  { id: "api", label: "API requests", logos: ["python", "node"], x: 70, y: 140 },
+  { id: "trace", label: "Traces", logos: ["otel"], x: 118, y: 230 },
+  { id: "logs", label: "Logs", icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", x: 74, y: 320 },
+  { id: "ai", label: "AI calls", logos: ["anthropic", "gemini"], x: 120, y: 404 },
+  { id: "gh", label: "GitHub", logos: ["github"], x: 860, y: 140, out: true },
+  { id: "slack", label: "Slack", logos: ["slack"], x: 860, y: 320, out: true },
 ];
 
 type Pt = readonly [number, number];
-/** A cubic that leaves the node horizontally and meets the hub on its rim. */
+const q = (v: number) => Math.round(v * 100) / 100;
+/** A cubic that leaves the node horizontally and meets the hub on its rim; rounded so server and browser agree. */
 function curve(n: Node): [Pt, Pt, Pt, Pt] {
   const a = Math.atan2(n.y - C.y, n.x - C.x);
   const end: Pt = [C.x + Math.cos(a) * (HUB + 6), C.y + Math.sin(a) * (HUB + 6)];
   const c1: Pt = [n.x + (end[0] - n.x) * 0.55, n.y];
-  const c2: Pt = [C.x + Math.cos(a) * (HUB + 110), C.y + Math.sin(a) * (HUB + 34)];
-  return [[n.x, n.y], c1, c2, end];
+  const c2: Pt = [C.x + Math.cos(a) * (HUB + 110), C.y + Math.sin(a) * (HUB + 30)];
+  return [[n.x, n.y], c1, c2, end].map(([x, y]) => [q(x), q(y)] as const) as [Pt, Pt, Pt, Pt];
 }
-/** Rounded so the server and the browser print the same path (no hydration mismatch). */
-const q = (v: number) => Math.round(v * 100) / 100;
 const pathOf = (n: Node) => {
-  const [p0, c1, c2, p1] = curve(n).map(([x, y]) => [q(x), q(y)] as const);
+  const [p0, c1, c2, p1] = curve(n);
   return `M${p0[0]},${p0[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p1[0]},${p1[1]}`;
 };
 function at(n: Node, t: number): Pt {
@@ -52,32 +50,56 @@ function at(n: Node, t: number): Pt {
 }
 
 type Packet = { node: string; text?: string; tone?: "bad" | "ok"; start: number; travel: number };
-/** One incident, in order: the tap, the 500, the slow span, the error, the deploy, then the page goes out. */
+/** One incident: the signals arrive, the incident opens, the fix goes out, it merges, Slack hears. */
 const PACKETS: Packet[] = [
-  { node: "replay", text: "tap “Place order”", start: 0, travel: 2.6 },
-  { node: "node", text: "POST /v1/checkout 500", tone: "bad", start: 0.9, travel: 2.3 },
-  { node: "otel", text: "span 5,006 ms", start: 1.7, travel: 2.8 },
-  { node: "pg", text: "ERROR QueryCanceled", tone: "bad", start: 2.6, travel: 2.4 },
-  { node: "gh", text: "deploy v2.41.1", start: 3.9, travel: 2.9 },
-  { node: "py", start: 5.3, travel: 2.1 },
-  { node: "java", start: 6.4, travel: 2.5 },
-  { node: "slack", text: "#incidents · paged", tone: "ok", start: 7.6, travel: 2.7 },
-  { node: "otel", start: 9.2, travel: 1.9 },
-  { node: "replay", start: 10, travel: 1.8 },
+  { node: "replay", text: "tap “Place order” · 5.0 s", start: 0, travel: 2.4 },
+  { node: "api", text: "POST /v1/checkout 500", tone: "bad", start: 0.7, travel: 2.3 },
+  { node: "trace", text: "span 5,006 ms", start: 1.4, travel: 2.4 },
+  { node: "logs", text: "ERROR QueryCanceled", tone: "bad", start: 2.1, travel: 2.3 },
+  { node: "ai", text: "ai.call fraud-check 3.9 s", start: 2.8, travel: 2.3 },
+  { node: "api", start: 3.6, travel: 1.9 },
+  { node: "gh", text: "PR #418 · fix(checkout)", start: 6.1, travel: 2.0 },
+  { node: "slack", text: "#incidents · paged", start: 6.7, travel: 2.0 },
+  { node: "gh", text: "merged · fixed", tone: "ok", start: 9.0, travel: 1.9 },
+  { node: "slack", text: "resolved · error rate 0.1%", tone: "ok", start: 9.6, travel: 1.9 },
+  { node: "trace", start: 10.4, travel: 1.5 },
 ];
 const EASE = "0.45 0 0.2 1";
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+/** When the hub shows the incident open, then resolved (seconds into the loop). */
+const OPEN = [5.2, 8.9] as const;
+const DONE = [9.3, 11.8] as const;
 
-function Chip({ text, tone }: { text: string; tone?: "bad" | "ok" }) {
-  const w = text.length * 6.15 + 22;
+function Chip({ text, tone, strong }: { text: string; tone?: "bad" | "ok"; strong?: boolean }) {
+  const w = text.length * (strong ? 6.6 : 6.15) + 22;
   const c = tone === "bad" ? "var(--red)" : tone === "ok" ? "var(--green)" : "var(--ink)";
   return (
     <g transform={`translate(${-w / 2},-11)`}>
-      <rect width={w} height={22} rx={6} fill="var(--card)" stroke={c} strokeOpacity={tone ? 0.45 : 0.18} />
-      <circle cx={10} cy={11} r={2.5} fill={c} />
-      <text x={17} y={14.6} fontSize={10.5} fill="var(--ink)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+      <rect width={w} height={22} rx={6} fill={strong ? c : "var(--card)"} stroke={c} strokeOpacity={strong ? 1 : tone ? 0.45 : 0.18} />
+      <circle cx={10} cy={11} r={2.5} fill={strong ? "var(--card)" : c} />
+      <text
+        x={17}
+        y={14.6}
+        fontSize={strong ? 11 : 10.5}
+        fontWeight={strong ? 600 : 400}
+        fill={strong ? "var(--card)" : "var(--ink)"}
+        style={{ fontFamily: "var(--font-geist-mono), monospace" }}
+      >
         {text}
       </text>
+    </g>
+  );
+}
+
+/** A window of the loop in which something is visible. */
+function Show({ from, to, children, reduced }: { from: number; to: number; children: React.ReactNode; reduced: boolean }) {
+  if (reduced) return <>{children}</>;
+  const a = r3(from / LOOP);
+  const b = r3(to / LOOP);
+  return (
+    <g opacity={0}>
+      <animate attributeName="opacity" dur={`${LOOP}s`} repeatCount="indefinite" keyTimes={`0;${a};${r3(a + 0.02)};${r3(b - 0.02)};${b};1`} values="0;0;1;1;0;0" />
+      {children}
     </g>
   );
 }
@@ -108,14 +130,15 @@ export function RequestHub() {
   }, []);
 
   const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-  const arrivals = PACKETS.map((p) => r3((p.start + p.travel) / LOOP)).sort((a, b) => a - b);
-  // Each arrival: rise in ~120 ms, decay over ~700 ms, never past the next arrival (keyTimes must increase).
+  // The hub ring swells as each inbound signal lands; keyTimes must strictly increase.
+  const arrivals = PACKETS.filter((p) => !byId[p.node].out)
+    .map((p) => r3((p.start + p.travel) / LOOP))
+    .sort((a, b) => a - b);
   const ringTimes = [0];
   const ringValues = ["0"];
   arrivals.forEach((t, i) => {
     const next = arrivals[i + 1] ?? 1;
-    const keys = [t - 0.002, t + 0.01, Math.min(t + 0.06, next - 0.006)].map(r3);
-    keys.forEach((k, j) => {
+    [t - 0.002, t + 0.01, Math.min(t + 0.06, next - 0.006)].map(r3).forEach((k, j) => {
       if (k > ringTimes[ringTimes.length - 1] && k < 1) {
         ringTimes.push(k);
         ringValues.push(j === 1 ? "0.5" : "0");
@@ -132,7 +155,7 @@ export function RequestHub() {
         viewBox={`0 0 ${W} ${H}`}
         className="block h-auto w-full"
         role="img"
-        aria-label="The session, the request, the trace, the logs and the deploy of one request all flow into APILens and are linked there"
+        aria-label="Session replay, API requests, traces, logs and AI calls flow into APILens, which opens the incident, sends the fix to GitHub as a pull request that is merged, and tells Slack"
       >
         <defs>
           {NODES.map((n) => (
@@ -144,9 +167,25 @@ export function RequestHub() {
           </radialGradient>
         </defs>
 
+        <text x={28} y={26} fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+          SIGNALS IN
+        </text>
+        <text x={W - 28} y={26} textAnchor="end" fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+          FIX OUT
+        </text>
+
         <circle cx={C.x} cy={C.y} r={150} fill="url(#hub-glow)" />
         {NODES.map((n) => (
-          <use key={n.id} href={`#hub-${n.id}`} fill="none" stroke="var(--ink)" strokeOpacity={0.2} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+          <use
+            key={n.id}
+            href={`#hub-${n.id}`}
+            fill="none"
+            stroke={n.out ? "var(--green)" : "var(--ink)"}
+            strokeOpacity={n.out ? 0.35 : 0.2}
+            strokeWidth={1}
+            strokeDasharray={n.out ? "4 4" : undefined}
+            vectorEffect="non-scaling-stroke"
+          />
         ))}
 
         {/* hub */}
@@ -159,21 +198,48 @@ export function RequestHub() {
           APILens
         </text>
         <text x={C.x} y={C.y + HUB + 42} textAnchor="middle" fontSize={10.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          one request · req_8f2a1c
+          linked by req_8f2a1c
         </text>
 
-        {/* sources */}
-        {NODES.map((n) => (
-          <g key={n.id} transform={`translate(${n.x},${n.y})`}>
-            <rect x={-23} y={-23} width={46} height={46} rx={11} fill="var(--card)" stroke="var(--ink)" strokeOpacity={0.12} />
-            <g transform="translate(-12,-12)">
-              <Logo name={n.logo} size={24} />
+        {/* incident state above the hub: opened, then resolved */}
+        {!reduced && (
+          <Show from={OPEN[0]} to={OPEN[1]} reduced={false}>
+            <g transform={`translate(${C.x},${C.y - HUB - 30})`}>
+              <Chip text="INCIDENT inc-2291 · opened" tone="bad" strong />
             </g>
-            <text y={40} textAnchor="middle" fontSize={11.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist), sans-serif" }}>
-              {n.label}
-            </text>
+          </Show>
+        )}
+        <Show from={DONE[0]} to={DONE[1]} reduced={reduced}>
+          <g transform={`translate(${C.x},${C.y - HUB - 30})`}>
+            <Chip text="RESOLVED · 11 min 04 s" tone="ok" strong />
           </g>
-        ))}
+        </Show>
+
+        {/* sources and destinations */}
+        {NODES.map((n) => {
+          const logos = n.logos ?? [];
+          const size = logos.length > 1 ? 18 : 24;
+          const w = logos.length > 1 ? 58 : 46;
+          return (
+            <g key={n.id} transform={`translate(${n.x},${n.y})`}>
+              <rect x={-w / 2} y={-23} width={w} height={46} rx={11} fill="var(--card)" stroke={n.out ? "var(--green)" : "var(--ink)"} strokeOpacity={n.out ? 0.4 : 0.12} />
+              {n.icon ? (
+                <path d={n.icon} transform="translate(-12,-12)" fill="none" stroke="var(--ink)" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round" />
+              ) : (
+                logos.map((l, i) => (
+                  <g key={l} transform={`translate(${-(logos.length * size + (logos.length - 1) * 4) / 2 + i * (size + 4)},${-size / 2})`}>
+                    <Logo name={l} size={size} />
+                  </g>
+                ))
+              )}
+              <text y={40} textAnchor="middle" fontSize={11.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist), sans-serif" }}>
+                {n.label}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* packets on top */}
         {!reduced &&
           PACKETS.map((p, i) => {
             const t0 = r3(p.start / LOOP);
@@ -181,13 +247,7 @@ export function RequestHub() {
             const out = byId[p.node].out;
             return (
               <g key={i} opacity={0}>
-                <animate
-                  attributeName="opacity"
-                  dur={`${LOOP}s`}
-                  repeatCount="indefinite"
-                  keyTimes={`0;${t0};${r3(t0 + 0.01)};${r3(t1 - 0.01)};${t1};1`}
-                  values="0;0;1;1;0;0"
-                />
+                <animate attributeName="opacity" dur={`${LOOP}s`} repeatCount="indefinite" keyTimes={`0;${t0};${r3(t0 + 0.01)};${r3(t1 - 0.01)};${t1};1`} values="0;0;1;1;0;0" />
                 <animateMotion
                   dur={`${LOOP}s`}
                   repeatCount="indefinite"
@@ -204,15 +264,16 @@ export function RequestHub() {
           })}
 
         {reduced &&
-          PACKETS.filter((p) => p.text).map((p) => {
-            const [x, y] = at(byId[p.node], 0.55);
-            return (
-              <g key={p.node} transform={`translate(${x},${y})`}>
-                <Chip text={p.text as string} tone={p.tone} />
-              </g>
-            );
-          })}
-
+          PACKETS.filter((p) => p.text)
+            .filter((p, i, all) => all.findIndex((x) => x.node === p.node) === i)
+            .map((p) => {
+              const [x, y] = at(byId[p.node], 0.5);
+              return (
+                <g key={p.node} transform={`translate(${x},${y})`}>
+                  <Chip text={p.text as string} tone={p.tone} />
+                </g>
+              );
+            })}
       </svg>
     </div>
   );

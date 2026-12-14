@@ -1,12 +1,14 @@
 import Image from "next/image";
 import type { SimpleIcon } from "simple-icons";
 import {
+  siAnthropic,
   siDjango,
   siExpress,
   siFastapi,
   siFastify,
   siFlask,
   siGithub,
+  siGooglegemini,
   siHono,
   siJavascript,
   siKoa,
@@ -25,6 +27,8 @@ import {
 
 /** Third-party marks in their own colours (simple-icons, CC0). */
 export const LOGOS = {
+  anthropic: siAnthropic,
+  gemini: siGooglegemini,
   django: siDjango,
   express: siExpress,
   fastapi: siFastapi,

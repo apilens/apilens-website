@@ -161,7 +161,7 @@ export function Incident() {
             <em>everything about it.</em>
           </>
         }
-        lede="The user’s session, the request body, the trace, the logs and the deploy, all linked to the same request."
+        lede="Replay, API requests, traces, logs and AI calls flow in and get linked to one request. The incident opens, and the fix goes out to GitHub and Slack."
       >
         <RequestHub />
       </Chapter>
