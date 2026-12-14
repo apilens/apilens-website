@@ -11,21 +11,21 @@ import { Logo, type LogoName } from "./logos";
  */
 
 const W = 960;
-const H = 450;
-const C = { x: 480, y: 228 };
+const H = 470;
+const C = { x: 480, y: 244 };
 const HUB = 52;
 const LOOP = 12;
 
 type Node = { id: string; label: string; logos?: LogoName[]; icon?: string; x: number; y: number; out?: boolean };
 /** Signals in on the left (uneven on purpose), the fix out on the right. */
 const NODES: Node[] = [
-  { id: "replay", label: "Session replay", logos: ["safari"], x: 112, y: 50 },
-  { id: "api", label: "API requests", logos: ["python", "node"], x: 70, y: 140 },
-  { id: "trace", label: "Traces", logos: ["otel"], x: 118, y: 230 },
-  { id: "logs", label: "Logs", icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", x: 74, y: 320 },
-  { id: "ai", label: "AI calls", logos: ["anthropic", "gemini"], x: 120, y: 404 },
-  { id: "gh", label: "GitHub", logos: ["github"], x: 860, y: 140, out: true },
-  { id: "slack", label: "Slack", logos: ["slack"], x: 860, y: 320, out: true },
+  { id: "replay", label: "Session replay", logos: ["safari"], x: 150, y: 78 },
+  { id: "api", label: "API requests", logos: ["python", "node"], x: 104, y: 162 },
+  { id: "trace", label: "Traces", logos: ["otel"], x: 152, y: 246 },
+  { id: "logs", label: "Logs", icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", x: 108, y: 330 },
+  { id: "ai", label: "AI calls", logos: ["anthropic", "gemini"], x: 156, y: 410 },
+  { id: "gh", label: "GitHub", logos: ["github"], x: 826, y: 162, out: true },
+  { id: "slack", label: "Slack", logos: ["slack"], x: 826, y: 330, out: true },
 ];
 
 type Pt = readonly [number, number];
@@ -167,10 +167,10 @@ export function RequestHub() {
           </radialGradient>
         </defs>
 
-        <text x={28} y={26} fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+        <text x={40} y={36} fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
           SIGNALS IN
         </text>
-        <text x={W - 28} y={26} textAnchor="end" fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+        <text x={W - 40} y={36} textAnchor="end" fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
           FIX OUT
         </text>
 
