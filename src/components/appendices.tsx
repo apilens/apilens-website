@@ -33,7 +33,7 @@ export function Appendices() {
     <>
       <Chapter
         id="rules"
-        time="APPX B"
+        time="APPX A"
         step="Guardrails"
         dot="bg-muted"
         title={
@@ -55,7 +55,7 @@ export function Appendices() {
 
       <Chapter
         id="plugs"
-        time="APPX C"
+        time="APPX B"
         step="Setup"
         dot="bg-muted"
         tone="bg-paper-2"
@@ -94,7 +94,7 @@ export function Appendices() {
 
       <Chapter
         id="bill"
-        time="APPX D"
+        time="APPX C"
         step="Pricing"
         dot="bg-muted"
         title={
@@ -110,7 +110,7 @@ export function Appendices() {
 
       <Chapter
         id="faq"
-        time="APPX E"
+        time="APPX D"
         step="Questions"
         dot="bg-muted"
         tone="bg-paper-2"

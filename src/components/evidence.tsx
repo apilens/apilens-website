@@ -1,4 +1,4 @@
-import type { DiffLine } from "@/lib/bugs";
+export type DiffLine = { kind: "-" | "+" | " "; code: string };
 
 /** IF/Artifact: a document with a typed header bar, 2 px corners and a 1 px ink rule. */
 export function Artifact({

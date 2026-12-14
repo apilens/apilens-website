@@ -14,7 +14,7 @@ const PLANS: Plan[] = [
 
 const DASHES = "--------------------------------------";
 
-/** A4 · The bill: pick a plan, read it like a receipt. */
+/** APPX C · The bill: pick a plan, read it like a receipt. */
 export function Bill() {
   const [pick, setPick] = useState(1);
   const p = PLANS[pick];
