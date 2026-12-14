@@ -1,7 +1,17 @@
 import Image from "next/image";
 import type { SimpleIcon } from "simple-icons";
 import {
+  siDjango,
+  siExpress,
+  siFastapi,
+  siFastify,
+  siFlask,
   siGithub,
+  siHono,
+  siJavascript,
+  siKoa,
+  siNestjs,
+  siSpringboot,
   siGithubactions,
   siNodedotjs,
   siOpenjdk,
@@ -15,6 +25,16 @@ import {
 
 /** Third-party marks in their own colours (simple-icons, CC0). */
 export const LOGOS = {
+  django: siDjango,
+  express: siExpress,
+  fastapi: siFastapi,
+  fastify: siFastify,
+  flask: siFlask,
+  hono: siHono,
+  js: siJavascript,
+  koa: siKoa,
+  nestjs: siNestjs,
+  springboot: siSpringboot,
   github: siGithub,
   actions: siGithubactions,
   node: siNodedotjs,
@@ -73,6 +93,7 @@ export function Eagle({ size = 28, onDark = false, className }: { size?: number;
       alt=""
       aria-hidden="true"
       unoptimized
+      style={{ width: size, height: size }}
       className={`shrink-0 ${className ?? ""}`}
     />
   );

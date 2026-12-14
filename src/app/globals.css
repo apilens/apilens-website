@@ -190,3 +190,101 @@
     min-height: calc(100svh - var(--nav));
   }
 }
+
+/* C5 · the merge plays once in view: cursor clicks Merge, Slack hears, the error rate falls.
+   The resting styles are the finished state, so reduced motion and print show the outcome. */
+.mf-merge,
+.mf-cursor {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .merge-flow[data-play="0"] .mf-merge {
+    opacity: 1;
+  }
+  .merge-flow[data-play="0"] :is(.mf-merged, .mf-note, .mf-last) {
+    opacity: 0;
+  }
+  .merge-flow[data-play="0"] .mf-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .merge-flow[data-play="1"] .mf-cursor {
+    animation: mf-cursor 1.7s cubic-bezier(0.77, 0, 0.175, 1) both;
+  }
+  .merge-flow[data-play="1"] .mf-merge {
+    animation: mf-out 0.18s ease 1.05s both;
+  }
+  .merge-flow[data-play="1"] .mf-merged {
+    animation: mf-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) 1.05s both;
+  }
+  .merge-flow[data-play="1"] .mf-note {
+    animation: mf-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) 1.2s both;
+  }
+  .merge-flow[data-play="1"] .mf-last {
+    animation: mf-rise 0.4s cubic-bezier(0.23, 1, 0.32, 1) 1.6s both;
+  }
+  .merge-flow[data-play="1"] .mf-line {
+    stroke-dasharray: 1;
+    animation: mf-draw 0.9s cubic-bezier(0.23, 1, 0.32, 1) 2s both;
+  }
+}
+@keyframes mf-cursor {
+  0% {
+    opacity: 0;
+    transform: translate(150px, 34px);
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  58% {
+    transform: translate(0, 0) scale(0.85);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, 6px);
+  }
+}
+@keyframes mf-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mf-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes mf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

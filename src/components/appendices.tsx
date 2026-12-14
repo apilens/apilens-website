@@ -1,5 +1,5 @@
 import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
-import { Bill } from "./bill";
+import { ComparePlans, Pricing } from "./pricing";
 import { Chapter, PAGE } from "./incident";
 import { Lockup, Logo, type LogoName } from "./logos";
 
@@ -20,34 +20,24 @@ const FAQ = [
   ["Does my code or data train any model?", "No. Your code and your requests are used for your incidents and nothing else."],
 ];
 
-/** The three things you connect, with what each one is for. */
-const PLUGS: { n: string; what: string; title: string; logos: LogoName[]; body: React.ReactNode }[] = [
-  {
-    n: "Plug 1",
-    what: "runtime evidence",
-    title: "SDK",
-    logos: ["python", "node", "java", "otel"],
-    body: (
-      <pre className="overflow-x-auto rounded-[3px] bg-[#16140f] px-3 py-2.5 font-mono text-[12px] leading-[1.6] text-[#d8d3c7]">
-        <span className="text-[#8f8a7e]">$</span> pip install apilenss{"\n"}app.add_middleware({"\n  "}
-        <span className="text-[#e3b341]">ApiLensMiddleware</span>)
-      </pre>
-    ),
-  },
-  {
-    n: "Plug 2",
-    what: "early access",
-    title: "GitHub app",
-    logos: ["github"],
-    body: <p className="text-[14px] leading-[1.5] text-muted">For the pull-request agent: install on the repos it may open PRs in.</p>,
-  },
-  {
-    n: "Plug 3",
-    what: "your team",
-    title: "Slack, Teams or email",
-    logos: ["slack"],
-    body: <p className="text-[14px] leading-[1.5] text-muted">Where alerts and incidents reach your team. Webhooks work too.</p>,
-  },
+/** Three steps to running, each told by the logos it touches. No code: it depends on your stack. */
+const STEPS: { n: string; title: string; line: string; logos: LogoName[]; early?: boolean }[] = [
+  { n: "01", title: "Add the SDK", line: "One package and one line in your app, in the language you already use.", logos: ["python", "node", "java", "js", "otel"] },
+  { n: "02", title: "Connect your repo", line: "So the fix lands as a pull request where your code lives.", logos: ["github"], early: true },
+  { n: "03", title: "Route the alerts", line: "Incidents reach the channel your team already watches.", logos: ["slack", "pagerduty"] },
+];
+
+/** The frameworks the SDKs plug into today. */
+const FRAMEWORKS: [LogoName, string][] = [
+  ["fastapi", "FastAPI"],
+  ["django", "Django"],
+  ["flask", "Flask"],
+  ["express", "Express"],
+  ["nestjs", "NestJS"],
+  ["fastify", "Fastify"],
+  ["koa", "Koa"],
+  ["hono", "Hono"],
+  ["springboot", "Spring Boot"],
 ];
 
 export function Appendices() {
@@ -91,36 +81,47 @@ export function Appendices() {
           </>
         }
       >
-        <div className="flex flex-col items-stretch gap-4 lg:flex-row lg:items-center lg:gap-0">
-          {PLUGS.map((p, i) => (
-            <div key={p.n} className="contents">
-              {i > 0 && (
-                <span aria-hidden="true" className="hidden px-2 font-mono text-[16px] text-green lg:block">
-                  ──●──
-                </span>
-              )}
-              <div className="flex flex-col gap-3 rounded-[6px] border border-ink bg-card p-4 lg:w-[268px] lg:self-stretch">
-                <p className="flex justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
-                  <span className="font-medium text-ink">{p.n}</span>
-                  {p.what}
-                </p>
-                <p className="flex items-center gap-2">
-                  {p.logos.map((l) => (
-                    <Logo key={l} name={l} size={22} />
-                  ))}
-                </p>
-                <p className="text-[17px] font-semibold">{p.title}</p>
-                {p.body}
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
+          {STEPS.map((st) => (
+            <li key={st.n} className="relative flex flex-col gap-5 rounded-[10px] border border-rule bg-card p-6 shadow-[0_18px_40px_-28px_rgba(22,20,15,0.35)]">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[12px] font-medium text-muted">{st.n}</span>
+                {st.early && (
+                  <span className="rounded-full border border-amber px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-amber">
+                    Early access
+                  </span>
+                )}
               </div>
-            </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {st.logos.map((l) => (
+                  <span key={l} className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-rule bg-paper">
+                    <Logo name={l} size={24} />
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <p className="text-[19px] font-semibold tracking-[-0.01em]">{st.title}</p>
+                <p className="text-[15px] leading-[1.5] text-muted">{st.line}</p>
+              </div>
+            </li>
           ))}
+        </ol>
+        <div className="flex flex-col gap-3">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Plugs into your framework</p>
+          <ul className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[14px] text-muted">
+            {FRAMEWORKS.map(([l, name]) => (
+              <li key={name} className="flex items-center gap-2">
+                <Logo name={l} size={18} />
+                {name}
+              </li>
+            ))}
+            <li>
+              <a href={DOCS_URL} className="link text-ink">
+                All guides →
+              </a>
+            </li>
+          </ul>
         </div>
-        <p className="font-mono text-[14px] text-muted">
-          Python, Node, Java, browser and OpenTelemetry. Two lines of code to start.{" "}
-          <a href={DOCS_URL} className="link text-ink">
-            Docs →
-          </a>
-        </p>
       </Chapter>
 
       <Chapter
@@ -130,13 +131,26 @@ export function Appendices() {
         dot="bg-muted"
         title={
           <>
-            Simple pricing.
-            <br />
-            <em>No per-seat fees.</em>
+            Simple pricing. <em>No per-seat fees.</em>
           </>
         }
       >
-        <Bill />
+        <Pricing />
+      </Chapter>
+
+      <Chapter
+        id="compare"
+        time="APPX C"
+        step="Compare plans"
+        dot="bg-muted"
+        tone="bg-paper-2"
+        title={
+          <>
+            Every plan, <em>line by line.</em>
+          </>
+        }
+      >
+        <ComparePlans />
       </Chapter>
 
       <Chapter

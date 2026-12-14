@@ -1,18 +1,12 @@
 import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
 import { Diff, Receipt } from "./evidence";
+import { IncidentView } from "./incident-view";
+import { MergeFlow } from "./merge-flow";
 import { Logo, type LogoName } from "./logos";
+import { RequestHub } from "./request-hub";
 import {
-  AlertPanel,
   BlameView,
-  DeployEvidence,
-  LogEvidence,
-  Pin,
   PullRequest,
-  ReplayEvidence,
-  RequestEvidence,
-  RequestsTable,
-  SlackThread,
-  TraceEvidence,
 } from "./product";
 
 /** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column.
@@ -134,62 +128,6 @@ export function Hero() {
   );
 }
 
-/** C2's evidence wall: pin positions and tilt from the Figma frame, rows pulled up to fit a laptop screen. */
-const W = 936;
-const H = 452;
-const PINS: { x: number; y: number; w: number; r: number; type: string; logo?: LogoName; ref: string; body: React.ReactNode }[] = [
-  { x: 16, y: 18, w: 292, r: -0.9, type: "Session replay", logo: "safari", ref: "user 41f…", body: <ReplayEvidence /> },
-  { x: 324, y: 44, w: 286, r: 0.7, type: "Request", ref: "req_8f2a…", body: <RequestEvidence /> },
-  { x: 622, y: 14, w: 302, r: 1.1, type: "Trace", ref: "span 9c1e…", body: <TraceEvidence /> },
-  { x: 356, y: 252, w: 350, r: -0.6, type: "Log · error", logo: "python", ref: "03:12:02", body: <LogEvidence /> },
-  { x: 30, y: 262, w: 296, r: 0.5, type: "Deploy", logo: "github", ref: "v2.41.1", body: <DeployEvidence /> },
-];
-const STRING = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [1, 3],
-];
-
-function EvidenceWall() {
-  const c = (i: number) => [PINS[i].x + PINS[i].w / 2, PINS[i].y + 80];
-  return (
-    <div className="rounded-[4px] bg-paper-2 p-4 lg:p-0">
-      <div className="relative hidden lg:block" style={{ aspectRatio: `${W} / ${H}` }}>
-        <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-          {STRING.map(([a, b]) => {
-            const [x1, y1] = c(a);
-            const [x2, y2] = c(b);
-            return <line key={`${a}${b}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--red)" strokeWidth="1.5" />;
-          })}
-        </svg>
-        {PINS.map((p) => (
-          <Pin
-            key={p.type}
-            type={p.type}
-            logo={p.logo}
-            refLabel={p.ref}
-            className="absolute"
-            style={{ left: `${(p.x / W) * 100}%`, top: `${(p.y / H) * 100}%`, width: `${(p.w / W) * 100}%`, rotate: `${p.r}deg` }}
-          >
-            {p.body}
-          </Pin>
-        ))}
-        <p className="absolute bottom-3 right-5 font-mono text-[12px] text-red">red string = one trace_id</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-        {PINS.map((p) => (
-          <Pin key={p.type} type={p.type} logo={p.logo} refLabel={p.ref}>
-            {p.body}
-          </Pin>
-        ))}
-        <p className="font-mono text-[12px] text-red">red string = one trace_id</p>
-      </div>
-    </div>
-  );
-}
-
 export function Incident() {
   return (
     <>
@@ -198,6 +136,7 @@ export function Incident() {
         time="03:12:07"
         step="Page → detect"
         dot="bg-red"
+        wide
         title={
           <>
             It saw it <em>before</em>
@@ -207,13 +146,7 @@ export function Incident() {
         }
         lede="APILens watches every endpoint. When errors or latency jump after a deploy, it opens an incident and alerts your team."
       >
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <AlertPanel />
-          <RequestsTable />
-        </div>
-        <p className="w-fit rounded-[2px] border border-dashed border-muted px-4 py-2.5 font-mono text-[13px] text-muted">
-          03:31&nbsp; Support ticket: “checkout spinning forever” — 19 min after APILens knew.
-        </p>
+        <IncidentView />
       </Chapter>
 
       <Chapter
@@ -230,7 +163,7 @@ export function Incident() {
         }
         lede="The user’s session, the request body, the trace, the logs and the deploy, all linked to the same request."
       >
-        <EvidenceWall />
+        <RequestHub />
       </Chapter>
 
       <Chapter
@@ -293,6 +226,7 @@ export function Incident() {
         step="Merged · resolved"
         dot="bg-green"
         early
+        wide
         title={
           <>
             You review.
@@ -302,14 +236,7 @@ export function Incident() {
         }
         lede="In early access. It never pushes to main. It asks in Slack and closes the incident when you merge."
       >
-        <div className="flex flex-wrap items-center gap-8">
-          <SlackThread />
-          <div className="stamp flex flex-col items-center gap-1 rounded-[4px] border-[3px] border-green px-7 py-5 text-green">
-            <p className="font-mono text-[40px] font-medium tracking-[0.12em]">RESOLVED</p>
-            <p className="font-mono text-[16px]">page → merge&nbsp; 11 min 04 s</p>
-            <p className="font-mono text-[12px] text-muted">(demo incident)</p>
-          </div>
-        </div>
+        <MergeFlow />
         <div className="flex flex-wrap items-center gap-4">
           <a href={`${CONTACT_URL}?subject=APILens%20early%20access`} className="btn btn-ink">
             Join early access
