@@ -1,4 +1,4 @@
-import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
+import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
 import { Diff, Receipt } from "./evidence";
 import { IncidentView } from "./incident-view";
 import { MergeFlow } from "./merge-flow";
@@ -102,8 +102,8 @@ export function Hero() {
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <a href={SIGNUP_URL} className="btn btn-ink">
-            Start free
+          <a href={EARLY_ACCESS_URL} className="btn btn-ink">
+            Get early access
           </a>
           <a href={DOCS_URL} className="btn btn-line">
             Read the docs
@@ -233,7 +233,7 @@ export function Incident() {
       >
         <MergeFlow />
         <div className="flex flex-wrap items-center gap-4">
-          <a href={`${CONTACT_URL}?subject=APILens%20early%20access`} className="btn btn-ink">
+          <a href={EARLY_ACCESS_URL} className="btn btn-ink">
             Join early access
           </a>
           <p className="font-mono text-[13px] text-muted">We’re adding a few teams at a time.</p>

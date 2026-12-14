@@ -1,4 +1,5 @@
-import { CONTACT_URL, DOCS_URL, SIGNUP_URL } from "@/lib/links";
+import { CONTACT_URL, DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
+import { EarlyAccess } from "./early-access";
 import { ComparePlans, Pricing } from "./pricing";
 import { Chapter, PAGE } from "./incident";
 import { Lockup, Logo, type LogoName } from "./logos";
@@ -182,6 +183,20 @@ export function Appendices() {
         </div>
       </Chapter>
 
+      <Chapter
+        id="early-access"
+        time="APPX E"
+        step="Early access"
+        dot="bg-amber"
+        title={
+          <>
+            Get <em>early access.</em>
+          </>
+        }
+      >
+        <EarlyAccess />
+      </Chapter>
+
       <footer className="bg-ink text-paper">
         <div className={`${PAGE} fit flex flex-col justify-center gap-[clamp(20px,4.4vh,56px)] py-[clamp(40px,8vh,120px)]`}>
           <p className="serif text-[clamp(44px,min(6.7vw,10vh),96px)] leading-none">
@@ -190,8 +205,8 @@ export function Appendices() {
             <em>your next incident.</em>
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href={SIGNUP_URL} className="inline-flex min-h-[48px] items-center rounded-[2px] bg-paper px-[22px] text-[16px] font-medium text-ink hover:bg-paper-2">
-              Start free
+            <a href={EARLY_ACCESS_URL} className="inline-flex min-h-[48px] items-center rounded-[2px] bg-paper px-[22px] text-[16px] font-medium text-ink hover:bg-paper-2">
+              Get early access
             </a>
             <a
               href={DOCS_URL}

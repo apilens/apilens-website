@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CONTACT_URL, SIGNUP_URL } from "@/lib/links";
+import { CONTACT_URL, EARLY_ACCESS_URL } from "@/lib/links";
 
 type Plan = {
   name: string;
@@ -24,8 +24,8 @@ const PLANS: Plan[] = [
     yearly: 0,
     requests: "1M requests / month",
     includes: ["7 days of request history", "Every feature, unlimited seats", "Hard cap: capture pauses, no bill", "Community support"],
-    cta: "Start free",
-    href: SIGNUP_URL,
+    cta: "Get early access",
+    href: EARLY_ACCESS_URL,
   },
   {
     name: "Team",
@@ -34,8 +34,8 @@ const PLANS: Plan[] = [
     yearly: 24,
     requests: "5M requests / month",
     includes: ["30 days of request history", "$2 per extra million, capped at your budget", "Usage alerts at 50, 80 and 100%", "Email support"],
-    cta: "Start with Team",
-    href: SIGNUP_URL,
+    cta: "Get early access",
+    href: EARLY_ACCESS_URL,
     featured: true,
   },
   {
@@ -45,8 +45,8 @@ const PLANS: Plan[] = [
     yearly: 124,
     requests: "25M requests / month",
     includes: ["90 days of request history", "$1.50 per extra million, capped at your budget", "Three burst days a month forgiven", "Priority support"],
-    cta: "Start with Business",
-    href: SIGNUP_URL,
+    cta: "Get early access",
+    href: EARLY_ACCESS_URL,
   },
   {
     name: "Enterprise",

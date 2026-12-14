@@ -1,4 +1,4 @@
-import { DOCS_URL, LOGIN_URL, SIGNUP_URL } from "@/lib/links";
+import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
 import { Lockup } from "./logos";
 
 /** N0 · The fixed top bar: the mark, three links and the one action. */
@@ -19,11 +19,8 @@ export function Nav() {
           <a href="#bill" className="hidden text-muted hover:text-ink md:inline">
             Pricing
           </a>
-          <a href={LOGIN_URL} className="hidden text-muted hover:text-ink md:inline">
-            Sign in
-          </a>
-          <a href={SIGNUP_URL} className="btn btn-ink">
-            Start free
+          <a href={EARLY_ACCESS_URL} className="btn btn-ink">
+            Get early access
           </a>
         </div>
       </nav>
