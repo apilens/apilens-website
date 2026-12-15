@@ -16,16 +16,91 @@ const C = { x: 480, y: 244 };
 const HUB = 52;
 const LOOP = 12;
 
-type Node = { id: string; label: string; logos?: LogoName[]; icon?: string; x: number; y: number; out?: boolean };
+type Node = {
+  id: string;
+  label: string;
+  logos?: LogoName[];
+  icon?: string;
+  x: number;
+  y: number;
+  out?: boolean;
+  /** The one line pinned beside the source, always readable. */
+  msg: string;
+  tone?: "bad" | "ok";
+  /** Shown on hover or focus: what this signal told APILens about the broken checkout. */
+  detail: { title: string; rows: [string, string][] };
+};
 /** Signals in on the left (uneven on purpose), the fix out on the right. */
 const NODES: Node[] = [
-  { id: "replay", label: "User sessions", logos: ["safari"], x: 150, y: 78 },
-  { id: "api", label: "API calls", logos: ["python", "node"], x: 104, y: 162 },
-  { id: "trace", label: "Traces", logos: ["otel"], x: 152, y: 246 },
-  { id: "logs", label: "Logs", icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", x: 108, y: 330 },
-  { id: "ai", label: "AI calls", logos: ["anthropic", "gemini"], x: 156, y: 410 },
-  { id: "gh", label: "GitHub", logos: ["github"], x: 826, y: 162, out: true },
-  { id: "slack", label: "Slack", logos: ["slack"], x: 826, y: 330, out: true },
+  {
+    id: "replay",
+    label: "User sessions",
+    logos: ["safari"],
+    x: 150,
+    y: 78,
+    msg: "user taps “Place order”",
+    detail: { title: "What the user saw", rows: [["When", "03:12:04"], ["Device", "Safari on iPhone"], ["Screen", "spinner for 5 s, then “Something went wrong”"]] },
+  },
+  {
+    id: "api",
+    label: "API calls",
+    logos: ["python", "node"],
+    x: 104,
+    y: 162,
+    msg: "checkout failed · 500",
+    tone: "bad",
+    detail: { title: "The failing request", rows: [["Request", "POST /api/checkout"], ["Result", "500 after 5.2 s"], ["How many", "30 failures in 10 min, all after v2.41.1"]] },
+  },
+  {
+    id: "trace",
+    label: "Traces",
+    logos: ["otel"],
+    x: 152,
+    y: 246,
+    msg: "database waited 5 s",
+    detail: { title: "Where the time went", rows: [["Step", "orders.update in Postgres"], ["Waited", "5.0 s on a row lock"], ["Trace", "9c1e · same request as the 500"]] },
+  },
+  {
+    id: "logs",
+    label: "Logs",
+    icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5",
+    x: 108,
+    y: 330,
+    msg: "error: query timed out",
+    tone: "bad",
+    detail: { title: "What the app wrote", rows: [["Level", "ERROR · payments"], ["Message", "query timed out waiting for lock"], ["Linked", "30 lines, same trace id"]] },
+  },
+  {
+    id: "ai",
+    label: "AI calls",
+    logos: ["anthropic", "gemini"],
+    x: 156,
+    y: 410,
+    msg: "AI call took 3.9 s",
+    detail: { title: "The fraud-check model", rows: [["Call", "fraud check during checkout"], ["Took", "3.9 s, slower than usual"], ["Verdict", "slow, but not the cause"]] },
+  },
+  {
+    id: "gh",
+    label: "GitHub",
+    logos: ["github"],
+    x: 826,
+    y: 162,
+    out: true,
+    msg: "PR #418 opened → merged",
+    tone: "ok",
+    detail: { title: "The fix, as a pull request", rows: [["Change", "take the lock after payment.capture()"], ["Tested", "against the request that failed"], ["Merged", "by you at 03:23"]] },
+  },
+  {
+    id: "slack",
+    label: "Slack",
+    logos: ["slack"],
+    x: 826,
+    y: 330,
+    out: true,
+    msg: "team alerted → all clear",
+    tone: "ok",
+    detail: { title: "What your team heard", rows: [["03:12", "#incidents: checkout is broken"], ["03:22", "PR #418 is ready for review"], ["03:24", "all clear, error rate back to 0.1%"]] },
+  },
 ];
 
 type Pt = readonly [number, number];
@@ -42,26 +117,20 @@ const pathOf = (n: Node) => {
   const [p0, c1, c2, p1] = curve(n);
   return `M${p0[0]},${p0[1]} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p1[0]},${p1[1]}`;
 };
-function at(n: Node, t: number): Pt {
-  const [p0, c1, c2, p1] = curve(n);
-  const u = 1 - t;
-  const f = (i: 0 | 1) => u * u * u * p0[i] + 3 * u * u * t * c1[i] + 3 * u * t * t * c2[i] + t * t * t * p1[i];
-  return [q(f(0)), q(f(1))];
-}
 
-type Packet = { node: string; text?: string; tone?: "bad" | "ok"; start: number; travel: number };
+type Packet = { node: string; tone?: "bad" | "ok"; start: number; travel: number };
 /** One incident: the signals arrive, the incident opens, the fix goes out, it merges, Slack hears. */
 const PACKETS: Packet[] = [
-  { node: "replay", text: "user taps “Place order”", start: 0, travel: 2.4 },
-  { node: "api", text: "checkout failed · 500", tone: "bad", start: 0.7, travel: 2.3 },
-  { node: "trace", text: "database waited 5 s", start: 1.4, travel: 2.4 },
-  { node: "logs", text: "error: query timed out", tone: "bad", start: 2.1, travel: 2.3 },
-  { node: "ai", text: "AI call took 3.9 s", start: 2.8, travel: 2.3 },
+  { node: "replay", start: 0, travel: 2.4 },
+  { node: "api", tone: "bad", start: 0.7, travel: 2.3 },
+  { node: "trace", start: 1.4, travel: 2.4 },
+  { node: "logs", tone: "bad", start: 2.1, travel: 2.3 },
+  { node: "ai", start: 2.8, travel: 2.3 },
   { node: "api", start: 3.6, travel: 1.9 },
-  { node: "gh", text: "fix opened · PR #418", start: 6.1, travel: 2.0 },
-  { node: "slack", text: "team alerted", start: 6.7, travel: 2.0 },
-  { node: "gh", text: "fix merged", tone: "ok", start: 9.0, travel: 1.9 },
-  { node: "slack", text: "all clear", tone: "ok", start: 9.6, travel: 1.9 },
+  { node: "gh", start: 6.1, travel: 2.0 },
+  { node: "slack", start: 6.7, travel: 2.0 },
+  { node: "gh", tone: "ok", start: 9.0, travel: 1.9 },
+  { node: "slack", tone: "ok", start: 9.6, travel: 1.9 },
   { node: "trace", start: 10.4, travel: 1.5 },
 ];
 const EASE = "0.45 0 0.2 1";
@@ -91,6 +160,58 @@ function Chip({ text, tone, strong }: { text: string; tone?: "bad" | "ok"; stron
   );
 }
 
+/** Where a node's pinned message sits: right of an input tile, left of an output tile. */
+function chipBox(n: Node) {
+  const w = n.msg.length * 6.35 + 28;
+  const tile = (n.logos?.length ?? 1) > 1 ? 58 : 46;
+  const x = n.out ? n.x - tile / 2 - 12 - w : n.x + tile / 2 + 12;
+  return { x, y: n.y - 12, w, h: 24 };
+}
+
+/** stroke-opacity keyframes that light a chip up while its signal is on the wire. */
+function litFrames(id: string, base: number) {
+  const times = [0];
+  const values = [base];
+  for (const p of PACKETS.filter((p) => p.node === id).sort((a, b) => a.start - b.start)) {
+    const keys: [number, number][] = [
+      [p.start / LOOP, base],
+      [p.start / LOOP + 0.02, 1],
+      [(p.start + p.travel) / LOOP, 1],
+      [(p.start + p.travel) / LOOP + 0.04, base],
+    ];
+    for (const [k, v] of keys) {
+      const t = r3(k);
+      if (t > times[times.length - 1] && t < 1) {
+        times.push(t);
+        values.push(v);
+      }
+    }
+  }
+  times.push(1);
+  values.push(base);
+  return { keyTimes: times.join(";"), values: values.join(";") };
+}
+
+function PinnedChip({ n, reduced, dim }: { n: Node; reduced: boolean; dim: boolean }) {
+  const { x, y, w, h } = chipBox(n);
+  const c = n.tone === "bad" ? "var(--red)" : n.tone === "ok" ? "var(--green)" : "var(--ink)";
+  const base = n.tone ? 0.4 : 0.2;
+  const lit = litFrames(n.id, base);
+  return (
+    <g transform={`translate(${x},${y})`} opacity={dim ? 0.35 : 1} style={{ transition: "opacity 0.2s" }}>
+      <rect width={w} height={h} rx={6} fill="var(--card)" stroke={c} strokeOpacity={base}>
+        {!reduced && <animate attributeName="stroke-opacity" dur={`${LOOP}s`} repeatCount="indefinite" keyTimes={lit.keyTimes} values={lit.values} />}
+      </rect>
+      <circle cx={11} cy={h / 2} r={2.6} fill={c}>
+        {!reduced && <animate attributeName="r" dur={`${LOOP}s`} repeatCount="indefinite" keyTimes={lit.keyTimes} values={lit.values.split(";").map((v) => (+v === 1 ? "3.6" : "2.6")).join(";")} />}
+      </circle>
+      <text x={20} y={h / 2 + 3.6} fontSize={10.5} fill="var(--ink)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+        {n.msg}
+      </text>
+    </g>
+  );
+}
+
 /** A window of the loop in which something is visible. */
 function Show({ from, to, children, reduced }: { from: number; to: number; children: React.ReactNode; reduced: boolean }) {
   if (reduced) return <>{children}</>;
@@ -107,6 +228,8 @@ function Show({ from, to, children, reduced }: { from: number; to: number; child
 export function RequestHub() {
   const svg = useRef<SVGSVGElement>(null);
   const [reduced, setReduced] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
 
   useEffect(() => {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -117,6 +240,7 @@ export function RequestHub() {
       ([e]) => {
         const s = svg.current;
         if (!s || typeof s.pauseAnimations !== "function") return;
+        setPaused(!e.isIntersecting);
         if (e.isIntersecting) s.unpauseAnimations();
         else s.pauseAnimations();
       },
@@ -151,7 +275,11 @@ export function RequestHub() {
   return (
     <>
     <MobileFlow />
-    <div className="hidden rounded-[12px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block">
+    <div
+      className="hub relative hidden rounded-[12px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block"
+      data-paused={paused ? "1" : "0"}
+      onPointerLeave={() => setHover(null)}
+    >
       <svg
         ref={svg}
         viewBox={`0 0 ${W} ${H}`}
@@ -177,18 +305,35 @@ export function RequestHub() {
         </text>
 
         <circle cx={C.x} cy={C.y} r={150} fill="url(#hub-glow)" />
-        {NODES.map((n) => (
-          <use
-            key={n.id}
-            href={`#hub-${n.id}`}
-            fill="none"
-            stroke={n.out ? "var(--green)" : "var(--ink)"}
-            strokeOpacity={n.out ? 0.35 : 0.2}
-            strokeWidth={1}
-            strokeDasharray={n.out ? "4 4" : undefined}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+        {NODES.map((n) => {
+          const on = hover === n.id;
+          return (
+            <g key={n.id} opacity={hover && !on ? 0.35 : 1} style={{ transition: "opacity 0.2s" }}>
+              <use
+                href={`#hub-${n.id}`}
+                fill="none"
+                stroke={n.out ? "var(--green)" : "var(--ink)"}
+                strokeOpacity={on ? 0.55 : n.out ? 0.3 : 0.16}
+                strokeWidth={on ? 1.5 : 1}
+                vectorEffect="non-scaling-stroke"
+                style={{ transition: "stroke-opacity 0.2s" }}
+              />
+              {/* the wire is live: small dashes flow toward the hub, or out of it to GitHub and Slack */}
+              {!reduced && (
+                <use
+                  href={`#hub-${n.id}`}
+                  className={n.out ? "hub-flow hub-flow-out" : "hub-flow"}
+                  fill="none"
+                  stroke={n.out ? "var(--green)" : n.tone === "bad" ? "var(--red)" : "var(--ink)"}
+                  strokeOpacity={on ? 0.8 : 0.4}
+                  strokeWidth={1.4}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
+            </g>
+          );
+        })}
 
         {/* hub */}
         <circle cx={C.x} cy={C.y} r={HUB + 12} fill="none" stroke="var(--ink)" strokeOpacity={0} strokeWidth={1.5}>
@@ -196,8 +341,8 @@ export function RequestHub() {
         </circle>
         <circle cx={C.x} cy={C.y} r={HUB} fill="var(--paper)" stroke="var(--ink)" strokeOpacity={0.16} />
         <image href="/brand/eagle-light-128.png" x={C.x - 33} y={C.y - 34} width={66} height={66} />
-        <text x={C.x} y={C.y + HUB + 24} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--ink)" style={{ fontFamily: "var(--font-space-grotesk), sans-serif", letterSpacing: "0.03em" }}>
-          APILens
+        <text x={C.x} y={C.y + HUB + 24} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--ink)" style={{ fontFamily: "var(--font-chakra-petch), sans-serif", letterSpacing: "-0.005em" }}>
+          API<tspan fill="#4a3ae6">Lens</tspan>
         </text>
         <text x={C.x} y={C.y + HUB + 42} textAnchor="middle" fontSize={10.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
           everything linked to one request
@@ -260,23 +405,61 @@ export function RequestHub() {
                 >
                   <mpath href={`#hub-${p.node}`} />
                 </animateMotion>
-                {p.text ? <Chip text={p.text} tone={p.tone} /> : <circle r={2.6} fill="var(--ink)" opacity={0.5} />}
+                <circle r={6} fill={p.tone === "bad" ? "var(--red)" : p.tone === "ok" || out ? "var(--green)" : "var(--ink)"} opacity={0.12} />
+                <circle r={3} fill={p.tone === "bad" ? "var(--red)" : p.tone === "ok" || out ? "var(--green)" : "var(--ink)"} />
               </g>
             );
           })}
 
-        {reduced &&
-          PACKETS.filter((p) => p.text)
-            .filter((p, i, all) => all.findIndex((x) => x.node === p.node) === i)
-            .map((p) => {
-              const [x, y] = at(byId[p.node], 0.5);
-              return (
-                <g key={p.node} transform={`translate(${x},${y})`}>
-                  <Chip text={p.text as string} tone={p.tone} />
-                </g>
-              );
-            })}
+        {/* the messages, pinned beside their source so they can be read */}
+        {NODES.map((n) => (
+          <PinnedChip key={n.id} n={n} reduced={reduced} dim={!!hover && hover !== n.id} />
+        ))}
       </svg>
+      {/* hover or focus a source for the details behind its message */}
+      {NODES.map((n) => {
+        const b = chipBox(n);
+        const tile = (n.logos?.length ?? 1) > 1 ? 58 : 46;
+        const left = Math.min(b.x, n.x - tile / 2);
+        const right = Math.max(b.x + b.w, n.x + tile / 2);
+        const below = n.y < H * 0.6;
+        return (
+          <div
+            key={n.id}
+            className="absolute"
+            style={{ left: `${(left / W) * 100}%`, width: `${((right - left) / W) * 100}%`, top: `${((n.y - 26) / H) * 100}%`, height: `${(70 / H) * 100}%` }}
+          >
+            <button
+              type="button"
+              aria-describedby={`hub-tip-${n.id}`}
+              aria-label={`${n.label}: ${n.msg}`}
+              className="block h-full w-full cursor-default rounded-[10px] focus-visible:outline-offset-0"
+              onPointerEnter={() => setHover(n.id)}
+              onFocus={() => setHover(n.id)}
+              onBlur={() => setHover(null)}
+            />
+            <div
+              id={`hub-tip-${n.id}`}
+              role="tooltip"
+              data-open={hover === n.id ? "1" : "0"}
+              className={`hub-tip pointer-events-none absolute z-10 w-[280px] rounded-[10px] border border-rule bg-card p-3.5 shadow-[0_18px_40px_-18px_rgba(22,20,15,0.35)] ${n.out ? "right-0" : "left-0"} ${below ? "top-[calc(100%+4px)] origin-top" : "bottom-[calc(100%+4px)] origin-bottom"}`}
+            >
+              <p className="flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
+                <i className={`block h-1.5 w-1.5 rounded-full ${n.tone === "bad" ? "bg-red" : n.tone === "ok" ? "bg-green" : "bg-ink"}`} />
+                {n.label} · {n.detail.title}
+              </p>
+              <dl className="mt-2.5 grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-[12.5px] leading-[1.4]">
+                {n.detail.rows.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="font-mono text-[11px] text-muted">{k}</dt>
+                    <dd className="text-ink">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        );
+      })}
     </div>
     </>
   );

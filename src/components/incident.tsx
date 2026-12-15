@@ -1,5 +1,6 @@
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
 import { Diff, Receipt } from "./evidence";
+import { HeroAura } from "./hero-aura";
 import { IncidentView } from "./incident-view";
 import { MergeFlow } from "./merge-flow";
 import { Logo, type LogoName } from "./logos";
@@ -58,14 +59,16 @@ export function Chapter({
       <div className={`${PAGE} fit grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
         <div aria-hidden="true" className="hidden lg:block" />
         <div className="flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-12 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
-          <div className={`relative flex flex-col gap-[clamp(12px,2.4vh,24px)] ${wide ? "xl:flex-row xl:items-start xl:justify-between xl:gap-10" : ""}`}>
+          <div data-reveal className={`relative flex flex-col gap-[clamp(12px,2.4vh,24px)] ${wide ? "xl:flex-row xl:items-start xl:justify-between xl:gap-10" : ""}`}>
             {marker}
             <h2 id={`${id}-h`} className="serif max-w-[860px] shrink-0 text-[clamp(40px,min(5vw,7.4vh),72px)] leading-[1.02]">
               {title}
             </h2>
             {lede && <p className={`${wide ? "xl:max-w-[340px] xl:pt-2" : ""} max-w-[720px] text-[clamp(16px,min(1.4vw,2.2vh),20px)] leading-[1.5] text-muted`}>{lede}</p>}
           </div>
-          {children}
+          <div data-reveal className="reveal-late flex flex-col gap-[clamp(16px,3.2vh,32px)]">
+            {children}
+          </div>
         </div>
       </div>
     </section>
@@ -83,17 +86,22 @@ const WORKS_WITH: [LogoName, string][] = [
   ["pagerduty", "PagerDuty"],
 ];
 
-/** H0 · Hero: the page opens on a page. */
+/** H0 · Hero: the page opens on a page. On load the headline rises line by line, the old night is
+ * struck out, the new one is written in, and the actions follow. CSS only, once (see `.hero-*`). */
 export function Hero() {
   return (
-    <section id="page" aria-labelledby="hero-h" className="bg-paper">
-      <div className={`${PAGE} flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
+    <section id="page" aria-labelledby="hero-h" className="hero relative isolate overflow-hidden bg-paper">
+      <HeroAura />
+      <div className={`${PAGE} relative flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
         <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
-          Your incident,
-          <br />
-          <em>already a pull request.</em>
+          <span className="hero-line">
+            <span style={{ "--d": "0ms" } as React.CSSProperties}>Your incident,</span>
+          </span>
+          <span className="hero-line">
+            <em style={{ "--d": "120ms" } as React.CSSProperties}>already a pull request.</em>
+          </span>
         </h1>
-        <div className="w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2">
+        <div className="hero-in hero-card w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2" style={{ "--d": "380ms" } as React.CSSProperties}>
           <Diff
             wrap
             lines={[
@@ -102,18 +110,20 @@ export function Hero() {
             ]}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <a href={EARLY_ACCESS_URL} className="btn btn-ink">
-            Get early access
+        <div className="hero-in flex flex-wrap items-center gap-3" style={{ "--d": "900ms" } as React.CSSProperties}>
+          <a href={EARLY_ACCESS_URL} className="btn btn-ink btn-press">
+            Get early access <span aria-hidden="true" className="btn-arrow">→</span>
           </a>
-          <a href={DOCS_URL} className="btn btn-line">
+          <a href={DOCS_URL} className="btn btn-line btn-press">
             Read the docs
           </a>
         </div>
         <ul aria-label="Works with" className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[14px] text-muted">
-          <li className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]">Works with</li>
-          {WORKS_WITH.map(([logo, name]) => (
-            <li key={name} className="flex items-center gap-2">
+          <li className="hero-in font-mono text-[11px] font-medium uppercase tracking-[0.08em]" style={{ "--d": "1000ms" } as React.CSSProperties}>
+            Works with
+          </li>
+          {WORKS_WITH.map(([logo, name], i) => (
+            <li key={name} className="hero-in hero-logo flex items-center gap-2" style={{ "--d": `${1040 + i * 40}ms` } as React.CSSProperties}>
               <Logo name={logo} size={18} />
               {name}
             </li>

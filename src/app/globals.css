@@ -18,6 +18,9 @@
   --amber: #9a4d00;
   --night: #16140f;
   --night-muted: #8f8a7e;
+  /* Motion: strong curves, never ease-in on anything the reader is watching. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -54,6 +57,16 @@
     overflow-x: clip;
     font-size: 17px;
     line-height: 1.55;
+  }
+  /* Paper grain over the whole page, so the paper reads as paper and not a flat fill. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   ::selection {
     background: var(--ink);
@@ -301,6 +314,294 @@
 @keyframes flow-down {
   to {
     background-position: 0 8px;
+  }
+}
+
+/* ───────────── H0 · Hero atmosphere ───────────── */
+
+/* Graph paper: fine dots every 24 px, a ruled line every 96 px, fading out toward the edges so
+   it sits behind the words, not on top of them. The bottom melts into the next section. */
+.aura-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  --line: color-mix(in srgb, var(--rule) 60%, transparent);
+  --dot: color-mix(in srgb, var(--muted) 28%, transparent);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px),
+    radial-gradient(circle at 1px 1px, var(--dot) 0.9px, transparent 1.2px);
+  background-size:
+    96px 96px,
+    96px 96px,
+    24px 24px;
+  background-position:
+    -1px -1px,
+    -1px -1px,
+    -1px -1px;
+  mask-image:
+    radial-gradient(ellipse 72% 68% at 62% 42%, #000 25%, transparent 78%),
+    linear-gradient(to bottom, #000 70%, transparent);
+  mask-composite: intersect;
+}
+
+/* Registration marks on a few grid crossings, like a print proof: quiet, and only on wide screens. */
+.aura-marks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  --m: color-mix(in srgb, var(--muted) 55%, transparent);
+  background-image:
+    linear-gradient(var(--m), var(--m)),
+    linear-gradient(var(--m), var(--m)),
+    linear-gradient(var(--m), var(--m)),
+    linear-gradient(var(--m), var(--m)),
+    linear-gradient(var(--m), var(--m)),
+    linear-gradient(var(--m), var(--m));
+  background-repeat: no-repeat;
+  /* three crosses, 11 px arms, centred on grid crossings (multiples of 96 px, minus the 1 px rule) */
+  background-size:
+    11px 1px, 1px 11px,
+    11px 1px, 1px 11px,
+    11px 1px, 1px 11px;
+  background-position:
+    1050px 191px, 1055px 186px,
+    1338px 479px, 1343px 474px,
+    762px 671px, 767px 666px;
+  mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+@media (min-width: 1280px) {
+  .aura-marks {
+    display: block;
+  }
+}
+
+/* A hairline where the hero hands over to the page, fading out at both ends. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--rule) 20%, var(--rule) 80%, transparent);
+}
+
+/* Two slow glows: where it broke (red, high right) and where it ends (green, low left). */
+.aura-glow {
+  position: absolute;
+  z-index: -1;
+  width: min(62vw, 820px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+.aura-glow-red {
+  top: -18%;
+  right: -12%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--red) 17%, transparent), transparent 65%);
+}
+.aura-glow-green {
+  bottom: -30%;
+  left: -16%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--green) 16%, transparent), transparent 65%);
+}
+
+/* A soft lamp that trails the pointer (mouse only, set up in hero-aura.tsx). */
+.aura-lamp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 62%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s var(--ease-out);
+}
+.aura-lamp[data-on="1"] {
+  opacity: 1;
+}
+
+/* Buttons answer the press. */
+.btn-press {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.16s var(--ease-out);
+}
+.btn-press:active {
+  transform: scale(0.97);
+}
+.btn-arrow {
+  display: inline-block;
+  transition: transform 0.2s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-press:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Headline lines stay one block each; the words rise inside them. */
+.hero-line {
+  display: block;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.hero-line > * {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The headline rises out of its own line, like type set into place. */
+  .hero-line {
+    overflow: clip;
+  }
+  .hero-line > * {
+    animation: hero-rise 0.9s var(--ease-out) var(--d, 0ms) both;
+  }
+  /* Everything else fades up a little after it. */
+  .hero-in {
+    animation: hero-in 0.7s var(--ease-out) var(--d, 0ms) both;
+  }
+  /* The old night is struck out… */
+  .hero-card .font-mono > div:nth-child(1) .whitespace-pre-wrap {
+    text-decoration: line-through 1.5px;
+    animation: hero-strike 0.5s var(--ease-out) 0.85s both;
+  }
+  /* …and the new one is written in, left to right. */
+  .hero-card .font-mono > div:nth-child(2) {
+    animation: hero-write 0.8s var(--ease-in-out) 1.15s both;
+  }
+  .aura-glow-red {
+    animation: glow-drift 22s ease-in-out infinite alternate;
+  }
+  .aura-glow-green {
+    animation: glow-drift 26s ease-in-out -8s infinite alternate-reverse;
+  }
+  .aura-grid,
+  .aura-marks {
+    animation: hero-fade 1.6s var(--ease-out) both;
+  }
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-strike {
+  from {
+    text-decoration-color: transparent;
+  }
+  to {
+    text-decoration-color: var(--red);
+    color: var(--muted);
+  }
+}
+@keyframes hero-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes glow-drift {
+  to {
+    transform: translate3d(-6%, 8%, 0) scale(1.08);
+  }
+}
+
+/* Reduced motion: the same page, arriving by opacity alone and holding still. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .hero-line > * {
+    animation: hero-fade 0.4s ease both;
+  }
+  .hero-card .font-mono > div:nth-child(1) .whitespace-pre-wrap {
+    text-decoration: line-through;
+    text-decoration-color: var(--red);
+    color: var(--muted);
+  }
+}
+
+/* ───────────── Chapters reveal once as they scroll in ───────────── */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 0.8s var(--ease-out);
+}
+.reveal-ready [data-reveal].reveal-late {
+  transition-delay: 0.12s;
+}
+.reveal-ready [data-reveal][data-visible] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] {
+    transform: none;
+    transition: opacity 0.4s ease;
+  }
+}
+
+/* ───────────── O0 · Request hub ───────────── */
+
+/* Live wires: short dashes running along each line, inbound to the hub, outbound to GitHub and Slack. */
+.hub-flow {
+  stroke-dasharray: 2 14;
+  animation: hub-flow 1.4s linear infinite;
+}
+.hub-flow-out {
+  animation-direction: reverse;
+}
+.hub[data-paused="1"] .hub-flow {
+  animation-play-state: paused;
+}
+@keyframes hub-flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+/* Hover card for a source: grows from its edge, quick in, quicker out. */
+.hub-tip {
+  opacity: 0;
+  transform: scale(0.97) translateY(-2px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.hub-tip[data-open="1"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.18s var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-flow {
+    animation: none;
+  }
+  .hub-tip {
+    transform: none;
   }
 }
 
