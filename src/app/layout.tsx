@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Newsreader, Space_Grotesk } from "next/font/google";
+import { Chakra_Petch, Geist, Geist_Mono, Newsreader, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-geist-mono" });
-/** The wordmark's face, as in the product: Space Grotesk Bold. */
 const display = Space_Grotesk({ subsets: ["latin"], weight: ["700"], display: "swap", variable: "--font-space-grotesk" });
+/** The wordmark's face, as in the product: Chakra Petch Bold, for the word "APILens" only. */
+const wordmark = Chakra_Petch({ subsets: ["latin"], weight: ["700"], display: "swap", variable: "--font-chakra-petch" });
 // Headlines. The optical-size axis keeps the big sizes sharp and the small ones sturdy.
 const newsreader = Newsreader({
   subsets: ["latin"],
@@ -35,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${display.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} ${display.variable} ${wordmark.variable}`}>
       <body>{children}</body>
     </html>
   );

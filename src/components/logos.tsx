@@ -103,18 +103,21 @@ export function Eagle({ size = 28, onDark = false, className }: { size?: number;
   );
 }
 
-/** Eagle + word, as in the product's lockup: the word is Space Grotesk Bold at 0.64 of the eagle, 0.43 of it apart. */
+/** The word "APILens" as in the product: Chakra Petch Bold, "Lens" in the eagle eye's indigo (`.brand-word`). */
+export function Wordmark({ onDark = false, size, label }: { onDark?: boolean; size: number; label?: boolean }) {
+  return (
+    <span {...(label ? { role: "img", "aria-label": "APILens" } : { "aria-hidden": true })} className={`brand-word ${onDark ? "brand-word--on-dark" : ""}`} style={{ fontSize: size }}>
+      API<span className="brand-word__lens">Lens</span>
+    </span>
+  );
+}
+
+/** Eagle + word, as in the product's lockup: the word at 0.64 of the eagle, 0.43 of it apart. */
 export function Lockup({ onDark = false, height = 28 }: { onDark?: boolean; height?: number }) {
   return (
     <span role="img" aria-label="APILens" className="inline-flex items-center" style={{ gap: Math.round(height * 0.43) }}>
       <Eagle size={height} onDark={onDark} />
-      <span
-        aria-hidden="true"
-        className={`whitespace-nowrap font-display font-bold leading-none tracking-[0.03em] ${onDark ? "text-paper" : "text-ink"}`}
-        style={{ fontSize: Math.round(height * 0.64) }}
-      >
-        APILens
-      </span>
+      <Wordmark onDark={onDark} size={Math.round(height * 0.64)} />
     </span>
   );
 }

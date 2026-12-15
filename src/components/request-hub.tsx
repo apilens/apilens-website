@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Eagle, Logo, type LogoName } from "./logos";
+import { Eagle, Logo, type LogoName, Wordmark } from "./logos";
 
 /**
  * C2 · Correlate, told left to right: signals of one request flow into APILens (replay, API
@@ -330,7 +330,7 @@ function MobileFlow() {
         <span className="flex h-16 w-16 items-center justify-center rounded-full border border-rule bg-paper">
           <Eagle size={44} />
         </span>
-        <span className="font-display text-[15px] font-bold tracking-[0.03em]">APILens</span>
+        <Wordmark size={15} label />
         <span className="font-mono text-[10.5px] text-muted">everything linked to one request</span>
       </div>
       <span aria-hidden="true" className="flow-down mx-auto my-1 block h-8 w-px text-green" />
