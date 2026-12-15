@@ -60,18 +60,15 @@ const PLANS: Plan[] = [
   },
 ];
 
-const Check = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" className="mt-[3px] shrink-0 fill-green">
-    <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
-  </svg>
-);
+const INCLUDED = ["Every feature", "Unlimited seats", "Unsampled metrics", "No 429s at your cap"];
 
-/** APPX C · Plans, with a monthly / yearly switch. */
+/** APPX C · Plans, with a monthly / yearly switch. Drawn like the compare table below it: one ruled
+ *  frame, a column per plan with its rows lined up across plans, and Team on the tinted column. */
 export function Pricing() {
   const [yearly, setYearly] = useState(true);
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
       <div role="radiogroup" aria-label="Billing period" className="flex w-fit items-center gap-1 rounded-full border border-rule bg-card p-1 text-[13px]">
         {[
           [false, "Monthly"],
@@ -89,59 +86,57 @@ export function Pricing() {
           </button>
         ))}
       </div>
-        <p className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted">
-          {["Every feature on every plan", "Unlimited seats", "Unsampled metrics", "No 429s at your cap"].map((t) => (
-            <span key={t} className="flex items-start gap-1.5">
-              <Check />
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">Every plan</span>
+          {INCLUDED.map((t) => (
+            <span key={t} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="font-medium text-green">✓</span>
               {t}
             </span>
           ))}
         </p>
       </div>
 
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {PLANS.map((p) => {
-          const price = yearly ? p.yearly : p.monthly;
-          return (
-            <li
-              key={p.name}
-              className={`relative flex flex-col gap-3 rounded-[10px] bg-card p-[18px] ${
-                p.featured ? "border-[1.5px] border-ink shadow-[0_24px_48px_-28px_rgba(22,20,15,0.45)]" : "border border-rule"
-              }`}
-            >
-              <div className="flex flex-col gap-1.5">
-                <p className="flex items-center justify-between text-[17px] font-semibold">
-                  {p.name}
-                  {p.featured && <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-paper">Most teams</span>}
-                </p>
-                <p className="text-[13px] leading-[1.45] text-muted">{p.forWho}</p>
-              </div>
-              <div className="flex flex-col gap-1">
-                <p className="flex items-baseline gap-1.5">
-                  <span className="serif text-[38px] leading-none tabular-nums">{price === null ? "Custom" : `$${price}`}</span>
-                  {price !== null && price > 0 && <span className="text-[13px] text-muted">/ month</span>}
-                </p>
-                <p className="min-h-[18px] text-[12px] text-muted">
-                  {price === null ? "Annual contract" : price === 0 ? "Free forever" : yearly ? `Billed yearly · $${p.monthly} monthly` : `Billed monthly · $${p.yearly} yearly`}
-                </p>
-              </div>
-              <p className="rounded-[6px] bg-paper-2 px-3 py-2 font-mono text-[13px] font-medium">{p.requests}</p>
-              <ul className="flex flex-col gap-2 text-[13.5px] leading-[1.4]">
+      <div className="overflow-hidden rounded-[10px] border border-rule bg-rule">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-px sm:grid-cols-2 xl:grid-cols-4">
+          {PLANS.map((p) => {
+            const price = yearly ? p.yearly : p.monthly;
+            return (
+              <li key={p.name} className={`row-span-8 grid grid-rows-subgrid ${p.featured ? "bg-paper-2" : "bg-card"}`}>
+                <div className="flex flex-col gap-1 px-5 pt-3.5">
+                  <p className="flex items-baseline justify-between gap-2 text-[15px] font-semibold">
+                    {p.name}
+                    {p.featured && <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">Most teams</span>}
+                  </p>
+                  <p className="text-[13px] leading-[1.45] text-muted">{p.forWho}</p>
+                </div>
+                <div className="flex flex-col gap-1 px-5 pt-2 pb-3">
+                  <p className="flex items-baseline gap-1.5">
+                    <span className="serif text-[32px] leading-none tabular-nums">{price === null ? "Custom" : `$${price}`}</span>
+                    {price !== null && price > 0 && <span className="text-[13px] text-muted">/ month</span>}
+                  </p>
+                  <p className="text-[12px] text-muted">
+                    {price === null ? "Annual contract" : price === 0 ? "Free forever" : yearly ? `Billed yearly · $${p.monthly} monthly` : `Billed monthly · $${p.yearly} yearly`}
+                  </p>
+                </div>
+                <p className="border-t border-rule/60 px-5 py-2 font-mono text-[12.5px] font-medium">{p.requests}</p>
+                {/* Each line is its own row of the shared grid, so the rules run straight across plans. */}
                 {p.includes.map((i) => (
-                  <li key={i} className="flex gap-2">
-                    <Check />
+                  <p key={i} className="flex gap-2 border-t border-rule/60 px-5 py-[6px] text-[13px] leading-[1.4]">
+                    <span aria-hidden="true" className="font-medium text-green">✓</span>
                     {i}
-                  </li>
+                  </p>
                 ))}
-              </ul>
-              <a href={p.href} className={`btn mt-auto w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
-                {p.cta}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-
+                <div className="border-t border-rule/60 px-5 pt-3 pb-4">
+                  <a href={p.href} className={`btn w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
+                    {p.cta}
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
