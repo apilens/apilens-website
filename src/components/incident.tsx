@@ -20,12 +20,15 @@ export function Chapter({
   tone = "bg-paper",
   title,
   lede,
+  more,
   children,
 }: {
   id: string;
   tone?: string;
   title: React.ReactNode;
   lede?: string;
+  /** A quiet link under the evidence to the product page that goes deeper. */
+  more?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
   return (
@@ -41,6 +44,12 @@ export function Chapter({
         <div data-reveal className="reveal-late mx-auto flex w-full max-w-[1200px] flex-col gap-[clamp(16px,3.2vh,32px)] sm:px-[clamp(16px,2.6vw,48px)]">
           {children}
         </div>
+        {/* in the bottom padding, so it never adds height */}
+        {more && (
+          <a href={more.href} className="nav-more mt-2 self-center lg:absolute lg:bottom-[clamp(4px,1.2vh,22px)] lg:left-1/2 lg:mt-0 lg:-translate-x-1/2">
+            {more.label} →
+          </a>
+        )}
       </div>
     </section>
   );
@@ -116,6 +125,7 @@ export function Overview() {
   return (
     <Chapter
       id="how"
+      more={{ href: "/product/api-monitoring", label: "Know more about API monitoring" }}
       tone="bg-paper-2"
       title={
         <>
@@ -136,6 +146,7 @@ export function Incident() {
     <>
       <Chapter
         id="detect"
+        more={{ href: "/product/releases", label: "Know more about releases" }}
         tone="bg-paper-2"
         title={
           <>
@@ -151,6 +162,7 @@ export function Incident() {
 
       <Chapter
         id="cause"
+        more={{ href: "/product/errors", label: "Know more about errors" }}
         tone="bg-paper"
         title={
           <>
@@ -166,6 +178,7 @@ export function Incident() {
 
       <Chapter
         id="pr"
+        more={{ href: "/product/fixes", label: "Know more about fixes" }}
         tone="bg-paper-2"
         title={
           <>

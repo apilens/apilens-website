@@ -1,5 +1,6 @@
 import { PageRails } from "@/components/page-rails";
 import { Appendices } from "@/components/appendices";
+import { ProductGlimpse } from "@/components/glimpse/product-glimpse";
 import { Hero, Incident, Overview } from "@/components/incident";
 import { Nav } from "@/components/nav";
 import { RevealObserver } from "@/components/reveal";
@@ -16,6 +17,7 @@ export default function Home() {
         <Overview />
         <TwoNights />
         <Incident />
+        <ProductGlimpse />
         <Appendices />
       </main>
       <RevealObserver />

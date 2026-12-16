@@ -78,6 +78,7 @@ const SECTION_TO_ITEM: Record<string, Item> = {
   merge: "product",
   rules: "product",
   plugs: "product",
+  products: "product",
   bill: "pricing",
   compare: "pricing",
   faq: "faq",

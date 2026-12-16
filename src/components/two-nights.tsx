@@ -135,6 +135,7 @@ export function TwoNights() {
   return (
     <Chapter
       id="proof"
+      more={{ href: "/product/alerts", label: "Know more about alerts and uptime" }}
       tone="bg-paper"
       title={
         <>
