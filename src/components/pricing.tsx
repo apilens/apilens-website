@@ -1,145 +1,143 @@
 "use client";
 
+import "./pricing.css";
+
 import { useState } from "react";
 import { CONTACT_URL, EARLY_ACCESS_URL } from "@/lib/links";
 
 type Plan = {
   name: string;
   forWho: string;
-  monthly: number | null;
-  yearly: number | null;
-  requests: string;
-  includes: string[];
+  monthly: number;
+  yearly: number;
+  /** Requests a month included, in millions. */
+  included: number;
+  /** The three things that differ between plans; everything else is on every plan. */
+  points: string[];
   cta: string;
-  href: string;
   featured?: boolean;
 };
 
-/** From the pricing plan: one meter (captured requests), every feature on every plan, no seats. */
+/**
+ * Prices from the plan doc (docs/pricing/2026-12-01-pricing-and-billing-plan.md in the app repo):
+ * one meter, requests kept; every feature and the whole team on every plan. Enterprise has no
+ * public price, it is a contract.
+ */
+/** The spec rows every plan lists, in order. */
+const SPEC = ["Requests", "Past the limit", "History", "Support"];
+
 const PLANS: Plan[] = [
   {
     name: "Free",
-    forWho: "For side projects and trying it out.",
+    forWho: "For side projects",
     monthly: 0,
     yearly: 0,
-    requests: "1M requests / month",
-    includes: ["7 days of request history", "Every feature, unlimited seats", "Hit the limit? We pause, never charge", "Community support"],
+    included: 1,
+    points: ["1 million a month", "Paused, never billed", "7 days", "Community"],
     cta: "Get early access",
-    href: EARLY_ACCESS_URL,
   },
   {
     name: "Team",
-    forWho: "For a team with real users.",
+    forWho: "For most teams",
     monthly: 29,
     yearly: 24,
-    requests: "5M requests / month",
-    includes: ["30 days of request history", "$2 per extra million, capped at your budget", "Usage alerts at 50, 80 and 100%", "Email support"],
+    included: 5,
+    points: ["5 million a month", "$2 per million", "30 days", "Email, within 2 days"],
     cta: "Get early access",
-    href: EARLY_ACCESS_URL,
     featured: true,
   },
   {
     name: "Business",
-    forWho: "For several busy teams.",
+    forWho: "For busy apps",
     monthly: 149,
     yearly: 124,
-    requests: "25M requests / month",
-    includes: ["90 days of request history", "$1.50 per extra million, capped at your budget", "3 extra-busy days a month, free", "Priority support"],
+    included: 25,
+    points: ["25 million a month", "$1.50 per million", "90 days", "Priority, 99.9% uptime"],
     cta: "Get early access",
-    href: EARLY_ACCESS_URL,
-  },
-  {
-    name: "Enterprise",
-    forWho: "For large companies.",
-    monthly: null,
-    yearly: null,
-    requests: "Your yearly volume",
-    includes: ["Up to 1 year of history", "Annual contract and invoicing", "Security review and data agreement", "A named engineer"],
-    cta: "Talk to us",
-    href: CONTACT_URL,
   },
 ];
 
-const INCLUDED = ["Every feature", "Unlimited seats", "Every request counted", "Your app is never blocked"];
 
-/** APPX C · Plans, with a monthly / yearly switch. Drawn like the compare table below it: one ruled
- *  frame, a column per plan with its rows lined up across plans, and Team on the tinted column. */
+/**
+ * APPX C · Plans. Kept quiet on purpose: three columns on hairlines, Team tinted, and in each only
+ * the name, the price, three plain lines and one button, with room around all of it. No symbols.
+ * Extra-request prices and the rest live in the compare table below.
+ */
 export function Pricing() {
   const [yearly, setYearly] = useState(true);
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <div role="radiogroup" aria-label="Billing period" className="flex w-fit items-center gap-1 rounded-full border border-rule bg-card p-1 text-[13px]">
-        {[
-          [false, "Monthly"],
-          [true, "Yearly · 2 months free"],
-        ].map(([v, label]) => (
-          <button
-            key={String(v)}
-            type="button"
-            role="radio"
-            aria-checked={yearly === v}
-            onClick={() => setYearly(v as boolean)}
-            className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${yearly === v ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}
-          >
-            {label as string}
-          </button>
-        ))}
-      </div>
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">Every plan</span>
-          {INCLUDED.map((t) => (
-            <span key={t} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="font-medium text-green">✓</span>
-              {t}
-            </span>
+    <div className="flex flex-col gap-[clamp(16px,2.6vh,28px)]">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div role="radiogroup" aria-label="Billing period" className="flex w-fit border border-rule bg-card text-[13.5px]">
+          {[
+            [false, "Monthly"],
+            [true, "Yearly, 2 months free"],
+          ].map(([v, label], i) => (
+            <button
+              key={String(v)}
+              type="button"
+              role="radio"
+              aria-checked={yearly === v}
+              onClick={() => setYearly(v as boolean)}
+              className={`px-4 py-2 font-medium transition-colors ${i ? "border-l border-rule" : ""} ${yearly === v ? "bg-ink text-paper" : "text-muted hover:text-ink"}`}
+            >
+              {label as string}
+            </button>
           ))}
+        </div>
+        <p className="text-[14px] text-muted">
+          Need more, or a yearly contract? Enterprise is priced for your volume.{" "}
+          <a href={CONTACT_URL} className="link text-ink">
+            Talk to us
+          </a>
         </p>
       </div>
 
-      <div className="marks relative isolate">
-      <div aria-hidden="true" className="prism -right-6 -top-28 hidden xl:block" />
-      <div className="overflow-hidden rounded-[2px] border border-rule bg-rule">
-        <ul className="grid grid-cols-[minmax(0,1fr)] gap-px sm:grid-cols-2 xl:grid-cols-4">
-          {PLANS.map((p) => {
-            const price = yearly ? p.yearly : p.monthly;
-            return (
-              <li key={p.name} className={`row-span-8 grid grid-rows-subgrid ${p.featured ? "bg-paper-2" : "bg-card"}`}>
-                <div className="flex flex-col gap-1 px-5 pt-3.5">
-                  <p className="flex items-baseline justify-between gap-2 text-[15px] font-semibold">
-                    {p.name}
-                    {p.featured && <span className="font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">Most teams</span>}
-                  </p>
-                  <p className="text-[13px] leading-[1.45] text-muted">{p.forWho}</p>
-                </div>
-                <div className="flex flex-col gap-1 px-5 pt-2 pb-3">
-                  <p className="flex items-baseline gap-1.5">
-                    <span className="serif text-[32px] leading-none tabular-nums">{price === null ? "Custom" : `$${price}`}</span>
-                    {price !== null && price > 0 && <span className="text-[13px] text-muted">/ month</span>}
-                  </p>
-                  <p className="text-[12px] text-muted">
-                    {price === null ? "Annual contract" : price === 0 ? "Free forever" : yearly ? `Billed yearly · $${p.monthly} monthly` : `Billed monthly · $${p.yearly} yearly`}
-                  </p>
-                </div>
-                <p className="border-t border-rule/60 px-5 py-2 font-mono text-[12.5px] font-medium">{p.requests}</p>
-                {/* Each line is its own row of the shared grid, so the rules run straight across plans. */}
-                {p.includes.map((i) => (
-                  <p key={i} className="flex gap-2 border-t border-rule/60 px-5 py-[6px] text-[13px] leading-[1.4]">
-                    <span aria-hidden="true" className="font-medium text-green">✓</span>
-                    {i}
-                  </p>
+      <div className="marks">
+      <div className="border border-rule bg-card">
+      <ul className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3">
+        {PLANS.map((p, i) => {
+          const price = yearly ? p.yearly : p.monthly;
+          return (
+            <li
+              key={p.name}
+              className={`flex flex-col px-[clamp(24px,2.4vw,36px)] py-[clamp(14px,2.2vh,36px)] ${i ? "border-t border-rule md:border-l md:border-t-0" : ""} ${p.featured ? "bg-paper-2" : ""}`}
+            >
+              <p className="flex items-baseline justify-between gap-3">
+                <span className="text-[16px] font-medium">{p.name}</span>
+                <span className="text-[13px] text-muted/80">{p.forWho}</span>
+              </p>
+              <p className="mt-[clamp(10px,1.8vh,24px)] flex items-baseline gap-2">
+                <span className="text-[clamp(30px,4.4vh,44px)] font-normal leading-none tracking-[-0.03em] tabular-nums text-ink/85">${price}</span>
+                <span className="text-[14px] text-muted">{price === 0 ? "forever" : yearly ? "a month, billed yearly" : "a month, billed monthly"}</span>
+              </p>
+              {/* the plan, set like a spec sheet: what you get, line by line */}
+              <dl className="mt-[clamp(10px,1.8vh,24px)] flex flex-1 flex-col border-t border-rule/70 text-[14.5px]">
+                {p.points.map((pt, j) => (
+                  <div key={pt} className="flex items-baseline justify-between gap-4 border-b border-rule/70 py-[clamp(4px,0.75vh,11px)]">
+                    <dt className="text-muted/80">{SPEC[j]}</dt>
+                    <dd className={`text-right ${j === 0 ? "text-ink/80" : "text-ink/65"}`}>{pt}</dd>
+                  </div>
                 ))}
-                <div className="border-t border-rule/60 px-5 pt-3 pb-3.5">
-                  <a href={p.href} className={`btn w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
-                    {p.cta}
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+              </dl>
+              <a href={EARLY_ACCESS_URL} className={`btn mt-[clamp(12px,2vh,30px)] w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
+                {p.cta}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      {/* what every plan has, said once, inside the frame */}
+      <p className="border-t border-rule px-[clamp(24px,2.4vw,36px)] py-[clamp(12px,1.9vh,18px)] text-[14px] text-muted">
+        <span className="text-ink/75">Every plan includes</span> every feature, unlimited seats and projects, single sign-on, alerts and
+        uptime checks.
+      </p>
       </div>
       </div>
+
+      <p className="text-[14px] text-muted [@media(max-height:860px)]:hidden">
+        A request is one API call we keep with its details. Counts, charts and errors past your limit are always free.
+      </p>
     </div>
   );
 }

@@ -1,0 +1,261 @@
+/* N0 · The top bar (nav.tsx), after openscale.so: a framed bar with "+" on its lower corners, items
+   that sit on a soft tab when open, wide panels that drop in with "+" corners, and a hairline that
+   fills as you read. */
+
+/* The frosted background lives on a layer behind the bar, not on the bar itself: a backdrop-filter
+   on the header would trap the fixed phone menu inside the bar's 76 px. */
+.nav-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: var(--nav);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* "+" where the frame's sides would meet the bar's lower edge. */
+.nav-corners {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--nav) - 5px);
+  height: 9px;
+  pointer-events: none;
+}
+.nav-corners > div {
+  position: relative;
+  height: 9px;
+}
+.nav-corners > div::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -4px;
+  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+  --m: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--m) 0 4px / 9px 1px no-repeat,
+    var(--m) 4px 0 / 1px 9px no-repeat,
+    var(--m) 100% 4px / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat;
+}
+
+/* Reading progress: a 1 px line in the eagle's indigo along the bar's lower edge. */
+.nav-progress {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--nav) - 1px);
+  height: 1px;
+  pointer-events: none;
+}
+.nav-progress > div {
+  height: 100%;
+  background: #4a3ae6;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Top items: quiet until hovered, on a soft tab when their panel is open, underlined when you are
+   reading the part they stand for. */
+.nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding-inline: 12px;
+  border-radius: 2px;
+  font-size: 14px;
+  color: var(--muted);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
+}
+.nav-item:hover,
+.nav-item[data-open],
+.nav-item[data-here] {
+  color: var(--ink);
+}
+.nav-item[data-open] {
+  background: var(--paper-2);
+}
+.nav-item[data-here]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 3px;
+  height: 1px;
+  background: currentColor;
+}
+.nav-item[data-open]::after {
+  display: none;
+}
+.nav-chev {
+  transition: transform 0.2s var(--ease-out);
+}
+.nav-item[data-open] .nav-chev {
+  transform: rotate(180deg);
+}
+
+/* Panels hang from the bar, framed and marked like the page's evidence. */
+.nav-panel {
+  border: 1px solid var(--rule);
+  border-top: 0;
+  background: var(--card);
+  box-shadow: 0 28px 48px -32px rgb(22 20 15 / 0.35);
+}
+.nav-panel:not([hidden]) {
+  animation: nav-panel-in 0.22s var(--ease-out) both;
+}
+@keyframes nav-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.nav-card + .nav-card,
+.nav-col + .nav-col {
+  border-left: 1px solid var(--rule);
+}
+.nav-card > a {
+  transition: background-color 0.15s;
+}
+.nav-card > a:hover {
+  background: var(--paper);
+}
+.nav-col {
+  padding: 24px;
+}
+.nav-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.nav-chip {
+  flex: none;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+/* List rows: hairline between, the arrow leans in on hover. */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  font-size: 14px;
+  color: var(--ink);
+}
+.nav-row > span[aria-hidden="true"] {
+  color: var(--muted);
+  transition:
+    transform 0.2s var(--ease-out),
+    color 0.15s;
+}
+.nav-row:hover > span[aria-hidden="true"] {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+.nav-more {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s;
+}
+.nav-more:hover,
+a:hover > .nav-more {
+  text-decoration-color: currentColor;
+}
+
+/* Phone and tablet: a two-line button that turns into a cross, and a full-height menu with the one
+   action pinned where the thumb is. */
+.nav-burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--card);
+}
+.nav-burger > span,
+.nav-burger > span::before {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 1.5px;
+  background: var(--ink);
+  transition: transform 0.25s var(--ease-out);
+}
+.nav-burger > span {
+  transform: translateY(-3px);
+}
+.nav-burger > span::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+}
+.nav-burger > span[data-open] {
+  transform: translateY(0) rotate(45deg);
+}
+.nav-burger > span[data-open]::before {
+  top: 0;
+  transform: rotate(-90deg);
+}
+@media (min-width: 1024px) {
+  .nav-burger,
+  .nav-sheet {
+    display: none;
+  }
+}
+.nav-sheet {
+  position: fixed;
+  inset: var(--nav) 0 0 0;
+  overflow-y: auto;
+  background: var(--paper);
+}
+.nav-sheet:not([hidden]) {
+  animation: nav-panel-in 0.22s var(--ease-out) both;
+}
+.nav-sheet-cta {
+  position: fixed;
+  inset: auto 0 0 0;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel:not([hidden]),
+  .nav-sheet:not([hidden]) {
+    animation: none;
+  }
+  .nav-chev,
+  .nav-row > span[aria-hidden="true"],
+  .nav-burger > span,
+  .nav-burger > span::before {
+    transition: none;
+  }
+}

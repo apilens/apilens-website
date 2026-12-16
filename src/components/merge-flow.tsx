@@ -4,10 +4,10 @@ import { PlayOnView } from "./play-on-view";
 /**
  * C5 · You review, you merge. One story across three cards, told in order so the eye follows it
  * (styles under `.merge-flow` in globals.css):
- * a soft spotlight moves card to card so there is one place to look at a time: GitHub (you
+ * a camera-style zoom moves card to card so there is one place to look at a time: GitHub (you
  * approve, your named cursor clicks Merge) → Slack (the thread catches up: merged, 11 minutes
  * after the alert) → the timeline (failed checkouts fall to 0.1%). Each step also lights on the
- * timeline. When it ends, every card is back to full, readable. Resting styles are the end state.
+ * timeline. When it ends, every card settles to normal size. Resting styles are the end state.
  */
 
 /** Error rate 03:18–03:26: high until the merge at 03:23, then back to normal. */
@@ -128,7 +128,7 @@ export function MergeFlow() {
       <div className="mf-tl flex flex-col gap-4 rounded-[10px] border border-rule bg-card px-5 py-3 md:flex-row md:items-center">
         <ol className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-2 text-[13px]">
           {STEPS.map(([t, label, dot], i) => (
-            <li key={t} className={`flex items-center gap-2 ${i ? "mf-step" : ""}`} style={{ "--d": ["0s", "0.4s", "2s", "4.4s"][i] } as React.CSSProperties}>
+            <li key={t} className={`flex items-center gap-2 ${i ? "mf-step" : ""}`} style={{ "--d": ["0s", "0.2s", "1.1s", "3.35s"][i] } as React.CSSProperties}>
               {i > 0 && <span aria-hidden="true" className="hidden h-px w-6 bg-rule sm:block" />}
               <i className={`block h-2 w-2 rounded-full ${dot}`} />
               <span className="font-mono text-[11.5px] tabular-nums text-muted">{t}</span>

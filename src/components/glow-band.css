@@ -1,0 +1,136 @@
+/* GlowBand (glow-band.tsx), footer only: a Siri-style edge light, foggy and low-contrast. One
+   gradient in Apple Intelligence's colours slides slowly along the edge (all layers in step) and is
+   drawn as: a faint line on the edge, a soft glow just above it, and two tall blooms whose tops are
+   deep, uneven waves. The two blooms' waves move at different speeds and directions, so the
+   skyline keeps changing and never evens out. Layers add up with plus-lighter, so overlaps get
+   brighter, never muddier. */
+
+.glow-band {
+  --siri: linear-gradient(90deg, #8d9fff, #bc82f3, #f5b9ea, #ff6778, #ffba71, #c686ff, #8d9fff, #bc82f3, #f5b9ea, #ff6778, #ffba71, #c686ff, #8d9fff) 0 0 / 200% 100%;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: 270px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow-band > i,
+.glow-band__bloom {
+  mix-blend-mode: plus-lighter;
+}
+.glow-band > i {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--siri);
+}
+
+/* The edge itself: a faint line. */
+.glow-band__line {
+  height: 1px;
+  opacity: 0.25;
+}
+/* Its glow: a few pixels of soft light. */
+.glow-band__glow {
+  height: 18px;
+  filter: blur(20px) saturate(0.75);
+  opacity: 0.18;
+}
+
+/* The blooms: tall, foggy, low-contrast. The wave is cut on the inner layer and the blur sits on
+   the outer one, so the bumps stay soft but keep their shape; the outer layer also fades out as it
+   rises, so the fog is airy, not a wall of colour. */
+.glow-band__bloom {
+  position: absolute;
+  inset: auto 0 -40px;
+  height: 260px;
+  filter: blur(40px) saturate(0.75);
+  opacity: 0.2;
+  mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 0.6) 35%, rgb(0 0 0 / 0.25) 70%, transparent);
+  -webkit-mask-image: linear-gradient(to top, black 0%, rgb(0 0 0 / 0.6) 35%, rgb(0 0 0 / 0.25) 70%, transparent);
+  transform-origin: 50% 100%;
+}
+.glow-band__bloom > i {
+  position: absolute;
+  inset: 0;
+  background: var(--siri);
+  mask-repeat: repeat-x;
+  -webkit-mask-repeat: repeat-x;
+}
+.glow-band__bloom--a > i {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C40 70 60 12 110 12 S170 78 210 78 S260 40 300 40 S350 88 390 88 S450 2 500 2 S570 70 600 70 L600 100 L0 100 Z' fill='black'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C70 60 100 85 160 85 S250 20 320 20 S390 66 450 66 S540 30 600 30 S690 90 760 90 S880 60 900 60 L900 100 L0 100 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C40 70 60 12 110 12 S170 78 210 78 S260 40 300 40 S350 88 390 88 S450 2 500 2 S570 70 600 70 L600 100 L0 100 Z' fill='black'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' preserveAspectRatio='none'%3E%3Cpath d='M0 60 C70 60 100 85 160 85 S250 20 320 20 S390 66 450 66 S540 30 600 30 S690 90 760 90 S880 60 900 60 L900 100 L0 100 Z' fill='black'/%3E%3C/svg%3E");
+  mask-size: 600px 100%, 900px 100%;
+  -webkit-mask-size: 600px 100%, 900px 100%;
+  mask-composite: add;
+  -webkit-mask-composite: source-over;
+}
+/* A second, slower skyline, offset against the first. */
+.glow-band__bloom--b {
+  height: 220px;
+  opacity: 0.14;
+}
+.glow-band__bloom--b > i {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 80 C60 80 90 35 150 35 S230 92 300 92 S380 8 460 8 S560 75 640 75 S740 45 800 45 S900 85 960 85 S1080 30 1140 30 S1200 80 1200 80 L1200 100 L0 100 Z' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 80 C60 80 90 35 150 35 S230 92 300 92 S380 8 460 8 S560 75 640 75 S740 45 800 45 S900 85 960 85 S1080 30 1140 30 S1200 80 1200 80 L1200 100 L0 100 Z' fill='black'/%3E%3C/svg%3E");
+  mask-size: 1200px 100%;
+  -webkit-mask-size: 1200px 100%;
+  mask-position: 380px 0;
+  -webkit-mask-position: 380px 0;
+}
+
+@keyframes glow-band-slide {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes glow-band-waves {
+  to {
+    mask-position: 600px 0, -900px 0;
+    -webkit-mask-position: 600px 0, -900px 0;
+  }
+}
+@keyframes glow-band-waves-slow {
+  to {
+    mask-position: -820px 0;
+    -webkit-mask-position: -820px 0;
+  }
+}
+@keyframes glow-band-breathe {
+  0%,
+  100% {
+    transform: scaleY(0.85);
+    opacity: 0.14;
+  }
+  50% {
+    transform: scaleY(1.1);
+    opacity: 0.22;
+  }
+}
+@keyframes glow-band-breathe-b {
+  0%,
+  100% {
+    transform: scaleY(1.05);
+    opacity: 0.1;
+  }
+  50% {
+    transform: scaleY(0.85);
+    opacity: 0.16;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glow-band > i {
+    animation: glow-band-slide 16s linear infinite;
+  }
+  .glow-band__bloom--a {
+    animation: glow-band-breathe 6s ease-in-out infinite;
+  }
+  .glow-band__bloom--b {
+    animation: glow-band-breathe-b 9s ease-in-out -3s infinite;
+  }
+  .glow-band__bloom--a > i {
+    animation: glow-band-slide 16s linear infinite, glow-band-waves 18s linear infinite;
+  }
+  .glow-band__bloom--b > i {
+    animation: glow-band-slide 16s linear infinite, glow-band-waves-slow 31s linear infinite;
+  }
+}

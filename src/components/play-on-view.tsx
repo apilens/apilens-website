@@ -18,12 +18,12 @@ export function PlayOnView({ className, children }: { className?: string; childr
     const r = el.getBoundingClientRect();
     if (r.top < window.innerHeight * 0.6 && r.bottom > 0) return;
     el.dataset.play = "0";
-    // Start only once the block is properly in view: 85% of it, or 70% of the screen for blocks
-    // taller than that (phones), so it plays while the reader is looking, not while scrolling to it.
+    // Start only once the block is properly in view: 85% of it, or 30% of the screen for tall
+    // blocks (stacked on phones, so they never sit blank), so it plays while the reader looks.
     const io = new IntersectionObserver(
       ([e]) => {
         const seen = e.intersectionRect.height;
-        if (seen < Math.min(e.boundingClientRect.height * 0.85, window.innerHeight * 0.7)) return;
+        if (seen < Math.min(e.boundingClientRect.height * 0.85, window.innerHeight * 0.3)) return;
         el.dataset.play = "1";
         io.disconnect();
       },

@@ -1,10 +1,11 @@
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
 import { CauseView } from "./cause-view";
+import { DecryptText } from "./decrypt-text";
+import { FrameMarks } from "./frame-marks";
 import { Diff } from "./evidence";
 import { HeroAura } from "./hero-aura";
 import { IncidentView } from "./incident-view";
 import { MergeFlow } from "./merge-flow";
-import { Logo, type LogoName } from "./logos";
 import { RequestHub } from "./request-hub";
 import { PullRequest } from "./product";
 
@@ -73,25 +74,29 @@ export function Chapter({
   );
 }
 
-/** What it plugs into, by name. */
-const WORKS_WITH: [LogoName, string][] = [
-  ["python", "Python"],
-  ["node", "Node.js"],
-  ["java", "Java"],
-  ["otel", "OpenTelemetry"],
-  ["github", "GitHub"],
-  ["slack", "Slack"],
-  ["pagerduty", "PagerDuty"],
-];
+/** The SDKs a visitor can start with today, named in the hero's last line. */
+const STACK = ["Python", "Node.js", "Java", "OpenTelemetry"];
 
-/** H0 · Hero: the page opens on a page. On load the headline rises line by line, the old night is
- * struck out, the new one is written in, and the actions follow. CSS only, once (see `.hero-*`). */
+/** H0 · Hero, centred (after openscale.so). In reading order it answers what this is (the label),
+ * what it does for you (the headline and the diff), and what stands in the way of trying it (the
+ * last line: cost, fit with your stack, risk). On load the label settles out of noise, the headline
+ * rises line by line, the old night is struck out, the new one written in, the actions follow. */
 export function Hero() {
   return (
     <section id="page" aria-labelledby="hero-h" className="hero relative isolate overflow-hidden bg-paper">
       <HeroAura />
-      <div className={`${PAGE} relative flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
-        <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
+      <div className={`${PAGE} relative flex flex-col items-center justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] text-center pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
+        <FrameMarks />
+        <p className="hero-in font-mono text-[12px] font-medium uppercase leading-none tracking-[0.08em]" style={{ "--d": "0ms" } as React.CSSProperties}>
+          <span aria-hidden="true">
+            <span className="text-muted">/</span>/{" "}
+          </span>
+          <DecryptText text="API MONITORING THAT FIXES THINGS" delay={150} />
+          <span aria-hidden="true">
+            {" "}/<span className="text-muted">/</span>
+          </span>
+        </p>
+        <h1 id="hero-h" className="serif max-w-[1000px] text-[clamp(44px,min(6.6vw,10.5vh),96px)] leading-[1.04]">
           <span className="hero-line">
             <span style={{ "--d": "0ms" } as React.CSSProperties}>Your app breaks.</span>
           </span>
@@ -101,7 +106,7 @@ export function Hero() {
             </em>
           </span>
         </h1>
-        <div className="hero-in hero-card marks w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2" style={{ "--d": "380ms" } as React.CSSProperties}>
+        <div className="hero-in hero-card marks w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2 text-left" style={{ "--d": "380ms" } as React.CSSProperties}>
           <Diff
             wrap
             lines={[
@@ -110,7 +115,7 @@ export function Hero() {
             ]}
           />
         </div>
-        <div className="hero-in flex flex-wrap items-center gap-3" style={{ "--d": "900ms" } as React.CSSProperties}>
+        <div className="hero-in flex flex-wrap items-center justify-center gap-6" style={{ "--d": "900ms" } as React.CSSProperties}>
           <a href={EARLY_ACCESS_URL} className="btn btn-ink btn-press">
             Get early access <span aria-hidden="true" className="btn-arrow">→</span>
           </a>
@@ -118,17 +123,17 @@ export function Hero() {
             Read the docs
           </a>
         </div>
-        <ul aria-label="Works with" className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[14px] text-muted">
-          <li className="hero-in font-mono text-[11px] font-medium uppercase tracking-[0.08em]" style={{ "--d": "1000ms" } as React.CSSProperties}>
-            Works with
-          </li>
-          {WORKS_WITH.map(([logo, name], i) => (
-            <li key={name} className="hero-in hero-logo flex items-center gap-2" style={{ "--d": `${1040 + i * 40}ms` } as React.CSSProperties}>
-              <Logo name={logo} size={18} />
-              {name}
-            </li>
-          ))}
-        </ul>
+        <p className="hero-in flex flex-col items-center gap-1 text-[14px] leading-[1.6] text-muted md:flex-row md:flex-wrap md:justify-center md:gap-x-0" style={{ "--d": "1000ms" } as React.CSSProperties}>
+          <span className="whitespace-nowrap">
+            <span className="text-ink">Free</span> up to 1M requests a month
+          </span>
+          <span aria-hidden="true" className="hidden px-3 text-rule md:inline">·</span>
+          <span className="whitespace-nowrap text-ink">No credit card</span>
+          <span aria-hidden="true" className="hidden px-3 text-rule md:inline">·</span>
+          <span className="whitespace-nowrap">
+            Works with <span className="text-ink">{STACK.join(", ").replace(/, ([^,]*)$/, " or $1")}</span>
+          </span>
+        </p>
       </div>
     </section>
   );
@@ -182,7 +187,6 @@ export function Incident() {
         time="03:15:22"
         step="Why it broke"
         wide
-        early
         title={
           <>
             It finds the line
@@ -190,7 +194,7 @@ export function Incident() {
             <em>that broke it.</em>
           </>
         }
-        lede="Coming soon. It follows the clues into your code and shows you the one line that caused the problem, and why."
+        lede="It follows the clues into your code and shows you the one line that caused the problem, and why."
       >
         <CauseView />
       </Chapter>
@@ -201,7 +205,6 @@ export function Incident() {
         step="The fix"
         dot="bg-green"
         wide
-        early
         title={
           <>
             The fix shows up,
@@ -209,7 +212,7 @@ export function Incident() {
             <em>ready to review.</em>
           </>
         }
-        lede="Coming soon. A small, tested change, sent to GitHub as a pull request, so you check it like a teammate’s work."
+        lede="A small, tested change, sent to GitHub as a pull request, so you check it like a teammate’s work."
       >
         <PullRequest />
       </Chapter>
@@ -219,7 +222,6 @@ export function Incident() {
         time="03:23:11"
         step="Fixed"
         dot="bg-green"
-        early
         wide
         title={
           <>
@@ -228,7 +230,7 @@ export function Incident() {
             <em>You merge.</em>
           </>
         }
-        lede="Coming soon. It never changes your code by itself. It asks you in Slack, and closes the problem once you merge."
+        lede="It never changes your code by itself. It asks you in Slack, and closes the problem once you merge."
       >
         <MergeFlow />
         <div className="flex flex-wrap items-center gap-4">

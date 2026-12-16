@@ -7,8 +7,9 @@ import { PlayOnView } from "./play-on-view";
  * the customer email all sit on the same clock, so the eye reads it left to right.
  *
  * Plays once in view (styles under `.detect-view` in globals.css): the error line draws from the
- * release to the alert → the alert fires (dot, bell, status flips) → time runs on and the green
- * head start fills until the customer email lands. Resting styles are the finished state.
+ * release to the alert → the alert fires (dot, bell) → time runs on and the green head start
+ * fills until the customer's email lands (a Gmail tag at 03:31). Resting styles are the finished
+ * state. Corners are nearly square (4 px frame, 3 px tags), like the rest of the Incident File.
  */
 
 /** Lucide icons (ISC), 24 px grid. */
@@ -24,7 +25,6 @@ const ICON = {
     "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
     "M7.5 7.5h.01",
   ],
-  mail: ["M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"],
 } as const;
 
 function Icon({ name, size = 12 }: { name: keyof typeof ICON; size?: number }) {
@@ -68,11 +68,11 @@ function Marker({ at, className, children }: { at: number; className: string; ch
   );
 }
 
-const PILL = "absolute flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-[3px] text-[11.5px] font-medium shadow-[0_2px_8px_-4px_rgba(22,20,15,0.25)]";
+const PILL = "absolute flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border px-2 py-[3px] text-[11.5px] font-medium shadow-[0_2px_8px_-4px_rgba(22,20,15,0.25)]";
 
 export function IncidentView() {
   return (
-    <PlayOnView className="detect-view overflow-hidden rounded-[12px] border border-[#cfcabf] bg-card shadow-[0_30px_60px_-34px_rgba(22,20,15,0.45),0_1px_2px_rgba(22,20,15,0.06)]">
+    <PlayOnView className="detect-view overflow-hidden rounded-[4px] border border-[#cfcabf] bg-card shadow-[0_30px_60px_-34px_rgba(22,20,15,0.45),0_1px_2px_rgba(22,20,15,0.06)]">
       {/* one quiet bar: which service, and its state */}
       <div className="flex items-center gap-2.5 border-b border-rule bg-paper px-4 py-2.5">
         <Eagle size={18} />
@@ -80,14 +80,7 @@ export function IncidentView() {
           <span className="font-medium">checkout-api</span>
           <span className="hidden text-muted sm:inline"> · failed checkouts</span>
         </span>
-        <span className="ml-auto grid shrink-0">
-          <span aria-hidden="true" className="dv-watch col-start-1 row-start-1 flex items-center gap-1.5 justify-self-end rounded-full bg-green-bg px-2 py-0.5 text-[11.5px] font-medium text-green">
-            <i className="block h-1.5 w-1.5 rounded-full bg-green" /> All normal
-          </span>
-          <span className="dv-alerted col-start-1 row-start-1 flex items-center gap-1.5 justify-self-end rounded-full bg-red px-2 py-0.5 text-[11.5px] font-medium text-white">
-            <Icon name="bell" size={11} /> Problem found<span className="hidden sm:inline"> · you were told</span>
-          </span>
-        </span>
+        <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-muted">03:00–03:35</span>
       </div>
 
       <div
@@ -104,7 +97,7 @@ export function IncidentView() {
           <span aria-hidden="true" className="dv-gap absolute inset-y-0 bg-green/[0.08]" style={{ left: `${x(ALERT)}%`, width: `${x(CUSTOMER) - x(ALERT)}%` }} />
           <span
             aria-hidden="true"
-            className="dv-gap-label absolute bottom-3 -translate-x-1/2 whitespace-nowrap rounded-full bg-green px-2.5 py-1 font-mono text-[11.5px] font-medium text-white"
+            className="dv-gap-label absolute bottom-3 -translate-x-1/2 whitespace-nowrap rounded-[3px] bg-green px-2.5 py-1 font-mono text-[11.5px] font-medium text-white"
             style={{ left: `${(x(ALERT) + x(CUSTOMER)) / 2}%` }}
           >
             <span className="hidden sm:inline">19 minutes to fix it first</span>
@@ -125,12 +118,14 @@ export function IncidentView() {
           <Marker at={RELEASE} className="border-ink/40">
             {/* the release, as GitHub shows it: tag, version, Latest */}
             <span className={`${PILL} -top-8 -left-3 gap-1.5 border-[#d0d7de] bg-white pr-1.5 text-[#1f2328]`}>
-              <Logo name="github" size={13} />
+              <span className="hidden sm:inline-flex">
+                <Logo name="github" size={13} />
+              </span>
               <span className="hidden text-[#59636e] sm:inline">
                 <Icon name="tag" size={11} />
               </span>
               <span className="font-mono text-[11.5px] font-semibold">v2.41.1</span>
-              <span className="hidden rounded-full border border-[#1a7f37] px-1.5 text-[10px] font-medium leading-[1.5] text-[#1a7f37] sm:inline">Latest</span>
+              <span className="hidden rounded-[3px] border border-[#1a7f37] px-1.5 text-[10px] font-medium leading-[1.5] text-[#1a7f37] sm:inline">Latest</span>
             </span>
           </Marker>
 
@@ -144,11 +139,11 @@ export function IncidentView() {
           <span aria-hidden="true" className="dv-ring absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-red opacity-0" style={{ left: `${x(ALERT)}%`, top: `${ALERT_Y}%` }} />
           <span aria-hidden="true" className="dv-dot absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-red shadow-[0_0_0_4px_rgba(207,34,46,0.16)]" style={{ left: `${x(ALERT)}%`, top: `${ALERT_Y}%` }} />
 
-          {/* the customer: the pill sits left of its line */}
+          {/* the customer: their email lands at 03:31; the tag sits left of its line */}
           <Marker at={CUSTOMER} className="dv-customer border-ink/30">
-            <span className={`${PILL} -top-8 right-[-12px] border-rule bg-card text-muted`}>
-              <Icon name="mail" /> <span className="hidden sm:inline">First customer complaint</span>
-              <span className="sm:hidden">Customer</span>
+            <span className={`${PILL} -top-8 right-[-12px] border-rule bg-card text-ink`}>
+              <Logo name="gmail" size={13} />
+              <span className="hidden sm:inline">First customer email</span>
             </span>
           </Marker>
         </div>

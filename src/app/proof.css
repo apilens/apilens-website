@@ -1,0 +1,159 @@
+/* After openscale.so: the display face, the hero's character fields, lighter button brackets,
+   and "+" marks on every section. Kept apart from globals.css so the two stay readable. */
+
+/* ── Headlines: Stack Sans Notch, light and tight; the second beat is upright and grey ── */
+.serif {
+  font-family: var(--font-notch), var(--font-geist), sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+.serif em {
+  font-style: normal;
+}
+.chapter-title em {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 62%, var(--muted)) 10%, var(--muted) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ── Button brackets: a lighter ink, so side-by-side buttons frame rather than crowd ── */
+.btn::after {
+  --t: linear-gradient(color-mix(in srgb, var(--ink) 45%, transparent), color-mix(in srgb, var(--ink) 45%, transparent));
+}
+
+/* ── Character fields down both sides of the hero, fading out toward the words ── */
+.ascii-veil {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--nav) + 24px);
+  height: 480px;
+  width: 260px;
+  overflow: clip;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 128% 76% at var(--veil-x, 50%) 44%, #000 14%, #00000080 50%, transparent 84%);
+}
+.ascii-veil-left {
+  left: 0;
+  --veil-x: 22%;
+}
+.ascii-veil-right {
+  right: 0;
+  --veil-x: 78%;
+}
+@media (min-width: 1280px) {
+  .ascii-veil {
+    width: 340px;
+  }
+}
+@media (min-width: 1536px) {
+  .ascii-veil-left {
+    width: auto;
+    right: calc(50% + 420px);
+    --veil-x: 62%;
+  }
+  .ascii-veil-right {
+    width: auto;
+    left: calc(50% + 420px);
+    --veil-x: 38%;
+  }
+}
+/* The footer's field: one, on the right, where the footer is empty; it stops above the link row. */
+.ascii-veil-footer {
+  top: 6%;
+  height: 62%;
+}
+@media (min-width: 1024px) {
+  .ascii-veil-footer {
+    width: 46%;
+  }
+}
+@media (max-width: 767px) {
+  .ascii-veil {
+    display: none;
+  }
+}
+
+/* ── "+" on all four corners of every chapter's column, on every screen size ── */
+.rail-marks {
+  position: relative;
+}
+.rail-marks::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  width: auto;
+  pointer-events: none;
+  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+  --m: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--m) 0 4px / 9px 1px no-repeat,
+    var(--m) 4px 0 / 1px 9px no-repeat,
+    var(--m) 100% 4px / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat,
+    var(--m) 0 calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) 4px 100% / 1px 9px no-repeat,
+    var(--m) 100% calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 100% / 1px 9px no-repeat;
+}
+
+
+/* ── "+" on the content column's corners where there is no chapter rail (hero, footer) ── */
+.frame-marks {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 20px;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .frame-marks {
+    inset-inline: 40px;
+  }
+}
+@media (min-width: 1280px) {
+  .frame-marks {
+    inset-inline: clamp(40px, calc((100vw - 1200px) / 2), 120px);
+  }
+}
+.frame-marks::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+  --m: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--m) 0 4px / 9px 1px no-repeat,
+    var(--m) 4px 0 / 1px 9px no-repeat,
+    var(--m) 100% 4px / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat,
+    var(--m) 0 calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) 4px 100% / 1px 9px no-repeat,
+    var(--m) 100% calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 100% / 1px 9px no-repeat;
+}
+.frame-marks--paper::before {
+  --mark: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+/* ── The same buttons on ink (the footer): paper fill, or a paper outline; paper brackets ── */
+.btn-paper {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn-paper:hover {
+  border-color: var(--paper-2);
+  background: var(--paper-2);
+}
+.btn-line-paper {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+.btn-line-paper:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.btn-paper::after,
+.btn-line-paper::after {
+  --t: linear-gradient(color-mix(in srgb, var(--paper) 45%, transparent), color-mix(in srgb, var(--paper) 45%, transparent));
+}

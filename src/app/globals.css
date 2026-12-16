@@ -206,10 +206,22 @@
   }
 }
 
-/* C5 · You review, you merge: plays once in view (merge-flow.tsx). One place to look at a time:
-   a soft spotlight (the other cards step back to 45%) moves GitHub → Slack → timeline, then all
-   three return to full. 0.3 s you approve → 0.9 s your cursor glides to Merge, clicks at 1.9 s →
-   2.0 s Merged → 2.9 s Slack catches up → 4.2 s failed checkouts fall → 4.4 s Fixed. */
+/* C5 · You review, you merge: plays once in view (merge-flow.tsx).
+   ONE schedule; every delay and every zoom keyframe below comes from it, so they stay in sync.
+   A camera-style zoom: the card whose part is happening punches in (scale up, on top), the
+   others pull back; quick 0.5 s moves with a fast-middle curve, like a cut in a product video.
+
+     GitHub   0.15 you approve           → "You approve" lights
+              0.45 your cursor glides in, reaches Merge at 1.0, presses at 1.05
+              1.1  Merge → Merged        → "Merged" lights
+              1.2  "Merged into main"
+     ── 1.55–1.85 zoom to Slack ──
+     Slack    1.85 "looks right, merging"
+              2.15 "Merged. Checkout works again, 11 minutes after the alert."
+     ── 2.65–2.95 zoom to the timeline ──
+     Timeline 2.95 failed checkouts fall (0.9 s)  → "Fixed" lights at 3.35
+              3.65 0.1% glows once
+     ── 3.95–4.3 zoom out: every card settles to normal size ──                              */
 .mf-merge,
 .mf-cursor {
   opacity: 0;
@@ -221,8 +233,19 @@
   .merge-flow[data-play="0"] :is(.mf-approve, .mf-reply, .mf-merged, .mf-note, .mf-last) {
     opacity: 0;
   }
-  .merge-flow[data-play="0"] :is(.mf-slack, .mf-tl) {
-    opacity: 0.45;
+  .merge-flow :is(.mf-gh, .mf-slack, .mf-tl) {
+    position: relative;
+    transform-origin: center;
+  }
+  .merge-flow[data-play="0"] .mf-gh {
+    z-index: 2;
+    transform: scale(1.06);
+  }
+  .merge-flow[data-play="0"] .mf-slack {
+    transform: scale(0.94);
+  }
+  .merge-flow[data-play="0"] .mf-tl {
+    transform: scale(0.96);
   }
   .merge-flow[data-play="0"] .mf-step {
     opacity: 0.3;
@@ -232,111 +255,131 @@
     stroke-dashoffset: 1;
   }
 
-  /* the spotlight: one 6 s timeline per card */
+  /* the camera, 4.3 s */
   .merge-flow[data-play="1"] .mf-gh {
-    animation: mf-focus-gh 6s ease both;
+    animation: mf-focus-gh 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
   }
   .merge-flow[data-play="1"] .mf-slack {
-    animation: mf-focus-slack 6s ease both;
+    animation: mf-focus-slack 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
   }
   .merge-flow[data-play="1"] .mf-tl {
-    animation: mf-focus-tl 6s ease both;
+    animation: mf-focus-tl 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
   }
 
-  /* GitHub: you approve, your cursor merges */
+  /* GitHub */
   .merge-flow[data-play="1"] .mf-approve {
-    animation: mf-in 0.9s var(--ease-flow) 0.3s both;
+    animation: mf-in 0.6s var(--ease-flow) 0.15s both;
   }
   .merge-flow[data-play="1"] .mf-cursor {
-    animation: mf-cursor 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.9s both;
+    animation: mf-cursor 1s linear 0.45s both;
   }
   .merge-flow[data-play="1"] .mf-merge {
-    animation: mf-out 0.5s ease 1.95s both;
+    animation: mf-out 0.35s ease 1.1s both;
   }
   .merge-flow[data-play="1"] .mf-merged {
-    animation: mf-in 0.8s var(--ease-flow) 1.95s both;
+    animation: mf-in 0.5s var(--ease-flow) 1.1s both;
   }
   .merge-flow[data-play="1"] .mf-note {
-    animation: mf-in 0.9s var(--ease-flow) 2.15s both;
+    animation: mf-in 0.6s var(--ease-flow) 1.2s both;
   }
-  /* Slack catches up */
+  /* Slack */
   .merge-flow[data-play="1"] .mf-reply {
-    animation: mf-in 0.9s var(--ease-flow) 2.9s both;
+    animation: mf-in 0.55s var(--ease-flow) 1.85s both;
   }
   .merge-flow[data-play="1"] .mf-last {
-    animation: mf-in 0.9s var(--ease-flow) 3.3s both;
+    animation: mf-in 0.55s var(--ease-flow) 2.15s both;
   }
-  /* the timeline: each step lights as it happens (--d per step), then the result */
+  /* the timeline: steps light at the moment their event happens (--d per step) */
   .merge-flow[data-play="1"] .mf-step {
-    animation: mf-light 0.9s var(--ease-flow) var(--d) both;
+    animation: mf-light 0.6s var(--ease-flow) var(--d) both;
   }
   .merge-flow[data-play="1"] .mf-line {
     stroke-dasharray: 1;
-    animation: mf-draw 1.4s var(--ease-flow) 4.1s both;
+    animation: mf-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 2.95s both;
   }
   .merge-flow[data-play="1"] .mf-num {
-    animation: mf-glow 1.4s var(--ease-flow) 4.8s both;
+    animation: mf-glow 0.9s var(--ease-flow) 3.65s both;
   }
 }
+/* 1.55 s = 36.1%, 1.85 = 43.1%, 2.65 = 61.1%, 2.95 = 68.1%, 3.95 = 91.7% of 4.3 s.
+   In = scale up, on top; out = scale down. */
 @keyframes mf-focus-gh {
   0%,
-  44% {
-    opacity: 1;
+  36.1% {
+    z-index: 2;
+    transform: scale(1.06);
   }
-  50%,
-  84% {
-    opacity: 0.45;
+  43.1%,
+  91.7% {
+    z-index: 1;
+    transform: scale(0.94);
   }
   100% {
-    opacity: 1;
+    z-index: 1;
+    transform: none;
   }
 }
 @keyframes mf-focus-slack {
   0%,
-  44% {
-    opacity: 0.45;
+  36.1% {
+    z-index: 1;
+    transform: scale(0.94);
   }
-  50%,
-  64% {
-    opacity: 1;
+  43.1%,
+  61.1% {
+    z-index: 2;
+    transform: scale(1.06);
   }
-  70%,
-  84% {
-    opacity: 0.45;
+  68.1%,
+  91.7% {
+    z-index: 1;
+    transform: scale(0.94);
   }
   100% {
-    opacity: 1;
+    z-index: 1;
+    transform: none;
   }
 }
 @keyframes mf-focus-tl {
   0%,
-  64% {
-    opacity: 0.45;
+  61.1% {
+    z-index: 1;
+    transform: scale(0.96);
   }
-  70%,
+  68.1%,
+  91.7% {
+    z-index: 2;
+    transform: scale(1.04);
+  }
   100% {
-    opacity: 1;
+    z-index: 1;
+    transform: none;
   }
 }
-/* glide in from the bottom right, settle on Merge, press, rest, drift away */
+/* 1 s from 0.45 s: glide in (eased per segment), reach Merge at 1.0, press 1.05, let go, drift off */
 @keyframes mf-cursor {
   0% {
     opacity: 0;
     transform: translate(150px, 34px);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  15% {
+  12% {
     opacity: 1;
   }
-  55% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-  61% {
-    transform: translate(0, 0) scale(0.86);
-  }
-  68% {
+  54% {
     opacity: 1;
     transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translate(0, 0) scale(0.88);
+    animation-timing-function: ease-out;
+  }
+  68%,
+  84% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-in;
   }
   100% {
     opacity: 0;
