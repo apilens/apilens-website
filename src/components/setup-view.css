@@ -68,3 +68,13 @@
     opacity: 0.3;
   }
 }
+
+/* Calm logos: the stack and app marks in quiet greys, so the code and the steps lead. Used by the
+   setup card and every product page (module-page.tsx). */
+.calm-logos svg[role="img"] {
+  filter: grayscale(1);
+  opacity: 0.8;
+}
+html[data-theme="dark"] .calm-logos svg[role="img"] {
+  filter: grayscale(1) brightness(1.7);
+}

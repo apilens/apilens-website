@@ -1,0 +1,775 @@
+/* /product/errors (modules/errors). Every screen is an apiLens window: a 1 px ruled frame with
+   "+" marks, a quiet bar on paper, white inside. Ink and paper only; red is spent on the error
+   itself. In each screen one thing is in full ink (the failing line, the count, the missing
+   address, "12 of 12", "[redacted]"); the rest steps back. Resting styles are the finished
+   state; motion plays once in view (PlayOnView) and is off under reduced motion. */
+
+/* ── The window ─────────────────────────────────────────────────────────────────────────── */
+.er-win {
+  border: 1px solid #cfcabf;
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow:
+    0 30px 60px -34px rgb(22 20 15 / 0.4),
+    0 1px 2px rgb(22 20 15 / 0.05);
+}
+.er-win__in {
+  overflow: hidden;
+  border-radius: 2px;
+}
+.er-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(7px, 1.2vh, 10px) 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.er-choices {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.er-choices > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+.er-choices > [aria-current] {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+}
+
+/* shared bits */
+.er-h {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 65%, var(--paper));
+}
+.er-type {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--red);
+}
+.er-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+  white-space: nowrap;
+}
+.er-status {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--red-bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+}
+.er-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+}
+.er-facts > div {
+  display: contents;
+}
+.er-facts dt {
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.er-facts dd {
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Hero: one issue ────────────────────────────────────────────────────────────────────── */
+.er-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(8px, 1.5vh, 16px) 20px clamp(8px, 1.4vh, 14px);
+  border-bottom: 1px solid var(--rule);
+}
+.er-ref {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.er-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.er-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--red);
+}
+.er-title {
+  margin: 2px 0 0;
+  font-size: clamp(15px, min(1.4vw, 2.3vh), 18px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+  overflow-wrap: anywhere;
+}
+.er-culprit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.er-totals {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+}
+.er-totals > div {
+  padding: 0 18px;
+  border-left: 1px solid var(--rule);
+}
+.er-totals > div:last-child {
+  padding-right: 0;
+}
+.er-totals dt {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.er-totals dd {
+  margin: 2px 0 0;
+  font-family: var(--font-notch), var(--font-geist), sans-serif;
+  font-size: clamp(18px, min(1.8vw, 2.8vh), 24px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  white-space: nowrap;
+}
+
+.er-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.er-col {
+  min-width: 0;
+  padding: clamp(8px, 1.4vh, 14px) 20px clamp(10px, 1.6vh, 16px);
+}
+.er-col--side {
+  border-left: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--paper) 45%, var(--card));
+}
+
+/* the frames: the app's own, innermost first; the failing one marked */
+.er-frames {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--red);
+  border-radius: 2px;
+}
+.er-frames li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: clamp(3px, 0.6vh, 7px) 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.er-frames li + li {
+  border-top: 1px solid var(--rule);
+}
+.er-loc {
+  color: color-mix(in srgb, var(--muted) 85%, var(--paper));
+}
+.er-inapp {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+}
+.er-code {
+  flex-basis: 100%;
+  padding-left: 14px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+/* The one line to read. */
+.er-hot {
+  background: #fff8e6;
+}
+.er-hot .er-loc {
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+.er-hot .er-code {
+  font-weight: 500;
+  color: var(--ink);
+}
+.er-more {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the hero has settled (about 1.2 s): the failing line is marked */
+  .er-body .er-hot {
+    animation: er-mark 0.9s var(--ease-flow) 1.3s both;
+  }
+  .er-body .er-hot .er-code {
+    animation: er-ink 0.9s var(--ease-flow) 1.3s both;
+  }
+}
+@keyframes er-mark {
+  from {
+    background: transparent;
+  }
+}
+@keyframes er-ink {
+  from {
+    color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  }
+}
+
+/* ── Section 1: the issues list ─────────────────────────────────────────────────────────── */
+.er-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.er-table th,
+.er-table td {
+  padding: clamp(9px, 1.7vh, 15px) 16px;
+  border-top: 1px solid var(--rule);
+  vertical-align: middle;
+  font-weight: 400;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--muted) 85%, var(--paper));
+}
+.er-table thead th {
+  padding-block: 8px;
+  border-top: 0;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.er-table tbody th {
+  width: 100%;
+  max-width: 0;
+  white-space: normal;
+}
+.er-row-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+}
+.er-table .er-type {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--red) 55%, var(--paper));
+}
+.er-row-where {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+}
+.er-occ {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.er-spark {
+  width: 72px;
+  height: 20px;
+  overflow: visible;
+}
+.er-spark polyline {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 55%, var(--paper));
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.er-n-plain {
+  display: inline-block;
+  min-width: 3ch;
+  font-variant-numeric: tabular-nums;
+}
+/* the issue that matters */
+.er-table tr.is-hot .er-row-title {
+  color: color-mix(in srgb, var(--ink) 85%, var(--paper));
+}
+.er-table tr.is-hot .er-type {
+  color: var(--red);
+}
+.er-table tr.is-hot .er-row-where {
+  color: var(--muted);
+}
+.er-table tr.is-hot .er-spark polyline {
+  stroke: var(--red);
+  stroke-width: 1.6;
+}
+.er-table tr.is-hot td {
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+
+/* The count runs up to 512: an animatable integer shown through a counter, so the number in the
+   page source and for screen readers stays 512 (sr-only text). */
+@property --er-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 512;
+}
+.er-n {
+  --er-n: 512;
+  display: inline-block;
+  min-width: 3ch;
+  font-family: var(--font-notch), var(--font-geist), sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  counter-reset: er-n var(--er-n);
+}
+.er-n::after {
+  content: counter(er-n);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .er-list[data-play="0"] tbody tr {
+    opacity: 0;
+  }
+  .er-list[data-play="0"] .er-n {
+    --er-n: 0;
+  }
+  .er-list[data-play="0"] tr.is-hot .er-spark polyline {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .er-list[data-play="1"] tbody tr {
+    animation: er-in 0.5s var(--ease-flow) calc(0.1s + var(--i) * 0.07s) both;
+  }
+  .er-list[data-play="1"] tr.is-hot .er-spark polyline {
+    stroke-dasharray: 1;
+    animation: er-draw 1.5s var(--ease-flow) 0.55s both;
+  }
+  .er-list[data-play="1"] .er-n {
+    animation: er-count 1.5s var(--ease-flow) 0.55s both;
+  }
+}
+@keyframes er-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes er-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes er-count {
+  from {
+    --er-n: 1;
+  }
+  to {
+    --er-n: 512;
+  }
+}
+
+/* ── Section 2: one event, request and response ─────────────────────────────────────────── */
+.er-ev-top {
+  padding: clamp(8px, 1.6vh, 18px) 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.er-facts--row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+}
+.er-facts--row > div {
+  display: flex;
+  gap: 8px;
+}
+.er-halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.er-half {
+  min-width: 0;
+  padding: clamp(8px, 1.6vh, 18px) 20px clamp(10px, 2vh, 22px);
+}
+.er-half + .er-half {
+  border-left: 1px solid var(--rule);
+}
+.er-hdrs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 14px;
+  margin: 0 0 clamp(8px, 1.4vh, 12px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.er-hdrs > div {
+  display: contents;
+}
+.er-hdrs dt {
+  color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+}
+.er-hdrs dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+.er-json {
+  margin: 0;
+  padding: clamp(6px, 1vh, 10px) 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 50%, var(--card));
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: clamp(18px, 2.6vh, 21px);
+  color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  overflow-x: auto;
+}
+.er-json > span {
+  display: block;
+  padding: 0 14px;
+}
+/* What the guest sent: no address. */
+.er-json-hot {
+  background: #fff8e6;
+  box-shadow: inset 3px 0 0 #d4a72c;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .er-event[data-play="0"] .er-half {
+    opacity: 0;
+  }
+  .er-event[data-play="0"] .er-json-hot {
+    background: transparent;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+    font-weight: 400;
+  }
+  .er-event[data-play="1"] .er-half {
+    animation: er-in 0.6s var(--ease-flow) calc(0.15s + var(--i) * 0.15s) both;
+  }
+  .er-event[data-play="1"] .er-json-hot {
+    animation: er-hl 0.9s var(--ease-flow) 0.9s both;
+  }
+}
+@keyframes er-hl {
+  from {
+    background: transparent;
+    box-shadow: inset 0 0 0 #d4a72c;
+    color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  }
+}
+
+/* ── Section 3: never sampled ───────────────────────────────────────────────────────────── */
+.er-kept__body {
+  padding: clamp(14px, 2.6vh, 24px) 20px clamp(12px, 2vh, 18px);
+}
+.er-grid {
+  display: grid;
+  grid-template-columns: repeat(40, minmax(0, 1fr));
+  gap: clamp(3px, 0.5vw, 5px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.er-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 1px;
+}
+.er-cell--counted {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 35%, var(--paper));
+}
+.er-cell--kept {
+  background: color-mix(in srgb, var(--ink) 40%, var(--paper));
+}
+.er-cell--crash {
+  background: var(--red);
+}
+.er-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: clamp(12px, 2vh, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--muted) 85%, var(--paper));
+}
+.er-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.er-legend .er-cell {
+  width: 10px;
+}
+.er-kept__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.er-kept__stats > div {
+  min-width: 0;
+  padding: clamp(10px, 1.8vh, 16px) 20px;
+}
+.er-kept__stats > div + div {
+  border-left: 1px solid var(--rule);
+}
+.er-kept__stats dt {
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.er-kept__stats dd {
+  margin: 4px 0 0;
+  font-family: var(--font-notch), var(--font-geist), sans-serif;
+  font-weight: 300;
+  font-size: clamp(22px, min(2.2vw, 3.4vh), 32px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: color-mix(in srgb, var(--ink) 40%, var(--paper));
+}
+.er-kept__stats .is-focal dd {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .er-kept[data-play="0"] .er-grid .er-cell,
+  .er-kept[data-play="0"] .er-kept__stats > div {
+    opacity: 0;
+  }
+  /* every request arrives looking the same; then the ones not kept step back */
+  .er-kept[data-play="0"] .er-grid .er-cell--counted {
+    background: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  }
+  .er-kept[data-play="1"] .er-grid .er-cell {
+    animation: er-pop 0.35s var(--ease-flow) calc(var(--i) * 3ms) both;
+  }
+  .er-kept[data-play="1"] .er-grid .er-cell--counted {
+    animation:
+      er-pop 0.35s var(--ease-flow) calc(var(--i) * 3ms) both,
+      er-thin 0.7s var(--ease-flow) 1.15s both;
+  }
+  .er-kept[data-play="1"] .er-kept__stats > div:first-child {
+    animation: er-in 0.6s var(--ease-flow) 1.5s both;
+  }
+  .er-kept[data-play="1"] .er-kept__stats > div.is-focal {
+    animation: er-in 0.6s var(--ease-flow) 1.75s both;
+  }
+}
+@keyframes er-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes er-thin {
+  from {
+    background: color-mix(in srgb, var(--ink) 40%, var(--paper));
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* ── Section 4: local values ────────────────────────────────────────────────────────────── */
+.er-tb {
+  margin: 0;
+  padding: clamp(14px, 2.6vh, 24px) 0;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, min(1.1vw, 1.9vh), 14px);
+  line-height: 1.85;
+  color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  overflow-x: auto;
+}
+.er-tb > span {
+  display: block;
+  padding: 0 24px;
+  white-space: pre;
+}
+.er-tb--quiet {
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.er-tb--code {
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.er-tb--err {
+  margin-top: 6px;
+  color: color-mix(in srgb, var(--red) 70%, var(--paper));
+}
+.er-red {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--green-bg);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .er-locals[data-play="0"] .er-tb > span {
+    opacity: 0;
+  }
+  .er-locals[data-play="0"] .er-red {
+    background: transparent;
+    color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  }
+  .er-locals[data-play="1"] .er-tb > span {
+    animation: er-in 0.45s var(--ease-flow) calc(0.1s + var(--i) * 0.08s) both;
+  }
+  .er-locals[data-play="1"] .er-red {
+    animation: er-redact 0.8s var(--ease-flow) 1.05s both;
+  }
+}
+@keyframes er-redact {
+  from {
+    background: transparent;
+    color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  }
+}
+
+/* ── Narrow screens: the screens simplify, nothing scrolls sideways ─────────────────────── */
+@media (max-width: 1023px) {
+  .er-table .er-wide {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .er-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .er-totals > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .er-body,
+  .er-halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .er-col--side,
+  .er-half + .er-half {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .er-facts--row .er-wide {
+    display: none;
+  }
+  .er-grid {
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+  }
+  .er-kept__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .er-kept__stats > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+@media (max-width: 640px) {
+  .er-table .er-mid {
+    display: none;
+  }
+  .er-bar,
+  .er-head,
+  .er-col,
+  .er-ev-top,
+  .er-half,
+  .er-kept__body,
+  .er-kept__stats > div {
+    padding-inline: 14px;
+  }
+  .er-table th,
+  .er-table td {
+    padding-inline: 12px;
+  }
+  .er-tb > span {
+    padding-inline: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .er-tb {
+    font-size: 11px;
+  }
+  .er-row-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+}
+
+/* ── Hero fit: short laptop screens get the two frames and facts that matter ────────────── */
+.er-h-note {
+  margin-left: 8px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--muted) 75%, var(--paper));
+}
+.er-frames li.er-tall,
+.er-facts > div.er-tall {
+  display: none;
+}
+@media (min-height: 940px) {
+  .er-frames li.er-tall {
+    display: flex;
+  }
+  .er-facts > div.er-tall {
+    display: contents;
+  }
+}
+
+/* Dark mode: the highlight in GitHub's dark yellow, so the line stays readable. */
+html[data-theme="dark"] .er-hot,
+html[data-theme="dark"] .er-json-hot {
+  background: #3b2e0a;
+}

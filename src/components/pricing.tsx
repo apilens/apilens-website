@@ -101,18 +101,18 @@ export function Pricing() {
           return (
             <li
               key={p.name}
-              className={`flex flex-col px-[clamp(24px,2.4vw,36px)] py-[clamp(14px,2.2vh,36px)] ${i ? "border-t border-rule md:border-l md:border-t-0" : ""} ${p.featured ? "bg-paper-2" : ""}`}
+              className={`flex flex-col px-[clamp(24px,2.4vw,36px)] py-[clamp(12px,1.6vh,32px)] ${i ? "border-t border-rule md:border-l md:border-t-0" : ""} ${p.featured ? "bg-paper-2" : ""}`}
             >
               <p className="flex items-baseline justify-between gap-3">
                 <span className="text-[16px] font-medium">{p.name}</span>
                 <span className="text-[13px] text-muted/80">{p.forWho}</span>
               </p>
-              <p className="mt-[clamp(10px,1.8vh,24px)] flex items-baseline gap-2">
+              <p className="mt-[clamp(8px,1.3vh,22px)] flex items-baseline gap-2">
                 <span className="text-[clamp(30px,4.4vh,44px)] font-normal leading-none tracking-[-0.03em] tabular-nums text-ink/85">${price}</span>
                 <span className="text-[14px] text-muted">{price === 0 ? "forever" : yearly ? "a month, billed yearly" : "a month, billed monthly"}</span>
               </p>
               {/* the plan, set like a spec sheet: what you get, line by line */}
-              <dl className="mt-[clamp(10px,1.8vh,24px)] flex flex-1 flex-col border-t border-rule/70 text-[14.5px]">
+              <dl className="mt-[clamp(8px,1.3vh,22px)] flex flex-1 flex-col border-t border-rule/70 text-[14.5px]">
                 {p.points.map((pt, j) => (
                   <div key={pt} className="flex items-baseline justify-between gap-4 border-b border-rule/70 py-[clamp(4px,0.75vh,11px)]">
                     <dt className="text-muted/80">{SPEC[j]}</dt>
@@ -120,7 +120,7 @@ export function Pricing() {
                   </div>
                 ))}
               </dl>
-              <a href={EARLY_ACCESS_URL} className={`btn mt-[clamp(12px,2vh,30px)] w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
+              <a href={EARLY_ACCESS_URL} className={`btn mt-[clamp(10px,1.5vh,28px)] w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
                 {p.cta}
               </a>
             </li>
@@ -135,7 +135,7 @@ export function Pricing() {
       </div>
       </div>
 
-      <p className="text-[14px] text-muted [@media(max-height:860px)]:hidden">
+      <p className="text-[14px] text-muted [@media(max-height:920px)]:hidden">
         A request is one API call we keep with its details. Counts, charts and errors past your limit are always free.
       </p>
     </div>

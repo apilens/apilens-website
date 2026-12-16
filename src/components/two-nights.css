@@ -1,7 +1,7 @@
 /* P0 · Two nights (two-nights.tsx). Each side is a feed of real notifications: app tile, app and
    time, message. No line between rows. Ink and paper only; colour is spent twice, as on the
    rest of the page: red on the customer's email (broken), green on the fix that came in time.
-   App icons keep their shape but not their colours. The night with APILens sits forward (white,
+   App icons keep their shape but not their colours. The night with apiLens sits forward (white,
    a darker edge); the night without sits back (paper, grey). On view, rows arrive one by one on a
    shared clock (--d). Resting styles are the finished logs. */
 
@@ -227,7 +227,7 @@
   }
 }
 
-/* Focus: one thing in full ink, the "22 min" it took with APILens. Everything else, rows, titles,
+/* Focus: one thing in full ink, the "22 min" it took with apiLens. Everything else, rows, titles,
    times and the other numbers, steps back to a lighter tone. App icons always keep full colour. */
 .two-nights .tn-text,
 .two-nights .tn-row .tn-text {

@@ -1,0 +1,33 @@
+/* Two hairlines down the whole page at the content's left and right edges (after openscale.so).
+   They sit on the same x as FrameMarks, so every section's "+" lands on them. */
+.page-rails {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 20px;
+  z-index: 1;
+  border-inline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .page-rails {
+    inset-inline: 40px;
+  }
+}
+@media (min-width: 1280px) {
+  .page-rails {
+    inset-inline: max(40px, calc((100% - 1200px) / 2));
+  }
+}
+main:has(> .page-rails) {
+  position: relative;
+}
+/* The footer is ink: the rails stop where it starts. */
+main:has(> .page-rails) > footer {
+  position: relative;
+  z-index: 2;
+}
+/* The hero has no rails (after openscale.so): it sits above them, on its own paper. */
+main:has(> .page-rails) > section#page {
+  position: relative;
+  z-index: 2;
+}

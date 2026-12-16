@@ -1,0 +1,715 @@
+/* /product/request-steps (modules/request-steps). Screens after the apiLens trace page: ruled frame,
+   paper top bar, a calm waterfall where every bar is the same light neutral and the one step that
+   matters is in ink. Colour is spent once per screen at most: green on the "?" that hides a value,
+   green on the added .env lines. Resting styles are the finished screens; motion is under
+   prefers-reduced-motion: no-preference and keyed on [data-play] (PlayOnView) or .rs-load (hero). */
+
+/* ── Frame ─────────────────────────────────────────────────────────────────────────────── */
+
+.rs-frame {
+  overflow: hidden;
+  border: 1px solid #cfcabf;
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow:
+    0 30px 60px -38px rgb(22 20 15 / 0.4),
+    0 1px 2px rgb(22 20 15 / 0.05);
+}
+.rs-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--muted);
+}
+.rs-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.rs-crumb-sep {
+  width: 4px;
+  height: 4px;
+  border-top: 1px solid var(--muted);
+  border-right: 1px solid var(--muted);
+  transform: rotate(45deg);
+  opacity: 0.6;
+}
+.rs-bar-right {
+  margin-left: auto;
+  flex: none;
+  font-size: 12.5px;
+}
+.rs-total b {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+.rs-status {
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.rs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 12px 16px 10px;
+}
+.rs-stats {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+.rs-stats dt {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rs-stats dd {
+  margin: 1px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+.rs-stats div:first-child dd {
+  color: var(--ink);
+}
+.rs-tabs {
+  display: flex;
+  gap: 4px;
+}
+.rs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rs-tab.is-on {
+  border-color: var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+}
+.rs-tab-n {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ── Waterfall ─────────────────────────────────────────────────────────────────────────── */
+
+.rs-wf {
+  border-top: 1px solid var(--rule);
+}
+.rs-wf-head,
+.rs-row {
+  display: flex;
+}
+.rs-wf-head {
+  height: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.rs-wf-list {
+  flex: none;
+  width: var(--split);
+  min-width: 0;
+  border-right: 1px solid var(--rule);
+}
+.rs-wf-time {
+  position: relative;
+  flex: 1 1 auto;
+  margin: 0 56px 0 14px;
+}
+.rs-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 4px;
+  border-left: 1px solid var(--rule);
+  font-size: 10.5px;
+  line-height: 21px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rs-wf-body {
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+.rs-row {
+  height: 26px;
+}
+.rs-row.is-hot {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.rs-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rs-op {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+.rs-desc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--ink) 48%, var(--paper));
+}
+.rs-svc {
+  flex: none;
+  margin-left: auto;
+  padding-left: 4px;
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.rs-row.is-hot .rs-op,
+.rs-row.is-hot .rs-desc {
+  color: var(--ink);
+}
+.rs-chip {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--ink);
+}
+.rs-track {
+  height: 26px;
+}
+.rs-bar {
+  position: absolute;
+  top: 7px;
+  height: 12px;
+  border-radius: 2px;
+  background: #dcd7cc;
+  transform-origin: left center;
+}
+.rs-row.is-hot .rs-bar {
+  background: var(--ink);
+}
+.rs-dur {
+  position: absolute;
+  top: 5px;
+  font-size: 11px;
+  line-height: 16px;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rs-dur.is-inside {
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+}
+.rs-row.is-hot .rs-dur {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rs-row.is-hot .rs-dur.is-inside {
+  color: var(--paper);
+}
+
+/* Phones: the label on its own line, the bar under it. */
+@media (max-width: 639px) {
+  .rs-head {
+    padding-inline: 12px;
+  }
+  .rs-stats {
+    gap: 16px;
+  }
+  .rs-wf-head .rs-wf-list {
+    display: none;
+  }
+  .rs-row {
+    flex-direction: column;
+    height: auto;
+    padding: 4px 0 2px;
+  }
+  .rs-row .rs-wf-list {
+    width: 100%;
+    border-right: 0;
+  }
+  .rs-wf-time {
+    margin: 0 44px 0 10px;
+  }
+  .rs-track {
+    height: 22px;
+  }
+  .rs-bar {
+    top: 5px;
+    height: 10px;
+  }
+  .rs-dur {
+    top: 2px;
+  }
+  .rs-svc {
+    display: none;
+  }
+}
+
+/* ── Every step, recorded ──────────────────────────────────────────────────────────────── */
+
+.rs-ran,
+.rs-find,
+.rs-across,
+.rs-otel {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.rs-ran-grid > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.rs-ran-head {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.rs-ran-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rs-ran-h--kept {
+  border-left: 1px solid var(--rule);
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+.rs-ran-row + .rs-ran-row {
+  border-top: 1px solid var(--rule);
+}
+.rs-ran-src,
+.rs-ran-kept {
+  padding: clamp(12px, 2vh, 18px) 20px;
+}
+.rs-ran-src {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  overflow-wrap: anywhere;
+}
+.rs-v {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  color: var(--amber);
+}
+.rs-ran-kept {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-left: 1px solid var(--rule);
+}
+.rs-ran-stmt {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  overflow-wrap: anywhere;
+}
+.rs-q {
+  font-weight: 700;
+  color: var(--green);
+}
+.rs-ran-ms {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rs-ran-row.is-hot .rs-ran-stmt {
+  color: var(--ink);
+}
+.rs-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 32px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Phones: only what apiLens keeps. */
+@media (max-width: 639px) {
+  .rs-ran-grid > * {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-ran-h:first-child,
+  .rs-ran-src {
+    display: none;
+  }
+  .rs-ran-h--kept,
+  .rs-ran-kept {
+    border-left: 0;
+  }
+  .rs-ran-kept {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 10px 14px;
+  }
+  .rs-ran-stmt {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+/* ── The finding ───────────────────────────────────────────────────────────────────────── */
+
+.rs-finding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 11px 16px 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 13.5px;
+}
+.rs-finding p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+}
+.rs-finding-k {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rs-finding-t {
+  color: color-mix(in srgb, var(--ink) 58%, var(--paper));
+}
+.rs-finding-link {
+  font-size: 13px;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+/* ── Services ──────────────────────────────────────────────────────────────────────────── */
+
+.rs-svc-table {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--rule);
+}
+.rs-svc-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.rs-svc-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rs-svc-table th {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
+.rs-svc-table td {
+  padding: 6px 0;
+  color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  text-align: right;
+}
+.rs-svc-table th:first-child,
+.rs-svc-table td:first-child {
+  text-align: left;
+}
+.rs-svc-table tr.is-hot td:first-child {
+  color: var(--ink);
+}
+.rs-svc-table tr.is-hot .rs-share {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.rs-share-bar {
+  display: inline-block;
+  position: relative;
+  width: 72px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 1px;
+  background: var(--paper-2);
+  vertical-align: 2px;
+}
+.rs-share-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 1px;
+  background: #cfcabf;
+  transform-origin: left center;
+}
+.is-hot .rs-share-bar::after {
+  background: var(--ink);
+}
+@media (max-width: 639px) {
+  .rs-svc-table th:nth-child(2),
+  .rs-svc-table td:nth-child(2),
+  .rs-svc-table th:nth-child(3),
+  .rs-svc-table td:nth-child(3),
+  .rs-share-bar {
+    display: none;
+  }
+}
+
+/* ── OpenTelemetry ─────────────────────────────────────────────────────────────────────── */
+
+.rs-otel-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+.rs-otel-name,
+.rs-otel-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  font-size: 13px;
+  color: var(--muted);
+}
+.rs-diff {
+  padding: 12px 0 16px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.rs-diff p {
+  position: relative;
+  margin: 0;
+  padding: 4px 20px 4px 40px;
+  overflow-wrap: anywhere;
+}
+.rs-diff span {
+  position: absolute;
+  left: 22px;
+}
+.rs-ctx {
+  color: color-mix(in srgb, var(--ink) 50%, var(--paper));
+}
+.rs-del {
+  color: color-mix(in srgb, var(--ink) 45%, var(--paper));
+}
+.rs-del span {
+  color: var(--red);
+}
+.rs-add {
+  background: var(--green-bg);
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.rs-add span {
+  color: var(--green);
+}
+.rs-add b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rs-otel-map {
+  border-left: 1px solid var(--rule);
+}
+.rs-otel-map ul {
+  margin: 0;
+  padding: 6px 20px 10px;
+  list-style: none;
+}
+.rs-otel-map li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 10px 0;
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.rs-otel-map li + li {
+  border-top: 1px solid var(--rule);
+}
+.rs-otel-map code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+}
+@media (max-width: 767px) {
+  .rs-otel-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-otel-map {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .rs-diff p {
+    padding: 4px 14px 4px 30px;
+  }
+  .rs-diff span {
+    left: 14px;
+  }
+  .rs-otel-name,
+  .rs-otel-h,
+  .rs-otel-map ul {
+    padding-inline: 14px;
+  }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────────────────────────
+   The waterfall replays the request: each bar grows over its own share of the clock (linear, as
+   time is), so the slow one is the bar still drawing; its duration and chip land as it ends.
+   Other screens pour in line by line on --ease-flow. Everything is done in under 3 s. */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-play="0"] .rs-bar,
+  [data-play="0"] .rs-share-bar::after {
+    transform: scaleX(0);
+  }
+  [data-play="0"] .rs-dur,
+  [data-play="0"] .rs-chip,
+  [data-play="0"] .rs-finding,
+  [data-play="0"] .rs-svc-table,
+  [data-play="0"] .rs-ran-src,
+  [data-play="0"] .rs-ran-kept,
+  [data-play="0"] .rs-add,
+  [data-play="0"] .rs-otel-map li {
+    opacity: 0;
+  }
+
+  .rs-load .rs-bar,
+  [data-play="1"] .rs-bar {
+    animation: rs-grow var(--du) linear var(--dl) both;
+  }
+  .rs-load .rs-dur,
+  [data-play="1"] .rs-dur {
+    animation: rs-fade 0.35s var(--ease-out) var(--dl) both;
+  }
+  .rs-load .rs-chip,
+  [data-play="1"] .rs-chip {
+    animation: rs-pop 0.6s var(--ease-flow) var(--at) both;
+  }
+  [data-play="1"] .rs-finding {
+    animation: rs-rise 0.6s var(--ease-flow) 1.95s both;
+  }
+  [data-play="1"] .rs-svc-table {
+    animation: rs-rise 0.6s var(--ease-flow) 1.85s both;
+  }
+  [data-play="1"] .rs-share-bar::after {
+    animation: rs-grow 0.7s var(--ease-flow) 2.05s both;
+  }
+
+  [data-play="1"] .rs-ran-src {
+    animation: rs-rise 0.5s var(--ease-flow) calc(0.1s + var(--i) * 0.34s) both;
+  }
+  [data-play="1"] .rs-ran-kept {
+    animation: rs-slide 0.6s var(--ease-flow) calc(0.28s + var(--i) * 0.34s) both;
+  }
+
+  [data-play="1"] .rs-del {
+    animation: rs-strike 0.5s var(--ease-out) 0.25s both;
+  }
+  [data-play="1"] .rs-add {
+    animation: rs-slide 0.6s var(--ease-flow) calc(0.55s + var(--i) * 0.22s) both;
+  }
+  [data-play="1"] .rs-otel-map li {
+    animation: rs-rise 0.6s var(--ease-flow) calc(1.15s + var(--i) * 0.14s) both;
+  }
+}
+
+@keyframes rs-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rs-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+@keyframes rs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rs-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+@keyframes rs-strike {
+  from {
+    opacity: 1;
+    color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  }
+}
+
+/* The hero's waterfall sits under the headline on one laptop screen: slightly tighter rows. */
+@media (min-width: 640px) {
+  .rs-load .rs-row,
+  .rs-load .rs-track {
+    height: 22px;
+  }
+  .rs-load .rs-bar {
+    top: 5px;
+  }
+  .rs-load .rs-dur {
+    top: 3px;
+  }
+  .rs-load .rs-wf-body {
+    padding-bottom: 4px;
+  }
+}
+.rs-bar-top + .rs-wf {
+  border-top: 0;
+}

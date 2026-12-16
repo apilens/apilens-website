@@ -2,17 +2,17 @@ import { Eagle, Logo } from "./logos";
 import { PlayOnView } from "./play-on-view";
 
 /**
- * The incident's evidence drawn as the screens it lives on: the APILens incident and request views,
+ * The incident's evidence drawn as the screens it lives on: the apiLens incident and request views,
  * a trace waterfall, a stack trace, GitHub and Slack. One demo incident (inc-2291) throughout.
  */
 
-/** An APILens window: the eagle, a breadcrumb and something on the right. */
+/** An apiLens window: the eagle, a breadcrumb and something on the right. */
 export function Window({ path, right, children, className }: { path: string; right?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <div className={`overflow-hidden rounded-[6px] border border-[#cfcabf] bg-card shadow-[0_18px_40px_-24px_rgba(22,20,15,0.35)] ${className ?? ""}`}>
       <div className="flex items-center gap-2 border-b border-rule bg-paper-2 px-3 py-2">
         <Eagle size={16} />
-        <span className="text-[12px] font-semibold">APILens</span>
+        <span className="text-[12px] font-semibold">apiLens</span>
         <span className="truncate font-mono text-[11px] text-muted">{path}</span>
         {right && <span className="ml-auto shrink-0 font-mono text-[11px]">{right}</span>}
       </div>

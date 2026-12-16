@@ -3,7 +3,7 @@ import { PlayOnView } from "./play-on-view";
 
 /**
  * C3 · Why it broke, drawn as the screen a developer would really see: GitHub's blame view of
- * the file, the guilty line selected, and APILens's note on it as an ordinary review comment,
+ * the file, the guilty line selected, and apiLens's note on it as an ordinary review comment,
  * in plain words, with the proof linked underneath.
  *
  * Plays once in view (styles under `.cause-view` in globals.css): the line is selected → the
@@ -65,7 +65,7 @@ export function CauseView() {
               <span className="whitespace-pre pr-6">{l.code}</span>
             </div>
 
-            {/* APILens's note on the guilty line, as a normal review comment */}
+            {/* apiLens's note on the guilty line, as a normal review comment */}
             {l.hot && (
               <div className="cv-comment border-y border-[#d0d7de] bg-[#f6f8fa] px-3 py-3 font-sans sm:pl-[302px]">
                 <div className="overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white">

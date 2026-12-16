@@ -1,0 +1,149 @@
+/* ───────────── /product/fixes: the page's motion (modules/fixes/*) ─────────────
+   Every block rests in its finished state; motion only runs with no reduced-motion preference.
+   The hero plays on mount (it is on screen at load); the sections play once in view
+   (PlayOnView sets data-play "0" then "1"). One thing at a time, each sequence under 3 s. */
+
+/* Resting styles: the end state. */
+.fx-pending,
+.fx-run {
+  opacity: 0;
+}
+.fx-hot {
+  background: #fff8c5;
+  box-shadow: -3px 0 0 #bf8700;
+}
+
+@keyframes fx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes fx-add {
+  from {
+    opacity: 0;
+    background: transparent;
+    transform: translateX(-6px);
+  }
+}
+@keyframes fx-hot {
+  from {
+    background: transparent;
+    box-shadow: 0 0 0 transparent;
+  }
+}
+@keyframes fx-box {
+  from {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d0d7de;
+  }
+}
+@keyframes fx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: after the hero text has landed (about 0.9 s): the two new lines, each check, your turn. */
+  .fx-hero .fx-add {
+    animation: fx-add 0.7s var(--ease-flow) calc(1s + (var(--i) - 2) * 0.12s) both;
+  }
+  .fx-hero .fx-pending {
+    animation: fx-pend 0.3s ease calc(1.45s + var(--i) * 0.22s) backwards;
+  }
+  .fx-hero .fx-pass {
+    animation: fx-pop 0.45s var(--ease-out) calc(1.5s + var(--i) * 0.22s) both;
+  }
+  .fx-hero .fx-run {
+    animation: fx-pend 0.3s ease 2.05s backwards;
+  }
+  .fx-hero .fx-ok {
+    animation: fx-in 0.6s var(--ease-flow) 2.1s both;
+  }
+  .fx-hero .fx-turn {
+    animation: fx-in 0.6s var(--ease-flow) 2.35s both;
+  }
+
+  /* 1 · The cause: the line lights, the fix's note arrives, then its three links. */
+  .fx-cause[data-play="0"] :is(.fx-note, .fx-proof) {
+    opacity: 0;
+  }
+  .fx-cause[data-play="0"] .fx-hot {
+    background: transparent;
+    box-shadow: none;
+  }
+  .fx-cause[data-play="1"] .fx-hot {
+    animation: fx-hot 0.6s var(--ease-out) 0.2s both;
+  }
+  .fx-cause[data-play="1"] .fx-note {
+    animation: fx-in 0.7s var(--ease-flow) 0.6s both;
+  }
+  .fx-cause[data-play="1"] .fx-proof {
+    animation: fx-in 0.6s var(--ease-flow) calc(1s + var(--i) * 0.12s) both;
+  }
+
+  /* 2 · Tested: each check passes in turn, then the replay with the fix arrives. */
+  .fx-tested[data-play="0"] .fx-pending {
+    opacity: 1;
+  }
+  .fx-tested[data-play="0"] :is(.fx-pass, .fx-after) {
+    opacity: 0;
+  }
+  .fx-tested[data-play="1"] .fx-pending {
+    animation: fx-pend 0.3s ease calc(0.2s + var(--i) * 0.25s) backwards;
+  }
+  .fx-tested[data-play="1"] .fx-pass {
+    animation: fx-pop 0.45s var(--ease-out) calc(0.25s + var(--i) * 0.25s) both;
+  }
+  .fx-tested[data-play="1"] .fx-after {
+    animation: fx-in 0.7s var(--ease-flow) 1s both;
+  }
+
+  /* 3 · In charge: the rule's boxes tick one by one, then the blocked merge box. */
+  .fx-charge[data-play="0"] .fx-box {
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #d0d7de;
+  }
+  .fx-charge[data-play="0"] :is(.fx-tick, .fx-blocked) {
+    opacity: 0;
+  }
+  .fx-charge[data-play="1"] .fx-box {
+    animation: fx-box 0.3s ease calc(0.15s + var(--i) * 0.14s) both;
+  }
+  .fx-charge[data-play="1"] .fx-box .fx-tick {
+    animation: fx-pop 0.4s var(--ease-out) calc(0.15s + var(--i) * 0.14s) both;
+  }
+  .fx-charge[data-play="1"] .fx-blocked {
+    animation: fx-in 0.7s var(--ease-flow) 0.8s both;
+  }
+
+  /* 4 · Your model: the choices, then what the model sees, the hidden values last. */
+  .fx-model[data-play="0"] :is(.fx-choice, .fx-seen, .fx-hidden) {
+    opacity: 0;
+  }
+  .fx-model[data-play="1"] .fx-choice {
+    animation: fx-in 0.6s var(--ease-flow) calc(var(--i) * 0.1s) both;
+  }
+  .fx-model[data-play="1"] .fx-seen {
+    animation: fx-in 0.7s var(--ease-flow) 0.35s both;
+  }
+  .fx-model[data-play="1"] .fx-hidden {
+    animation: fx-in 0.5s var(--ease-flow) 0.85s both;
+  }
+}
+
+/* A dot that shows while its check runs: visible from the start, gone at the end. */
+@keyframes fx-pend {
+  from,
+  to {
+    opacity: 1;
+  }
+}

@@ -6,7 +6,7 @@ import { PlayOnView } from "./play-on-view";
 
 /**
  * P0 · The proof under the hero: one bad update at 03:02, lived twice. Left, nobody is watching and
- * a customer's email is the alarm. Right, APILens is, and you hear first. Each side reads like the
+ * a customer's email is the alarm. Right, apiLens is, and you hear first. Each side reads like the
  * notifications you'd really get: the real app icons in their own colours, the app and the time,
  * then the message. Both feeds arrive together, quickly, once in view (two-nights.css). Times
  * match the incident story below (alert 03:12, complaint 03:31, fixed 03:24).
@@ -109,7 +109,7 @@ function Side({ good, items, found, broken }: { good: boolean; items: Item[]; fo
       <figcaption className="tn-head">
         <span className="flex items-center gap-2">
           <i className={`block h-2 w-2 rounded-full ${good ? "bg-green" : "bg-red"}`} />
-          {good ? "With APILens" : "Without APILens"}
+          {good ? "With apiLens" : "Without apiLens"}
         </span>
       </figcaption>
       <ol className="tn-log">
@@ -135,10 +135,7 @@ export function TwoNights() {
   return (
     <Chapter
       id="proof"
-      time="03:02"
-      step="A bad update"
-      dot="bg-red"
-      wide
+      tone="bg-paper"
       title={
         <>
           Who finds the bug first?
@@ -146,7 +143,7 @@ export function TwoNights() {
           <em>You, or your customer.</em>
         </>
       }
-      lede="Same bug, same night. Once with nobody watching, once with APILens watching."
+      lede="Same bug, same night. Once with nobody watching, once with apiLens watching."
     >
       <PlayOnView className="two-nights grid gap-5 md:grid-cols-2">
         <Side good={false} items={WITHOUT} found={"A customer"} broken="2 h 10 min" />

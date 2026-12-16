@@ -78,7 +78,7 @@ export default function TermsAndConditions() {
         </h1>
 
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
-          Welcome to ApiLens! These terms and conditions outline the rules and regulations for the use of ApiLens&apos;s Website.
+          Welcome to apiLens! These terms and conditions outline the rules and regulations for the use of apiLens&apos;s Website.
         </p>
 
         <h2
@@ -94,7 +94,7 @@ export default function TermsAndConditions() {
           Agreement to Terms
         </h2>
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
-          By accessing this website we assume you accept these terms and conditions. Do not continue to use ApiLens
+          By accessing this website we assume you accept these terms and conditions. Do not continue to use apiLens
           if you do not agree to take all of the terms and conditions stated on this page.
         </p>
 
@@ -111,7 +111,7 @@ export default function TermsAndConditions() {
           Intellectual Property Rights
         </h2>
         <p style={{ marginBottom: "1rem", lineHeight: 1.7 }}>
-          Other than the content you own, under these Terms, ApiLens and/or its licensors own all the intellectual
+          Other than the content you own, under these Terms, apiLens and/or its licensors own all the intellectual
           property rights and materials contained in this Website.
         </p>
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
@@ -164,7 +164,7 @@ export default function TermsAndConditions() {
           No Warranties
         </h2>
         <p style={{ marginBottom: "1.5rem", lineHeight: 1.7 }}>
-          This Website is provided &ldquo;as is,&rdquo; with all faults, and ApiLens express no representations or warranties, of
+          This Website is provided &ldquo;as is,&rdquo; with all faults, and apiLens express no representations or warranties, of
           any kind related to this Website or the materials contained on this Website.
         </p>
 

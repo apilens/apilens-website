@@ -47,13 +47,13 @@ export function MergeFlow() {
               </span>
               <span className="ml-auto rounded-full bg-[#dafbe1] px-2 py-0.5 text-[11px] font-medium text-green">Approved</span>
             </div>
-            <ul className="flex flex-col divide-y divide-[#d0d7de] rounded-[8px] border border-[#d0d7de] text-[12.5px]">
+            <ul className="flex flex-col rounded-[8px] border border-[#d0d7de] text-[12.5px]">
               {[
                 ["actions", "Your tests", "142 passed"],
                 ["eagle", "Replay the failed checkout", "works now"],
                 ["eagle", "Privacy check", "no personal data"],
-              ].map(([icon, name, note]) => (
-                <li key={name} className="flex items-center gap-2 px-3 py-2">
+              ].map(([icon, name, note], i) => (
+                <li key={name} className={`flex items-center gap-2 px-3 py-2 ${i ? "border-t border-[#d0d7de]" : ""}`}>
                   <svg viewBox="0 0 16 16" width="13" height="13" className="shrink-0 fill-green" aria-hidden="true">
                     <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
                   </svg>
@@ -95,9 +95,9 @@ export function MergeFlow() {
           </div>
           <div className="flex flex-col gap-3 px-4 py-3.5 text-[13.5px] leading-[1.45] text-[#1d1c1d]">
             {[
-              ["APILens", "3:19 AM", "The checkout fix is ready: PR #418. It works now.", true, ""],
+              ["apiLens", "3:19 AM", "The checkout fix is ready: PR #418. It works now.", true, ""],
               ["you", "3:22 AM", "looks right, merging", false, "mf-reply"],
-              ["APILens", "3:23 AM", "Merged. Checkout works again, 11 minutes after the alert.", true, "mf-last"],
+              ["apiLens", "3:23 AM", "Merged. Checkout works again, 11 minutes after the alert.", true, "mf-last"],
             ].map(([who, time, msg, app, cls]) => (
               <div key={time as string} className={`flex gap-2.5 ${cls}`}>
                 {app ? (

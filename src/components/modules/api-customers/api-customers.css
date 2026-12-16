@@ -1,0 +1,186 @@
+/* /product/api-customers (modules/api-customers). Paper and ink; red spent once per screen, on
+   the one customer who is hit. Every screen plays once in view (PlayOnView sets data-play);
+   resting styles are the finished state, so without JavaScript or with reduced motion the page
+   reads complete. */
+
+/* ───────── shared table: the app's Explore-style table, light rules, numbers right ───────── */
+.ac-table th,
+.ac-hit-table thead th {
+  padding: 0 16px;
+  height: clamp(28px, 4.2vh, 36px);
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ac-table td {
+  padding: 0 16px;
+  height: clamp(30px, 4.4vh, 40px);
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 68%, var(--paper));
+}
+.ac-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ac-table .num,
+.ac-hit-table .num {
+  text-align: right;
+}
+.ac-table td:first-child {
+  max-width: 260px;
+}
+/* Focus: only the hot row in full ink; the other names step back. */
+.ac-table tbody tr:not(.ac-hot) code {
+  color: color-mix(in srgb, var(--ink) 72%, var(--paper));
+}
+.ac-red {
+  color: var(--red);
+}
+.ac-red span {
+  color: color-mix(in srgb, var(--red) 70%, var(--paper));
+}
+.ac-hot td {
+  background: color-mix(in srgb, var(--red-bg) 55%, transparent);
+}
+.ac-hot td:first-child {
+  box-shadow: inset 2px 0 0 var(--red);
+}
+/* the fifth row only where the screen is tall enough */
+@media (max-height: 880px) and (min-width: 1024px) {
+  .ac-extra {
+    display: none;
+  }
+}
+
+/* Hero: after the screen lands (ModulePage's hero-in, 520 ms), Northwind's row warms. */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-hero .ac-hot td {
+    animation: ac-warm 0.6s var(--ease-flow) 1.2s both;
+  }
+  .ac-hero .ac-red {
+    animation: ac-red 0.6s var(--ease-flow) 1.2s both;
+  }
+}
+@keyframes ac-warm {
+  from {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+@keyframes ac-red {
+  from {
+    color: color-mix(in srgb, var(--ink) 68%, var(--paper));
+  }
+}
+
+/* ───────── 1 · identify: the line flows in, then the customer fills in ───────── */
+.ac-add {
+  background: var(--green-bg);
+  box-shadow: inset 2px 0 0 var(--green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-identify[data-play="0"] .ac-add,
+  .ac-identify[data-play="0"] .ac-who {
+    opacity: 0;
+  }
+  .ac-identify[data-play="1"] .ac-add {
+    animation: ac-in-x 0.6s var(--ease-flow) 0.2s both;
+  }
+  .ac-identify[data-play="1"] .ac-who {
+    animation: ac-in-y 0.5s var(--ease-flow) calc(0.8s + var(--i) * 0.12s) both;
+  }
+}
+
+/* ───────── 2 · who is hit: the sentence, then the customers one by one ───────── */
+.ac-hit-table th[scope="row"],
+.ac-hit-table td {
+  padding: 0 16px;
+  height: clamp(36px, 5.4vh, 48px);
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+  font-weight: 400;
+  text-align: left;
+}
+.ac-hit-table td.num {
+  text-align: right;
+}
+.ac-hit-table thead th:first-child,
+.ac-hit-table th[scope="row"] {
+  padding-left: 0;
+}
+.ac-hit-table thead th:last-child,
+.ac-hit-table td:last-child {
+  padding-right: 0;
+}
+.ac-hit-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-hit[data-play="0"] .ac-sum b,
+  .ac-hit[data-play="0"] tbody tr {
+    opacity: 0;
+  }
+  .ac-hit[data-play="1"] .ac-sum b {
+    animation: ac-in-y 0.5s var(--ease-flow) 0.3s both;
+  }
+  .ac-hit[data-play="1"] tbody tr {
+    animation: ac-in-y 0.45s var(--ease-flow) calc(0.7s + var(--i) * 0.12s) both;
+  }
+}
+
+/* ───────── 3 · groups: the group is set, then Slack rings ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-watch[data-play="0"] .ac-group {
+    color: transparent;
+    border-color: var(--rule);
+  }
+  .ac-watch[data-play="0"] .ac-slack {
+    opacity: 0;
+  }
+  .ac-watch[data-play="1"] .ac-group {
+    animation: ac-type 0.5s var(--ease-flow) 0.3s both;
+  }
+  .ac-watch[data-play="1"] .ac-slack {
+    animation: ac-in-y 0.6s var(--ease-flow) 1s both;
+  }
+}
+@keyframes ac-type {
+  from {
+    color: transparent;
+    border-color: var(--rule);
+  }
+}
+
+/* ───────── 4 · reach out: the errors show, then the email writes in ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  .ac-reach[data-play="0"] .ac-bad,
+  .ac-reach[data-play="0"] .ac-mail > p {
+    opacity: 0;
+  }
+  .ac-reach[data-play="1"] .ac-bad {
+    animation: ac-fade 0.5s var(--ease-flow) 0.2s both;
+  }
+  .ac-reach[data-play="1"] .ac-mail > p {
+    animation: ac-in-y 0.5s var(--ease-flow) calc(0.8s + var(--i) * 0.25s) both;
+  }
+}
+
+@keyframes ac-in-y {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes ac-in-x {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+@keyframes ac-fade {
+  from {
+    opacity: 0;
+  }
+}

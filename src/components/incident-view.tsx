@@ -2,7 +2,7 @@ import { Eagle, Logo } from "./logos";
 import { PlayOnView } from "./play-on-view";
 
 /**
- * C1 · Detect. One picture, one time axis (03:00–03:35), one point: APILens alerted you 19 minutes
+ * C1 · Detect. One picture, one time axis (03:00–03:35), one point: apiLens alerted you 19 minutes
  * before the first customer wrote in. The release, the error line, the alert, the head start and
  * the customer email all sit on the same clock, so the eye reads it left to right.
  *
@@ -85,7 +85,7 @@ export function IncidentView() {
 
       <div
         role="img"
-        aria-label="Failed checkouts climb after a new release at 03:02. APILens tells you at 03:12. The first customer complains at 03:31, so you had 19 minutes to fix it first."
+        aria-label="Failed checkouts climb after a new release at 03:02. apiLens tells you at 03:12. The first customer complains at 03:31, so you had 19 minutes to fix it first."
         className="px-4 pb-4 pt-3 sm:px-6"
       >
         <p aria-hidden="true" className="mb-9 font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">
@@ -132,7 +132,7 @@ export function IncidentView() {
           {/* the alert */}
           <Marker at={ALERT} className="dv-alert border-red/50">
             <span className={`${PILL} -top-8 -translate-x-1/2 border-red bg-red text-white max-sm:-translate-x-2.5`}>
-              <Icon name="bell" /> <span className="hidden sm:inline">APILens alerts you</span>
+              <Icon name="bell" /> <span className="hidden sm:inline">apiLens alerts you</span>
               <span className="sm:hidden">Alert</span>
             </span>
           </Marker>

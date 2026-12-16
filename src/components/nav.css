@@ -1,4 +1,4 @@
-/* N0 · The top bar (nav.tsx), after openscale.so: a framed bar with "+" on its lower corners, items
+/* N0 · The top bar (nav.tsx), after openscale.so: a plain bar, items
    that sit on a soft tab when open, wide panels that drop in with "+" corners, and a hairline that
    fills as you read. */
 
@@ -14,47 +14,6 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rule);
-}
-
-/* "+" where the frame's sides would meet the bar's lower edge. */
-.nav-corners {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--nav) - 5px);
-  height: 9px;
-  pointer-events: none;
-}
-.nav-corners > div {
-  position: relative;
-  height: 9px;
-}
-.nav-corners > div::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline: -4px;
-  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
-  --m: linear-gradient(var(--mark), var(--mark));
-  background:
-    var(--m) 0 4px / 9px 1px no-repeat,
-    var(--m) 4px 0 / 1px 9px no-repeat,
-    var(--m) 100% 4px / 9px 1px no-repeat,
-    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat;
-}
-
-/* Reading progress: a 1 px line in the eagle's indigo along the bar's lower edge. */
-.nav-progress {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--nav) - 1px);
-  height: 1px;
-  pointer-events: none;
-}
-.nav-progress > div {
-  height: 100%;
-  background: #4a3ae6;
-  transform: scaleX(0);
-  transform-origin: left;
 }
 
 /* Top items: quiet until hovered, on a soft tab when their panel is open, underlined when you are
@@ -117,6 +76,22 @@
   }
 }
 
+.nav-prods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nav-prods > li:not(:nth-child(3n)) {
+  border-right: 1px solid var(--rule);
+}
+.nav-prods > li:nth-child(n + 4) {
+  border-top: 1px solid var(--rule);
+}
+.nav-prods > li > a {
+  transition: background-color 0.15s;
+}
+.nav-prods > li > a:hover {
+  background: var(--paper);
+}
 .nav-card + .nav-card,
 .nav-col + .nav-col {
   border-left: 1px solid var(--rule);
@@ -258,4 +233,37 @@ a:hover > .nav-more {
   .nav-burger > span::before {
     transition: none;
   }
+}
+
+/* The bar's two lower "+", whole, on the page's rails (same x as FrameMarks); none on top. */
+.nav-marks {
+  position: absolute;
+  bottom: -5px;
+  height: 9px;
+  inset-inline: 16px;
+  pointer-events: none;
+  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+  --m: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--m) 0 4px / 9px 1px no-repeat,
+    var(--m) 4px 0 / 1px 9px no-repeat,
+    var(--m) 100% 4px / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat;
+}
+@media (min-width: 640px) {
+  .nav-marks {
+    inset-inline: 36px;
+  }
+}
+@media (min-width: 1280px) {
+  .nav-marks {
+    inset-inline: calc(clamp(40px, calc((100vw - 1200px) / 2), 120px) - 4px);
+  }
+}
+
+/* The bar's one button: compact, like openscale's, so it sits inside the bar with room around it. */
+.btn.btn-nav {
+  min-height: 38px;
+  padding-inline: 16px;
+  font-size: 14px;
 }

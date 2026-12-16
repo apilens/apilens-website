@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { MODULES } from '@/lib/modules'
 
 export default function sitemap(): MetadataRoute.Sitemap {
     const lastModified = new Date()
@@ -11,6 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: 'monthly',
             priority: 1,
         },
+        ...MODULES.map((m) => ({
+            url: `https://apilens.ai/product/${m.slug}`,
+            lastModified,
+            changeFrequency: 'monthly' as const,
+            priority: 0.9,
+        })),
         // Documentation Subdomain
         {
             url: 'https://docs.apilens.ai',

@@ -27,11 +27,11 @@
   position: absolute;
   z-index: -1;
   top: calc(var(--nav) + 24px);
-  height: 480px;
+  bottom: 24px;
   width: 260px;
   overflow: clip;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 128% 76% at var(--veil-x, 50%) 44%, #000 14%, #00000080 50%, transparent 84%);
+  mask-image: radial-gradient(ellipse 128% 62% at var(--veil-x, 50%) 50%, #000 20%, #00000080 60%, transparent 96%);
 }
 .ascii-veil-left {
   left: 0;
@@ -56,16 +56,6 @@
     width: auto;
     left: calc(50% + 420px);
     --veil-x: 38%;
-  }
-}
-/* The footer's field: one, on the right, where the footer is empty; it stops above the link row. */
-.ascii-veil-footer {
-  top: 6%;
-  height: 62%;
-}
-@media (min-width: 1024px) {
-  .ascii-veil-footer {
-    width: 46%;
   }
 }
 @media (max-width: 767px) {
@@ -156,4 +146,17 @@
 .btn-paper::after,
 .btn-line-paper::after {
   --t: linear-gradient(color-mix(in srgb, var(--paper) 45%, transparent), color-mix(in srgb, var(--paper) 45%, transparent));
+}
+
+/* Footer columns (appendices.tsx), after openscale.so: hairlines between them, two per row on phones. */
+.foot-col + .foot-col {
+  border-left: 1px solid #3a362e;
+}
+@media (max-width: 1023px) {
+  .foot-col:nth-child(odd) {
+    border-left: 0;
+  }
+  .foot-col:nth-child(n + 3) {
+    border-top: 1px solid #3a362e;
+  }
 }

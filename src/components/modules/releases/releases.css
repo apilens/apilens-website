@@ -1,0 +1,443 @@
+/* Releases page (/product/releases). The screens copy apps/ui components/releases/releases.css:
+   12 px sans, mono numbers, 6 px state dots, a 64 px adoption track, square-ish corners. Everything
+   is a step lighter than ink except the one thing each screen is about (.is-bad, .is-focus).
+   Each PlayOnView block plays once in view; resting styles are the finished screen. */
+
+/* ── States and adoption ─────────────────────────────────────────────────────────────────── */
+.rl-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--ink) 70%, var(--paper));
+}
+.rl-state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 55%, var(--paper));
+}
+.rl-state--replaced,
+.rl-state--low_adoption {
+  color: var(--muted);
+}
+.rl-state--replaced::before,
+.rl-state--low_adoption::before {
+  background: color-mix(in srgb, var(--muted) 45%, var(--paper));
+}
+.rl-state--watch::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.rl-state--faulty {
+  color: var(--red);
+  font-weight: 500;
+}
+.rl-state--faulty::before {
+  background: var(--red);
+}
+
+.rl-adopt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rl-adopt__track {
+  position: relative;
+  width: 64px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--paper-2);
+}
+.rl-adopt__track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--ink) 45%, var(--paper));
+}
+.rl-adopt__pct {
+  width: 32px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────────────────────── */
+.rl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: color-mix(in srgb, var(--ink) 62%, var(--paper));
+}
+.rl-table th,
+.rl-table td {
+  height: clamp(30px, 4.4vh, 36px);
+  padding: 0 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+}
+.rl-table th:first-child,
+.rl-table td:first-child {
+  padding-left: 16px;
+}
+.rl-table thead th {
+  height: 30px;
+  border-top: 0;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper) 60%, var(--card));
+}
+.rl-table tbody th {
+  font-weight: 400;
+}
+.rl-num {
+  text-align: right !important;
+}
+.rl-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.rl-soft {
+  color: var(--muted);
+}
+.rl-version {
+  font-weight: 500;
+}
+.rl-sha {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rl-method {
+  display: inline-block;
+  width: 44px;
+  color: var(--muted);
+}
+
+/* The one row each table is about: in full ink, its bad numbers in red, a faint red wash. */
+.rl-table tr.is-bad {
+  background: color-mix(in srgb, var(--red-bg) 45%, transparent);
+  color: var(--ink);
+}
+.rl-table tr.is-bad .rl-version {
+  font-weight: 600;
+}
+.rl-table tr.is-bad .rl-sha {
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+}
+.rl-table tr.is-bad .rl-hot {
+  color: var(--red);
+  font-weight: 500;
+}
+
+/* Columns that give way on narrow screens. */
+@media (max-width: 1023px) {
+  .rl-lg {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .rl-md {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .rl-sm {
+    display: none;
+  }
+}
+
+/* ── Hero: the window is cut by the fold on short screens ────────────────────────────────── */
+.rl-hero-cut {
+  max-height: max(150px, calc(100svh - 670px));
+  overflow: hidden;
+  padding: 0 0 2px;
+}
+@media (max-width: 1023px) {
+  .rl-hero-cut {
+    max-height: none;
+  }
+}
+
+/* ── S1 · Tiles and the 5xx chart ────────────────────────────────────────────────────────── */
+.rl-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.rl-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding: clamp(8px, 1.4vh, 12px) 14px;
+}
+.rl-tile + .rl-tile {
+  border-left: 1px solid var(--rule);
+}
+.rl-tile dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rl-tile dd {
+  display: contents;
+}
+.rl-tile__value {
+  font-size: clamp(16px, 2.4vh, 20px);
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ink) 55%, var(--paper));
+}
+.rl-tile__sub {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--muted) 80%, var(--paper));
+}
+.rl-tile.is-focus .rl-tile__value {
+  color: var(--red);
+}
+.rl-tile.is-focus .rl-tile__sub {
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .rl-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rl-tile:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.rl-chart {
+  margin: 0;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.rl-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 1px 1px 0 0;
+  transform-origin: bottom;
+}
+.rl-bar.is-before {
+  background: color-mix(in srgb, var(--muted) 35%, var(--paper));
+}
+.rl-bar.is-after {
+  background: color-mix(in srgb, var(--ink) 45%, var(--paper));
+}
+.rl-bar.is-above {
+  background: var(--red);
+}
+
+/* ── S3 · Commits ────────────────────────────────────────────────────────────────────────── */
+.rl-commit {
+  display: grid;
+  grid-template-columns: 12px 60px minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 14px;
+  min-height: clamp(32px, 4.8vh, 40px);
+  padding: 0 16px;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+}
+.rl-suspect {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--red);
+}
+.rl-suspect:empty {
+  display: none;
+}
+.rl-row.is-bad {
+  background: color-mix(in srgb, var(--red-bg) 45%, transparent);
+}
+.rl-row.is-bad .rl-commit {
+  color: var(--ink);
+}
+.rl-row.is-bad .rl-commit__msg {
+  font-weight: 500;
+}
+.rl-files {
+  margin: 0;
+  padding: 0 16px 10px 102px;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
+}
+.rl-files span {
+  display: inline-block;
+  width: 20px;
+  color: var(--amber);
+}
+@media (max-width: 1023px) {
+  .rl-commit {
+    grid-template-columns: 12px 60px minmax(0, 1fr) auto auto;
+  }
+}
+@media (max-width: 639px) {
+  .rl-commit {
+    grid-template-columns: 12px 56px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px 12px;
+  }
+  .rl-suspect {
+    grid-column: 3;
+  }
+  .rl-files {
+    padding-left: 34px;
+  }
+}
+
+/* ── S4 · The release line and the deploy step, like a diff ──────────────────────────────── */
+.rl-add {
+  background: var(--green-bg);
+  box-shadow: inset 2px 0 0 var(--green);
+}
+.rl-add--soft {
+  background: color-mix(in srgb, var(--green-bg) 45%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--green) 45%, transparent);
+}
+
+/* ── Motion: once in view, fast, one thing at a time ─────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* S1: bars grow left to right (about 0.9 s), the flag drops, then 4.2% lands. */
+  .rl-compare[data-play="0"] .rl-bar,
+  .rl-compare[data-play="0"] .rl-flag,
+  .rl-compare[data-play="0"] .is-focus .rl-tile__value {
+    opacity: 0;
+  }
+  .rl-compare[data-play="1"] .rl-bar {
+    animation: rl-grow 0.45s var(--ease-flow) calc(0.1s + var(--i) * 12ms) both;
+  }
+  .rl-compare[data-play="1"] .rl-flag {
+    animation: rl-drop 0.4s var(--ease-out) 0.35s both;
+  }
+  .rl-compare[data-play="1"] .is-focus .rl-tile__value {
+    animation: rl-up 0.5s var(--ease-flow) 1s both;
+  }
+
+  /* S2: the banner, the rows one by one, then the checkout row's wash. */
+  .rl-hurt[data-play="0"] .rl-banner,
+  .rl-hurt[data-play="0"] .rl-row {
+    opacity: 0;
+  }
+  .rl-hurt[data-play="1"] .rl-banner {
+    animation: rl-up 0.45s var(--ease-flow) 0.05s both;
+  }
+  .rl-hurt[data-play="1"] .rl-row {
+    animation: rl-up 0.4s var(--ease-flow) calc(0.3s + var(--i) * 0.06s) both;
+  }
+  .rl-hurt[data-play="1"] .rl-row.is-bad {
+    animation:
+      rl-up 0.4s var(--ease-flow) 0.3s both,
+      rl-wash 0.7s var(--ease-out) 0.8s both;
+  }
+  .rl-hurt[data-play="1"] .rl-row.is-bad .rl-hot {
+    animation: rl-red 0.5s var(--ease-out) 0.8s both;
+  }
+
+  /* S3: the commits, then the suspect word, then its files open. */
+  .rl-commits[data-play="0"] .rl-row,
+  .rl-commits[data-play="0"] .rl-suspect,
+  .rl-commits[data-play="0"] .rl-files {
+    opacity: 0;
+  }
+  .rl-commits[data-play="1"] .rl-row {
+    animation: rl-up 0.4s var(--ease-flow) calc(0.1s + var(--i) * 0.06s) both;
+  }
+  .rl-commits[data-play="1"] .rl-suspect {
+    animation: rl-up 0.45s var(--ease-flow) 0.7s both;
+  }
+  .rl-commits[data-play="1"] .rl-files {
+    animation: rl-open 0.55s var(--ease-flow) 1s both;
+  }
+
+  /* S4: the release line, the deploy step's lines, then what each gives. */
+  .rl-report[data-play="0"] .rl-add,
+  .rl-report[data-play="0"] .rl-out {
+    opacity: 0;
+  }
+  .rl-report[data-play="1"] .rl-add {
+    animation: rl-in 0.6s var(--ease-flow) calc(0.2s + var(--i) * 0.1s) both;
+  }
+  .rl-report[data-play="1"] .rl-add--soft {
+    animation-delay: calc(0.5s + var(--i) * 0.08s);
+  }
+  .rl-report[data-play="1"] .rl-out {
+    animation: rl-up 0.5s var(--ease-flow) calc(1.2s + var(--i) * 0.15s) both;
+  }
+}
+
+@keyframes rl-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rl-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes rl-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rl-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes rl-open {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@keyframes rl-wash {
+  from {
+    background: transparent;
+  }
+}
+@keyframes rl-red {
+  from {
+    color: var(--ink);
+  }
+}

@@ -1,3 +1,4 @@
+import { PageRails } from "@/components/page-rails";
 import { Appendices } from "@/components/appendices";
 import { Hero, Incident, Overview } from "@/components/incident";
 import { Nav } from "@/components/nav";
@@ -10,9 +11,10 @@ export default function Home() {
     <>
       <Nav />
       <main>
+        <PageRails />
         <Hero />
-        <TwoNights />
         <Overview />
+        <TwoNights />
         <Incident />
         <Appendices />
       </main>

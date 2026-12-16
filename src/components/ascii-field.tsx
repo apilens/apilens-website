@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { THEME_EVENT } from "./theme-toggle";
 
 /**
- * A quiet field of mono characters at the edge of the hero, after openscale.so's hero. Density
- * follows smooth noise, thicker toward the outer edge and the floor; characters flicker now and
+ * A quiet field of mono characters, after openscale.so's hero. Density follows smooth noise: a side
+ * field runs the full height, fullest mid-way and thicker toward the outer edge; a "full" field is
+ * thicker toward the floor and even across the width; characters flicker now and
  * then, a bright drop sometimes runs down a column, and near the pointer they lean away and pick
  * up the lens colours (indigo, teal, green, amber). Static under reduced motion, paused off screen.
  */
@@ -45,7 +47,7 @@ const noise = (x: number, y: number) => {
 };
 
 /** `tone`: ink characters on paper (the hero) or paper characters on ink (the footer). */
-export function AsciiField({ side, tone = "ink", className }: { side: "left" | "right"; tone?: "ink" | "paper"; className?: string }) {
+export function AsciiField({ side, tone = "ink", className }: { side: "left" | "right" | "full"; tone?: "ink" | "paper"; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function AsciiField({ side, tone = "ink", className }: { side: "left" | "
     const ctx = canvas?.getContext("2d");
     if (!canvas || !host || !ctx) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ink = getComputedStyle(canvas).color;
+    let ink = getComputedStyle(canvas).color;
 
     let w = 0;
     let h = 0;
@@ -96,18 +98,20 @@ export function AsciiField({ side, tone = "ink", className }: { side: "left" | "
       dy = new Float32Array(n);
       drop = new Float32Array(cols).fill(-1);
       dropSpeed = new Float32Array(cols);
+      const full = side === "full";
       for (let r = 0; r < rows; r++) {
-        const floor = 0.1 + 0.9 * smooth(0.35, 1.02, r / rows);
+        const floor = full ? 0.08 + 0.92 * smooth(0, 1, r / rows) : 0.55 + 0.45 * Math.sin(Math.PI * (r + 0.5) / rows);
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
           const across = c / cols;
-          const edge = 1 - 0.55 * (side === "left" ? across : 1 - across);
-          const cloud = Math.max(0, -0.18 + 1.55 * noise(c / 9, r / 4.5));
+          const edge = full ? 1 : 1 - 0.55 * (side === "left" ? across : 1 - across);
+          // a full field keeps its clouds small and never lets them empty out, so it reads even
+          const cloud = full ? 0.45 + 0.75 * noise(c / 6, r / 3) : Math.max(0, -0.18 + 1.55 * noise(c / 9, r / 4.5));
           const density = floor * edge * cloud;
           flicker[i] = 0.004 + Math.random() * 0.02;
-          if (Math.random() < density * 0.9) {
+          if (Math.random() < density * (full ? 0.5 : 0.9)) {
             glyph[i] = 1 + Math.floor(Math.random() ** 1.6 * (RAMP.length - 1));
-            base[i] = Math.min(1, density) * (0.5 + Math.random() * 0.5);
+            base[i] = Math.min(1, density) * (0.5 + Math.random() * 0.5) * (full ? 0.6 : 1);
           }
         }
       }
@@ -212,6 +216,12 @@ export function AsciiField({ side, tone = "ink", className }: { side: "left" | "
       if (visible) start();
     };
     document.addEventListener("visibilitychange", onVis);
+    // the theme flipped: pick up the new ink and repaint
+    const onTheme = () => {
+      ink = getComputedStyle(canvas).color;
+      frame(performance.now());
+    };
+    window.addEventListener(THEME_EVENT, onTheme);
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       host.addEventListener("pointermove", move);
       host.addEventListener("pointerleave", leave);
@@ -221,6 +231,7 @@ export function AsciiField({ side, tone = "ink", className }: { side: "left" | "
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener(THEME_EVENT, onTheme);
       host.removeEventListener("pointermove", move);
       host.removeEventListener("pointerleave", leave);
     };

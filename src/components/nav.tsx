@@ -1,36 +1,36 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
+import { ThemeToggle } from "./theme-toggle";
+import { MODULES, moduleHref } from "@/lib/modules";
 import { Lockup } from "./logos";
 import "./nav.css";
 
 /**
- * N0 · The top bar, after openscale.so: a framed bar with "+" marks, four items in the middle and
- * one action on the right.
+ * N0 · The top bar, after openscale.so: a plain bar (the "+" marks only on its open panels), four
+ * items in the middle and one action on the right.
  *
  * Built for three readers: the engineer checking how it works and whether it fits (Product, Docs),
  * the buyer checking cost and risk (Pricing, FAQ), and the one who is ready (the button). Four
  * items keep the choice quick; price and doubts are one click each. Product tells the story in the
- * page's own order (spotted, why, the fix, fixed), so the menu doubles as a table of contents. A
- * hairline under the bar fills as you read, and the item for the part you are in lights up.
+ * page's own order (spotted, why, the fix, fixed), so the menu doubles as a table of contents. The
+ * item for the part you are in lights up.
  */
 
-type Card = { href: string; time: string; step: string; title: string; tail: string; early?: boolean };
+type Card = { href: string; name: string; title: string; tail: string };
 type Row = { href: string; label: string; external?: boolean };
 type Column = { kicker: string; rows: Row[]; more: Row };
 
-const STORY: Card[] = [
-  { href: "#detect", time: "03:12", step: "Spotted", title: "Know first.", tail: "Before your users do." },
-  { href: "#cause", time: "03:15", step: "Why it broke", title: "The cause,", tail: "not a pile of logs." },
-  { href: "#pr", time: "03:19", step: "The fix", title: "A fix,", tail: "ready to review." },
-  { href: "#merge", time: "03:23", step: "Fixed", title: "You merge.", tail: "It is done." },
-];
+/** What apiLens does, one module per card, in plain words. Each opens its own page. */
+const PRODUCTS: Card[] = MODULES.map((m) => ({ href: moduleHref(m.slug), name: m.name, title: m.title, tail: m.tail }));
 
 const PRODUCT_STRIP: Row[] = [
-  { href: "#how", label: "How it works" },
-  { href: "#plugs", label: "Setup in two lines" },
-  { href: "#rules", label: "Our promises" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#plugs", label: "Setup in a few lines" },
+  { href: "/#rules", label: "Our promises" },
 ];
 
 /** Only pages that are live on docs.apilens.ai (checked against its sitemap). */
@@ -91,13 +91,15 @@ const Chevron = () => (
 
 const linkProps = (r: Row) => (r.external ? { target: "_blank", rel: "noreferrer" } : {});
 const PAD = "px-5 sm:px-10 xl:px-[clamp(40px,calc((100vw-1200px)/2),120px)]";
+/** The bar's own padding: the rails' inset plus room, so the logo and the button sit clear of the "+". */
+const BAR_PAD = "px-9 sm:px-16 xl:px-[calc(clamp(40px,calc((100vw-1200px)/2),120px)+24px)]";
 
 export function Nav() {
   const [open, setOpen] = useState<Key | null>(null);
   const [sheet, setSheet] = useState(false);
   const [here, setHere] = useState<Item | null>(null);
+  const onProductPage = usePathname()?.startsWith("/product/") ?? false;
   const bar = useRef<HTMLElement>(null);
-  const progress = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const openRef = useRef<Key | null>(null);
   const uid = useId();
@@ -147,21 +149,8 @@ export function Nav() {
     };
   }, [sheet]);
 
-  // Reading progress, and which item the current section belongs to.
+  // Which item the current section belongs to.
   useEffect(() => {
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-    paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
     const seen = new Map<string, number>();
     const io = new IntersectionObserver(
       (entries) => {
@@ -182,12 +171,7 @@ export function Nav() {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     }
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      io.disconnect();
-    };
+    return () => io.disconnect();
   }, []);
 
   const close = () => {
@@ -203,7 +187,7 @@ export function Nav() {
       aria-expanded={open === k}
       aria-controls={panelId(k)}
       data-open={open === k || undefined}
-      data-here={(k === "product" && here === "product") || undefined}
+      data-here={(k === "product" && (here === "product" || onProductPage)) || undefined}
       onPointerEnter={() => hoverOpen(k)}
       onPointerLeave={hoverClose}
       onClick={() => setOpen((cur) => (cur === k ? null : k))}
@@ -215,30 +199,33 @@ export function Nav() {
 
   return (
     <header ref={bar} className="nav-bar fixed inset-x-0 top-0 z-50">
-      <nav aria-label="Main" className={`nav-frame mx-auto flex h-[calc(var(--nav)-1px)] w-full max-w-[1440px] items-center gap-6 ${PAD}`}>
-        <a href="#page" className="shrink-0" onClick={close}>
+      <nav aria-label="Main" className={`nav-frame relative mx-auto flex h-[calc(var(--nav)-1px)] w-full max-w-[1440px] items-center gap-6 ${BAR_PAD}`}>
+        {/* "+" on the bar's two lower corners, where the page's rails meet it; none above it */}
+        <span aria-hidden="true" className="nav-marks" />
+        <Link href="/" className="shrink-0" onClick={close}>
           <Lockup height={30} />
-        </a>
+        </Link>
 
         <ul className="hidden flex-1 items-center justify-center gap-1 lg:flex">
           <li>{trigger("product", "Product")}</li>
           <li>{trigger("docs", "Docs")}</li>
           <li>
-            <a href="#bill" className="nav-item" data-here={here === "pricing" || undefined} onClick={close}>
+            <Link href="/#bill" className="nav-item" data-here={here === "pricing" || undefined} onClick={close}>
               Pricing
-            </a>
+            </Link>
           </li>
           <li>
-            <a href="#faq" className="nav-item" data-here={here === "faq" || undefined} onClick={close}>
+            <Link href="/#faq" className="nav-item" data-here={here === "faq" || undefined} onClick={close}>
               FAQ
-            </a>
+            </Link>
           </li>
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-3 lg:ml-0">
+          <ThemeToggle />
           {/* On phones the action waits in the menu and under the headline, so the bar stays calm. */}
           <span className="hidden sm:contents">
-            <a href={EARLY_ACCESS_URL} className="btn btn-ink" onClick={close}>
+            <a href={EARLY_ACCESS_URL} className="btn btn-ink btn-nav" onClick={close}>
               Get early access
             </a>
           </span>
@@ -255,40 +242,28 @@ export function Nav() {
         </div>
       </nav>
 
-      {/* The frame's lower corners, and the reading-progress hairline. */}
-      <div aria-hidden="true" className={`nav-corners mx-auto w-full max-w-[1440px] ${PAD}`}>
-        <div />
-      </div>
-      <div aria-hidden="true" className="nav-progress">
-        <div ref={progress} />
-      </div>
 
       {/* Desktop panels */}
       <div className="hidden lg:block" onPointerEnter={keep} onPointerLeave={hoverClose}>
         <div className={`mx-auto w-full max-w-[1440px] ${PAD}`}>
           <div id={panelId("product")} role="region" aria-label="Product" hidden={open !== "product"} className="nav-panel marks">
-            <ul className="grid grid-cols-4">
-              {STORY.map((c) => (
-                <li key={c.href} className="nav-card">
-                  <a href={c.href} onClick={close} className="flex h-full flex-col gap-5 p-6">
-                    <span className="whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                      {c.time} · {c.step}
-                    </span>
-                    <span className="serif text-[24px] leading-[1.15]">
+            <ul className="nav-prods">
+              {PRODUCTS.map((c) => (
+                <li key={c.name}>
+                  <a href={c.href} onClick={close} className="flex h-full flex-col gap-3 px-6 py-5">
+                    <span className="whitespace-nowrap text-[13.5px] font-medium text-ink/70">{c.name}</span>
+                    <span className="serif text-[22px] leading-[1.15]">
                       {c.title}
                       <br />
                       <span className="text-muted">{c.tail}</span>
                     </span>
-                    <span className="mt-auto flex items-center justify-between gap-2">
-                      <span className="nav-more">See it →</span>
-                      {c.early && <span className="nav-chip">Early access</span>}
-                    </span>
+                    <span className="nav-more mt-auto self-start">See it →</span>
                   </a>
                 </li>
               ))}
             </ul>
             <div className="nav-strip">
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">One request, everything about it</span>
+              <span className="text-[13.5px] text-muted">One request, everything about it</span>
               <span className="flex items-center gap-6">
                 {PRODUCT_STRIP.map((r) => (
                   <a key={r.href} href={r.href} onClick={close} className="nav-more">
@@ -330,14 +305,11 @@ export function Nav() {
           <div>
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Product</p>
             <ul className="mt-2">
-              {STORY.map((c) => (
-                <li key={c.href}>
+              {PRODUCTS.map((c) => (
+                <li key={c.name}>
                   <a href={c.href} onClick={close} className="nav-row">
-                    <span className="flex items-baseline gap-3">
-                      <span className="font-mono text-[11px] text-muted">{c.time}</span>
-                      {c.step}
-                    </span>
-                    {c.early ? <span className="nav-chip">Early access</span> : <span aria-hidden="true">→</span>}
+                    {c.name}
+                    <span aria-hidden="true">→</span>
                   </a>
                 </li>
               ))}

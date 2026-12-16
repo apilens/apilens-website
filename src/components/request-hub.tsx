@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Eagle, Logo, type LogoName, Wordmark } from "./logos";
 
 /**
- * C2 · Correlate, told left to right: signals of one request flow into APILens (replay, API
+ * C2 · Correlate, told left to right: signals of one request flow into apiLens (replay, API
  * requests, traces, logs, AI calls), it opens the incident, and the fix goes out the other side
  * (a pull request on GitHub, merged; Slack told). One SVG on a 960 × 450 stage; packets ride the
  * paths with SMIL animateMotion on one shared loop. Paused off screen; static under reduced motion.
@@ -27,7 +27,7 @@ type Node = {
   /** The one line pinned beside the source, always readable. */
   msg: string;
   tone?: "bad" | "ok";
-  /** Shown on hover or focus: what this signal told APILens about the broken checkout. */
+  /** Shown on hover or focus: what this signal told apiLens about the broken checkout. */
   detail: { title: string; rows: [string, string][] };
 };
 /** Signals in on the left (uneven on purpose), the fix out on the right. */
@@ -276,7 +276,8 @@ export function RequestHub() {
     <>
     <MobileFlow />
     <div
-      className="hub marks relative hidden rounded-[2px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block"
+      style={{ maxWidth: "calc((100svh - var(--nav) - 250px - 8vh) * 2.04)" }}
+      className="hub marks relative mx-auto hidden w-full rounded-[2px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block"
       data-paused={paused ? "1" : "0"}
       onPointerLeave={() => setHover(null)}
     >
@@ -285,7 +286,7 @@ export function RequestHub() {
         viewBox={`0 0 ${W} ${H}`}
         className="block h-auto w-full"
         role="img"
-        aria-label="Session replay, API requests, traces, logs and AI calls flow into APILens, which opens the incident, sends the fix to GitHub as a pull request that is merged, and tells Slack"
+        aria-label="Session replay, API requests, traces, logs and AI calls flow into apiLens, which opens the incident, sends the fix to GitHub as a pull request that is merged, and tells Slack"
       >
         <defs>
           {NODES.map((n) => (
@@ -342,7 +343,7 @@ export function RequestHub() {
         <circle cx={C.x} cy={C.y} r={HUB} fill="var(--paper)" stroke="var(--ink)" strokeOpacity={0.16} />
         <image href="/brand/eagle-light-128.png" x={C.x - 33} y={C.y - 34} width={66} height={66} />
         <text x={C.x} y={C.y + HUB + 24} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--ink)" style={{ fontFamily: "var(--font-chakra-petch), sans-serif", letterSpacing: "-0.005em" }}>
-          API<tspan fill="#4a3ae6">Lens</tspan>
+          apiLens
         </text>
         <text x={C.x} y={C.y + HUB + 42} textAnchor="middle" fontSize={10.5} fill="var(--muted)" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
           everything linked to one request

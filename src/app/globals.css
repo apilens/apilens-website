@@ -742,15 +742,12 @@
   }
 }
 
-/* The wordmark, as in the product: Chakra Petch Bold, whose cut corners echo the eagle's beak;
-   "Lens" in the indigo of the eagle's lens eye (Indigo Ink on paper, Indigo Light on night). */
+/* The wordmark "apiLens": Chakra Petch Bold, whose cut corners echo the eagle's beak; one colour. */
 .brand-word {
   font-family: var(--font-chakra-petch), var(--font-geist), sans-serif; font-weight: 700;
   letter-spacing: -0.005em; line-height: 1; white-space: nowrap; color: var(--ink);
 }
-.brand-word__lens { color: #4a3ae6; }
 .brand-word--on-dark { color: var(--paper); }
-.brand-word--on-dark .brand-word__lens { color: #a4aaf0; }
 
 /* ───────────── C1 · Detect: plays once in view (incident-view.tsx) ─────────────
    One clock, read left to right. The line draws from the release to 03:12 → it holds while the
@@ -869,7 +866,7 @@
 }
 
 /* ───────────── C3 · Why it broke: plays once in view (cause-view.tsx) ─────────────
-   Drawn as GitHub's blame view. The line is selected → APILens's comment opens under it →
+   Drawn as GitHub's blame view. The line is selected → apiLens's comment opens under it →
    its proof arrives line by line. Quiet, like the real tool. Resting styles are the end state. */
 .cv-hot {
   background: #fff8c5;

@@ -226,10 +226,10 @@ const COUNT = ["", "one line", "two lines", "three lines", "four lines"];
 /** One numbered step: the number and a short label on the left, the thing to do on the right. */
 function Step({ n, label, children, last }: { n: number; label: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <li className={`grid gap-3 px-5 py-5 sm:grid-cols-[148px_minmax(0,1fr)] sm:gap-6 sm:px-6 lg:py-3.5 ${last ? "" : "border-b border-rule"}`}>
+    <li className={`grid gap-3 px-5 py-5 sm:grid-cols-[148px_minmax(0,1fr)] sm:gap-6 sm:px-6 lg:py-[clamp(8px,1.5vh,14px)] ${last ? "pb-6" : ""}`}>
       <div className="flex items-center gap-2.5 sm:items-start sm:pt-[7px]">
-        <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-paper font-mono text-[11px] text-ink">{n}</span>
-        <span className="text-[14px] font-medium text-ink">{label}</span>
+        <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-[#d0d7de] bg-[#f6f8fa] font-mono text-[11px] text-[#1f2328]">{n}</span>
+        <span className="text-[14px] font-medium text-[#1f2328]">{label}</span>
       </div>
       <div className="min-w-0">{children}</div>
     </li>
@@ -260,13 +260,14 @@ export function SetupView() {
   };
 
   return (
-    <div className="flex flex-col gap-5 lg:gap-3">
-      <PlayOnView className="setup-view overflow-hidden rounded-[8px] border border-[#cfcabf] bg-card shadow-[0_18px_40px_-28px_rgba(22,20,15,0.3)]">
+    <div className="calm-logos mx-auto flex w-full max-w-[880px] flex-col gap-5 lg:gap-3">
+      {/* one frame, one rule under the tabs; nothing inside carries a border of its own */}
+      <PlayOnView className="setup-view overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white text-[#1f2328] shadow-[0_18px_40px_-30px_rgba(31,35,40,0.25)]">
         {/* pick your language, then your framework */}
-        <div className="border-b border-rule bg-paper-2">
+        <div className="border-b border-[#d0d7de] bg-[#f6f8fa]">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-3 sm:px-6">
-            <span className="text-[13px] text-muted">Pick your stack</span>
-            <div role="tablist" aria-label="Language" className="flex gap-1 rounded-[7px] border border-rule bg-paper p-[3px]">
+            <span className="text-[13px] text-[#59636e]">Pick your stack</span>
+            <div role="tablist" aria-label="Language" className="flex gap-1 rounded-[6px] border border-[#d0d7de] bg-[#eff2f5] p-[3px]">
               {LANGS.map((l) => (
                 <button
                   key={l.id}
@@ -274,10 +275,8 @@ export function SetupView() {
                   type="button"
                   aria-selected={l.id === lang.id}
                   onClick={() => setLang(l)}
-                  className={`flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[13px] transition-colors ${
-                    l.id === lang.id
-                      ? "border-[#cfcabf] bg-card text-ink shadow-[0_1px_2px_rgba(22,20,15,0.08)]"
-                      : "border-transparent text-muted hover:text-ink"
+                  className={`flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-[13px] transition-colors ${
+                    l.id === lang.id ? "bg-white text-[#1f2328] shadow-[0_1px_2px_rgba(31,35,40,0.12)]" : "text-[#59636e] hover:text-[#1f2328]"
                   }`}
                 >
                   <Logo name={l.logo} size={13} />
@@ -295,7 +294,7 @@ export function SetupView() {
                 aria-selected={f.id === fw.id}
                 onClick={() => setPicked((p) => ({ ...p, [lang.id]: f.id }))}
                 className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2 text-[13px] lg:py-1.5 transition-colors ${
-                  f.id === fw.id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+                  f.id === fw.id ? "border-[#fd8c73] font-medium text-[#1f2328]" : "border-transparent text-[#59636e] hover:text-[#1f2328]"
                 }`}
               >
                 <Logo name={f.logo} size={14} />
@@ -308,10 +307,10 @@ export function SetupView() {
         <ol>
           <Step n={1} label="Add the package">
             {fw.install ? (
-              <div className="flex items-center gap-3 rounded-[6px] border border-rule bg-paper px-3 py-2 font-mono text-[13px]">
-                <span className="select-none text-muted">$</span>
+              <div className="flex items-center gap-3 rounded-[6px] border border-[#d0d7de] bg-[#f6f8fa] px-3 py-2 font-mono text-[13px]">
+                <span className="select-none text-[#59636e]">$</span>
                 <span className="min-w-0 flex-1 truncate">{fw.install}</span>
-                <button type="button" onClick={copy} className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted hover:text-ink">
+                <button type="button" onClick={copy} className="flex shrink-0 items-center gap-1.5 text-[11px] text-[#59636e] hover:text-[#1f2328]">
                   <CopyIcon /> {copied ? "Copied" : "Copy"}
                 </button>
               </div>
@@ -321,14 +320,14 @@ export function SetupView() {
           </Step>
 
           <Step n={2} label={`Paste ${COUNT[added] ?? `${added} lines`}`}>
-            <div className="overflow-hidden rounded-[6px] border border-rule">
-              <div className="border-b border-rule bg-paper px-3 py-1.5 font-mono text-[11.5px] text-muted">{fw.file}</div>
-              <pre key={`${lang.id}-${fw.id}`} className="overflow-x-auto py-2 font-mono text-[12.5px] leading-[1.85] lg:py-1.5 lg:leading-[1.65]">
+            <div className="overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white">
+              <div className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 font-mono text-[11.5px] text-[#59636e]">{fw.file}</div>
+              <pre key={`${lang.id}-${fw.id}`} className="overflow-x-auto py-2 font-mono text-[12.5px] leading-[1.85] lg:py-1 lg:leading-[1.65]">
                 {fw.lines.map(([code, add], i) => (
                   <div key={i} className={`flex min-w-max ${add ? "su-add" : ""}`} style={add ? ({ "--i": fw.lines.filter((l, j) => l[1] && j < i).length } as React.CSSProperties) : undefined}>
-                    <span className="w-8 shrink-0 select-none pr-2 text-right text-[#b3ad9f]">{i + 1}</span>
-                    <span className="w-4 shrink-0 select-none text-green">{add ? "+" : ""}</span>
-                    <span className={`whitespace-pre pr-4 ${add ? "text-ink" : "text-muted"}`}>{code || " "}</span>
+                    <span className="w-8 shrink-0 select-none pr-2 text-right text-[#8c959f]">{i + 1}</span>
+                    <span className="w-4 shrink-0 select-none text-[#1a7f37]">{add ? "+" : ""}</span>
+                    <span className={`whitespace-pre pr-4 ${add ? "text-[#1f2328]" : "text-[#59636e]"}`}>{code || " "}</span>
                   </div>
                 ))}
               </pre>

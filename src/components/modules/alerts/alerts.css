@@ -1,0 +1,734 @@
+/* /product/alerts (modules/alerts). Paper and ink; red only on what is broken, green only on the
+   all clear. Slack keeps Slack's own light theme. Every sequence plays once in view through
+   PlayOnView ([data-play="1"]); the resting styles are the finished state, so no JavaScript or
+   reduced motion shows the end. */
+
+/* ---------- Slack (slack.tsx) ---------- */
+
+.alx-slack {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d1c1d;
+  box-shadow: 0 24px 48px -30px rgb(22 20 15 / 0.45), 0 1px 2px rgb(22 20 15 / 0.06);
+}
+.alx-slack__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #e8e8e8;
+  font-size: 13px;
+}
+.alx-slack__chan {
+  font-weight: 700;
+}
+.alx-slack__ws {
+  margin-left: auto;
+  font-size: 12px;
+  color: #616061;
+}
+.alx-slack__body {
+  padding: clamp(8px, 1.4vh, 12px) 16px clamp(10px, 1.6vh, 14px);
+}
+
+.alx-msg {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.alx-msg__avatar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  background: #fff;
+}
+.alx-msg__who {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 14.5px;
+}
+.alx-msg__at {
+  font-size: 12px;
+  color: #616061;
+}
+/* Block Kit header: bold, a size up */
+.alx-msg__title {
+  margin: 1px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.alx-msg__summary {
+  margin: 2px 0 0;
+}
+.alx-msg__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 6px 0 0;
+}
+.alx-msg__facts dt {
+  font-weight: 700;
+}
+.alx-msg__facts dd {
+  margin: 0;
+}
+.alx-msg__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+}
+.alx-msg__ctx {
+  font-size: 12px;
+  color: #616061;
+}
+.alx-msg__btn {
+  display: inline-block;
+  padding: 3px 12px;
+  border: 1px solid #bbbabb;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ---------- Hero (hero.tsx) ---------- */
+
+.alx-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.alx-hero__slack {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(0px, calc(4vh - 26px), 16px);
+  margin-right: -36px;
+}
+
+/* The incident sits behind the message: paper, a lighter edge, quieter text. */
+.alx-inc {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--card) 55%, var(--paper));
+  font-size: 12.5px;
+}
+.alx-inc__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 52px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 12px;
+}
+.alx-inc__body {
+  padding: clamp(8px, 1.4vh, 12px) 18px clamp(8px, 1.4vh, 12px) 52px;
+}
+.alx-inc__ref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+}
+.alx-state {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.alx-state--open {
+  color: var(--red);
+}
+.alx-inc__title {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 85%, transparent);
+}
+.alx-inc__sum {
+  margin: 3px 0 0;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.alx-inc__sum b {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+.alx-inc__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: clamp(4px, 1vh, 10px) 0 0;
+  padding-top: clamp(4px, 1vh, 10px);
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+}
+.alx-firing {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--red);
+}
+@media (max-width: 767px) {
+  .alx-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .alx-hero__slack {
+    margin: 0;
+  }
+  .alx-inc__bar,
+  .alx-inc__body {
+    padding-left: 14px;
+  }
+  .alx-inc__foot {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* ---------- 1. Detectors (detectors.tsx) ---------- */
+
+.alx-det {
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+.alx-det__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(13px, min(1.05vw, 1.9vh), 14.5px);
+  text-align: left;
+}
+.alx-det__table th,
+.alx-det__table td {
+  padding: clamp(7px, 1.35vh, 12px) 20px;
+  border-top: 1px solid var(--rule);
+  vertical-align: top;
+}
+.alx-det__table thead th {
+  border-top: 0;
+  background: var(--paper);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.alx-det__table tbody th {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.alx-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+  font-weight: 500;
+}
+.alx-on::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+}
+[data-play="0"] .alx-on {
+  opacity: 0;
+}
+[data-play="1"] .alx-on {
+  animation: alx-in 0.4s var(--ease-out) both;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.09s);
+}
+
+@media (max-width: 639px) {
+  .alx-det__table th,
+  .alx-det__table td {
+    padding: 9px 12px;
+  }
+  .alx-det__table tbody th {
+    white-space: normal;
+  }
+}
+
+/* ---------- 2. Rule (rule.tsx) ---------- */
+
+.alx-rule {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 26px);
+  padding: clamp(18px, 3.4vh, 36px) clamp(18px, 3vw, 40px);
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+.alx-rule__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 8px;
+  margin: 0;
+  font-size: clamp(17px, min(1.7vw, 2.9vh), 22px);
+  line-height: 1.4;
+}
+.alx-rule__word {
+  color: var(--muted);
+}
+/* A filled field: an input's frame, its value in full ink. */
+.alx-field {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, var(--rule));
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+[data-play="0"] .alx-field {
+  color: transparent;
+}
+[data-play="1"] .alx-field {
+  animation: alx-fill 0.35s var(--ease-out) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.15s);
+}
+@keyframes alx-fill {
+  from {
+    color: transparent;
+    border-color: var(--rule);
+  }
+}
+
+.alx-prev {
+  margin: 0;
+  padding-top: clamp(12px, 2.2vh, 22px);
+  border-top: 1px solid var(--rule);
+}
+.alx-prev__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.alx-prev__count {
+  color: var(--muted);
+}
+.alx-prev__chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: clamp(64px, 12vh, 120px);
+  margin-top: clamp(10px, 1.8vh, 16px);
+  border-bottom: 1px solid var(--rule);
+}
+.alx-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 1px 1px 0 0;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  transform-origin: bottom;
+}
+.alx-bar.is-over {
+  background: var(--red);
+}
+.alx-prev__limit {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  border-top: 1px dashed color-mix(in srgb, var(--red) 70%, transparent);
+}
+.alx-prev__limit span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding: 0 4px;
+  background: var(--card);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--red);
+}
+.alx-prev__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.alx-rule__more {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+[data-play="0"] .alx-bar {
+  transform: scaleY(0);
+}
+[data-play="1"] .alx-bar {
+  animation: alx-rise 0.5s var(--ease-flow) both;
+  animation-delay: calc(1.3s + var(--i, 0) * 0.006s);
+}
+[data-play="0"] .alx-bar.is-over {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+[data-play="1"] .alx-bar.is-over {
+  animation:
+    alx-rise 0.5s var(--ease-flow) both,
+    alx-red 0.3s var(--ease-out) 1.95s both;
+}
+@keyframes alx-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes alx-red {
+  from {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+}
+[data-play="0"] .alx-prev__count {
+  opacity: 0;
+}
+[data-play="1"] .alx-prev__count {
+  animation: alx-in 0.4s var(--ease-out) 2.05s both;
+}
+
+@media (max-width: 639px) {
+  .alx-field {
+    white-space: normal;
+  }
+}
+
+/* ---------- 3. Grouping (grouping.tsx) ---------- */
+
+.alx-one {
+  border: 1px solid var(--rule);
+  background: var(--card);
+}
+.alx-one__fired,
+.alx-one__out {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(14px, 2.6vh, 26px) clamp(16px, 2.4vw, 28px);
+}
+.alx-one__out {
+  border-top: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--card) 50%, var(--paper));
+}
+@media (min-width: 768px) {
+  .alx-one__out {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+.alx-one__h {
+  margin: 0 0 clamp(8px, 1.6vh, 14px);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.alx-one__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.alx-one__list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: clamp(6px, 1.2vh, 10px) 0;
+  border-top: 1px solid var(--rule);
+}
+.alx-one__list li:first-child {
+  border-top: 0;
+}
+.alx-one__list time {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+[data-play="0"] .alx-one__list li {
+  opacity: 0;
+}
+[data-play="1"] .alx-one__list li {
+  animation: alx-drop 0.45s var(--ease-out) both;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.45s);
+}
+@keyframes alx-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.alx-one__inc {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 12px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--card);
+  font-size: 14px;
+}
+.alx-sev {
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--red);
+}
+.alx-one__meta {
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* The alert count: four labels stacked in one cell; only the last shows at rest. */
+.alx-one__count {
+  display: grid;
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+  white-space: nowrap;
+}
+.alx-one__count span {
+  grid-area: 1 / 1;
+  text-align: right;
+  opacity: 0;
+}
+.alx-one__count span:last-child {
+  opacity: 1;
+}
+[data-play="0"] .alx-one__count span:last-child {
+  opacity: 0;
+}
+[data-play="1"] .alx-one__count span {
+  animation: alx-blink 0.45s linear both;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.45s);
+}
+[data-play="1"] .alx-one__count span:last-child {
+  animation: alx-in 0.3s var(--ease-out) both;
+  animation-delay: 1.5s;
+}
+@keyframes alx-blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+
+.alx-one__msg {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: auto 0 0;
+  padding-top: clamp(16px, 3vh, 28px);
+}
+.alx-one__big {
+  font-family: var(--font-serif);
+  font-size: clamp(56px, min(6vw, 10vh), 88px);
+  line-height: 0.9;
+  color: var(--ink);
+}
+
+/* ---------- 4. Uptime and the all clear (uptime.tsx) ---------- */
+
+.alx-hc {
+  margin: 0;
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--card) 55%, var(--paper));
+  font-size: 13.5px;
+}
+.alx-hc__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.alx-hc__status {
+  display: grid;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+.alx-hc__status span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alx-hc__status span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+}
+.alx-hc__down {
+  color: var(--red);
+  opacity: 0;
+}
+.alx-hc__up {
+  color: var(--green);
+}
+.alx-hc__url {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.alx-hc__url code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+.alx-hc__meta {
+  margin: 0;
+  padding: 10px 16px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.alx-hc__fail {
+  padding: 10px 16px 14px;
+}
+.alx-hc__h {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+.alx-hc__when {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.alx-hc__facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+}
+.alx-hc__facts dt {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.alx-hc__facts dd {
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+/* The all clear is the focal point: the resolved message carries the green. */
+.alx-msg.is-resolved .alx-msg__title {
+  color: var(--green);
+}
+
+[data-play="0"] .alx-hc__down {
+  opacity: 1;
+}
+[data-play="0"] .alx-hc__up {
+  opacity: 0;
+}
+[data-play="1"] .alx-hc__down {
+  animation: alx-out 0.3s var(--ease-out) 0.7s both;
+}
+[data-play="1"] .alx-hc__up {
+  animation: alx-in 0.3s var(--ease-out) 0.75s both;
+}
+[data-play="0"] .alx-up__slack {
+  opacity: 0;
+  transform: translateY(10px);
+}
+[data-play="1"] .alx-up__slack {
+  animation: alx-land 0.55s var(--ease-flow) 1.3s both;
+}
+@keyframes alx-land {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes alx-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .alx-hc__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- shared ---------- */
+
+@keyframes alx-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-play] .alx-on,
+  [data-play] .alx-field,
+  [data-play] .alx-bar,
+  [data-play] .alx-prev__count,
+  [data-play] .alx-one__list li,
+  [data-play] .alx-one__count span,
+  [data-play] .alx-hc__down,
+  [data-play] .alx-hc__up,
+  [data-play] .alx-up__slack {
+    animation: none !important;
+  }
+  [data-play="0"] .alx-on,
+  [data-play="0"] .alx-prev__count,
+  [data-play="0"] .alx-one__list li,
+  [data-play="0"] .alx-one__count span:last-child,
+  [data-play="0"] .alx-hc__up,
+  [data-play="0"] .alx-up__slack {
+    opacity: 1;
+    transform: none;
+  }
+  [data-play="0"] .alx-field {
+    color: var(--ink);
+  }
+  [data-play="0"] .alx-bar {
+    transform: none;
+  }
+  [data-play="0"] .alx-bar.is-over {
+    background: var(--red);
+  }
+  [data-play="0"] .alx-hc__down {
+    opacity: 0;
+  }
+}

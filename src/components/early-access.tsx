@@ -20,14 +20,14 @@ export function EarlyAccess() {
   const [opened, setOpened] = useState(false);
 
   return (
-    <div className="flex max-w-[860px] flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4">
       <form
         className="grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-[12px] border border-rule bg-card p-2.5 shadow-[0_24px_48px_-34px_rgba(22,20,15,0.4)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_150px_auto]"
         onSubmit={(e) => {
           e.preventDefault();
           const co = company.trim() || "our team";
           const subject = `Early access: ${co} (${size})`;
-          const body = `Hi APILens team,\n\nWe'd like early access for ${co}, a team of ${size}.\n\nReply to: ${email.trim()}`;
+          const body = `Hi apiLens team,\n\nWe'd like early access for ${co}, a team of ${size}.\n\nReply to: ${email.trim()}`;
           window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
           setOpened(true);
         }}
@@ -54,7 +54,7 @@ export function EarlyAccess() {
           Get early access
         </button>
       </form>
-      <p aria-live="polite" className="text-[14px] text-muted">
+      <p aria-live="polite" className="text-center text-[14px] text-muted">
         {opened ? (
           <>Your mail app should open with a short note. If it doesn’t, write to {TO}.</>
         ) : (
