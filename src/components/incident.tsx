@@ -33,7 +33,7 @@ export function Chapter({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className={tone}>
-      <div className={`${PAGE} fit relative flex flex-col justify-center gap-[clamp(16px,2.6vh,40px)] py-12 lg:py-[clamp(20px,4vh,72px)]`}>
+      <div className={`${PAGE} fit relative flex flex-col justify-center gap-[clamp(16px,2.6vh,40px)] py-12 ${more ? "lg:pb-[clamp(10px,2vh,40px)] lg:pt-[clamp(14px,3vh,56px)]" : "lg:py-[clamp(20px,4vh,72px)]"}`}>
         <FrameMarks />
         <div data-reveal className="mx-auto flex max-w-[860px] flex-col items-center gap-[clamp(8px,1.2vh,16px)] text-center">
           <h2 id={`${id}-h`} className="serif chapter-title text-[clamp(36px,min(4.6vw,6.4vh),64px)] leading-[1.02]">
@@ -43,13 +43,13 @@ export function Chapter({
         </div>
         <div data-reveal className="reveal-late mx-auto flex w-full max-w-[1200px] flex-col gap-[clamp(16px,3.2vh,32px)] sm:px-[clamp(16px,2.6vw,48px)]">
           {children}
+          {/* right under the evidence; the section gives up a little padding for it */}
+          {more && (
+            <a href={more.href} className="nav-more -mt-[clamp(2px,1vh,12px)] self-center">
+              {more.label} →
+            </a>
+          )}
         </div>
-        {/* in the bottom padding, so it never adds height */}
-        {more && (
-          <a href={more.href} className="nav-more mt-2 self-center lg:absolute lg:bottom-[clamp(4px,1.2vh,22px)] lg:left-1/2 lg:mt-0 lg:-translate-x-1/2">
-            {more.label} →
-          </a>
-        )}
       </div>
     </section>
   );

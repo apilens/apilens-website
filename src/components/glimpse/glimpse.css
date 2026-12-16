@@ -1,5 +1,5 @@
-/* The product glimpse (glimpse-tabs.tsx). In the stage, the script moves the screens, the names
-   and the lines on scroll; these are their resting looks before the first paint. */
+/* The product glimpse (glimpse-tabs.tsx). In the stage, the script moves the screens and the names
+   on scroll; these are their resting looks before the first paint. */
 .gl-sticky {
   top: var(--nav);
   height: calc(100svh - var(--nav));
@@ -8,16 +8,15 @@
   opacity: 0;
   will-change: transform, opacity;
 }
-/* The parallax layer: the product's name, huge and faint, behind the screens. */
+/* The product's name, big and faint, in a band above the screen. */
+.gl-names {
+  height: clamp(56px, min(7vw, 11vh), 120px);
+}
 .gl-name {
-  font-size: clamp(80px, 9.5vw, 168px);
+  font-size: clamp(56px, min(7vw, 11vh), 120px);
   line-height: 1;
   letter-spacing: -0.04em;
-  color: color-mix(in srgb, var(--ink) 6%, transparent);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.gl-line {
+  color: color-mix(in srgb, var(--ink) 16%, transparent);
   opacity: 0;
   will-change: transform, opacity;
 }

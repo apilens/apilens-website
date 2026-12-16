@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { THEME_EVENT } from "./theme-toggle";
 
 /**
  * The footer's sign-off, after openscale.so's footer: the eagle and "apiLens" drawn in fine specks,
@@ -43,6 +44,21 @@ const GLOW = Array.from({ length: HUES * HEATS }, (_, k) => {
   const [r, g, b] = [ch(0), ch(8), ch(4)].map((c) => Math.round(255 + (c - 255) * heat));
   return `rgb(${r},${g},${b})`;
 });
+/**
+ * The same glow for a light footer: the hues in deeper tones, cooling toward the ink, not toward
+ * white (a white glow on paper reads as a hole, not a glow).
+ */
+const GLOW_ON_LIGHT = Array.from({ length: HUES * HEATS }, (_, k) => {
+  const hue = 185 + ((335 - 185) * Math.floor(k / HEATS)) / (HUES - 1);
+  const ch = (n: number) => {
+    const t = (n + hue / 30) % 12;
+    return 255 * (0.46 - 0.3 * Math.max(-1, Math.min(t - 3, 9 - t, 1)));
+  };
+  const heat = ((k % HEATS) + 1) / HEATS;
+  const ink = [22, 20, 15];
+  const [r, g, b] = [ch(0), ch(8), ch(4)].map((c, n) => Math.round(ink[n] + (c - ink[n]) * heat));
+  return `rgb(${r},${g},${b})`;
+});
 
 type Specks = {
   n: number;
@@ -71,6 +87,14 @@ const loadImage = (src: string) =>
 export function DotWordmark({ className }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLCanvasElement>(null);
+  // Redrawn when the theme flips: the specks take the footer's text colour, and the eagle is
+  // sampled the other way round on a light footer.
+  const [theme, setTheme] = useState(0);
+  useEffect(() => {
+    const flip = () => setTheme((t) => t + 1);
+    window.addEventListener(THEME_EVENT, flip);
+    return () => window.removeEventListener(THEME_EVENT, flip);
+  }, []);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -81,6 +105,9 @@ export function DotWordmark({ className }: { className?: string }) {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const style = getComputedStyle(canvas);
     const paper = style.color;
+    // dark specks mean a light footer: then the eagle keeps its dark ink lines, not its light feathers
+    const rgb = paper.match(/\d+(\.\d+)?/g)?.map(Number) ?? [255, 255, 255];
+    const onLight = (rgb[0] + rgb[1] + rgb[2]) / 765 < 0.5;
     const family = style.fontFamily;
 
     let specks: Specks | null = null;
@@ -202,7 +229,7 @@ export function DotWordmark({ className }: { className?: string }) {
           const a = art[i + 3] / 255;
           if (a < 0.3) continue;
           const [r, g, bl] = [art[i], art[i + 1], art[i + 2]];
-          const lum = ((r + g + bl) / 765) * a;
+          const lum = (onLight ? 1 - (r + g + bl) / 765 : (r + g + bl) / 765) * a;
           // the eye (blue in the art) keeps its specks so it still reads, in the same one colour
           const eye = bl - r > 36;
           if (!eye && Math.random() > (lum > 0.62 ? 0.9 : lum * 0.15)) continue;
@@ -241,8 +268,9 @@ export function DotWordmark({ className }: { className?: string }) {
       from = { x: fx, y: fy, wait };
     };
     /** The glow at distance `d` (0 at the pointer, 1 at the edge of its reach) and heat `k`. */
+    const glow = onLight ? GLOW_ON_LIGHT : GLOW;
     const tint = (d: number, k: number) =>
-      GLOW[Math.min(HUES - 1, Math.floor(d * HUES)) * HEATS + Math.min(HEATS - 1, Math.floor(k * HEATS))];
+      glow[Math.min(HUES - 1, Math.floor(d * HUES)) * HEATS + Math.min(HEATS - 1, Math.floor(k * HEATS))];
 
     /** Draw every speck where it is now; during the gather, part of the way in from the haze. */
     const draw = (now: number) => {
@@ -278,8 +306,9 @@ export function DotWordmark({ className }: { className?: string }) {
     /** One step of the springs; true while anything still moves or glows. */
     const step = (dt: number) => {
       if (!specks) return false;
-      const reach = REACH * scale;
-      const push = PUSH * scale;
+      // on a light footer a smaller, gentler ring: the same touch reads bigger on paper
+      const reach = REACH * scale * (onLight ? 0.72 : 1);
+      const push = PUSH * scale * (onLight ? 0.7 : 1);
       const cool = dt / 0.4;
       const decay = Math.exp(-STIFF * dt);
       let moving = false;
@@ -399,11 +428,11 @@ export function DotWordmark({ className }: { className?: string }) {
       wrap.removeEventListener("pointermove", move);
       wrap.removeEventListener("pointerleave", leave);
     };
-  }, []);
+  }, [theme]);
 
   return (
     <div ref={wrapRef} aria-hidden="true" className={`select-none ${className ?? ""}`}>
-      <canvas ref={ref} className="block w-full text-paper" style={{ fontFamily: "var(--font-chakra-petch), var(--font-geist), sans-serif" }} />
+      <canvas ref={ref} className="block w-full text-ink" style={{ fontFamily: "var(--font-chakra-petch), var(--font-geist), sans-serif" }} />
     </div>
   );
 }

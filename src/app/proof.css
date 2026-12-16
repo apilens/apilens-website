@@ -150,13 +150,13 @@
 
 /* Footer columns (appendices.tsx), after openscale.so: hairlines between them, two per row on phones. */
 .foot-col + .foot-col {
-  border-left: 1px solid #3a362e;
+  border-left: 1px solid var(--rule);
 }
 @media (max-width: 1023px) {
   .foot-col:nth-child(odd) {
     border-left: 0;
   }
   .foot-col:nth-child(n + 3) {
-    border-top: 1px solid #3a362e;
+    border-top: 1px solid var(--rule);
   }
 }

@@ -38,7 +38,6 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const names = useRef<(HTMLSpanElement | null)[]>([]);
-  const lines = useRef<(HTMLDivElement | null)[]>([]);
 
   // Stage only where it helps: wide, tall enough, and motion welcome.
   useEffect(() => {
@@ -58,7 +57,9 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
     g.nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 76;
     g.top = window.scrollY + el.getBoundingClientRect().top;
     g.range = Math.max(1, el.offsetHeight - (window.innerHeight - g.nav));
-    g.space = room.current ? room.current.clientHeight - 120 : 400;
+    // what the screen may use: the room, less the name band above it and the link below it
+    const band = (room.current?.querySelector(".gl-names") as HTMLElement | null)?.offsetHeight ?? 100;
+    g.space = room.current ? room.current.clientHeight - band - 90 : 400;
     g.width = stage.current?.clientWidth ?? 1100;
     for (let i = 0; i < N; i++) {
       const inner = cards.current[i]?.firstElementChild as HTMLElement | null;
@@ -114,14 +115,9 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
         }
         const name = names.current[i];
         if (name) {
-          // the parallax: the name drifts the other way, slower, far behind
-          name.style.transform = `translate3d(0, ${-d * 8}vh, 0)`;
+          // the parallax: the name drifts the other way, slower than the screen
+          name.style.transform = `translate3d(0, ${-d * 60}%, 0)`;
           name.style.opacity = String(1 - soft(clamp(a / 0.5, 0, 1)));
-        }
-        const line = lines.current[i];
-        if (line) {
-          line.style.transform = `translate3d(0, ${d * 12}px, 0)`;
-          line.style.opacity = String(fade);
         }
       }
       const now = Math.round(p);
@@ -252,15 +248,6 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
   return (
     <div ref={section} className="gl-scroll relative" style={{ height: `calc(100svh - var(--nav) + ${(N - 1) * STEP_VH}svh)` }}>
       <div className="gl-sticky sticky flex flex-col items-center gap-[clamp(10px,1.8vh,20px)] overflow-hidden py-[clamp(16px,3vh,36px)]">
-        {/* the parallax layer: each product's name, huge and faint, far behind the screens */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[26%] z-0 flex h-[26%] items-center justify-center overflow-hidden">
-          {mods.map((x, i) => (
-            <span key={x.slug} ref={(n) => void (names.current[i] = n)} className="gl-name serif absolute w-max whitespace-nowrap">
-              {x.name}
-            </span>
-          ))}
-        </div>
-
         <div className="relative z-10 flex flex-col items-center gap-[clamp(6px,1.2vh,12px)] text-center">
           <h2 id="products-h" className="serif text-[clamp(32px,min(3.8vw,5.6vh),56px)] leading-[1.04]">
             Everything you need, <em>in one place.</em>
@@ -281,17 +268,15 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
           ))}
         </nav>
 
-        {/* the name, the line, the screen and the link: one group, centred under the heading */}
+        {/* the screen and the link: one group, centred under the heading; the product's name is the big one behind */}
         <div ref={room} className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[clamp(14px,2.6vh,28px)]">
-          {/* which product, and what it does in its own words: changes with the screen */}
-          <div className="relative grid h-[calc(1.3em+26px)] w-full place-items-center text-[clamp(18px,min(1.6vw,2.6vh),24px)]">
+          {/* the product's name, big and faint, in its own band above the screen: the only label,
+              drifting the other way, slower (the parallax) */}
+          <div aria-hidden="true" className="gl-names pointer-events-none relative w-full overflow-hidden">
             {mods.map((x, i) => (
-              <div key={x.slug} ref={(n) => void (lines.current[i] = n)} aria-hidden={i !== at} className="gl-line absolute flex flex-col items-center gap-2.5">
-                <span className="text-[13.5px] font-medium leading-none text-ink/60">{x.name}</span>
-                <p className="serif whitespace-nowrap leading-none">
-                  {x.title} <em>{x.tail}</em>
-                </p>
-              </div>
+              <span key={x.slug} ref={(n) => void (names.current[i] = n)} className="gl-name serif absolute inset-x-0 top-0 text-center whitespace-nowrap">
+                {x.name}
+              </span>
             ))}
           </div>
 

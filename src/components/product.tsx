@@ -100,7 +100,7 @@ export function PullRequest() {
               same item, one gets stuck and fails. This takes the payment first, then holds the item.
             </p>
           </div>
-          <p className="flex flex-wrap gap-1.5 pl-8">
+          <p className="flex flex-wrap gap-1.5 pl-8 [@media(min-width:1024px)_and_(max-height:780px)]:hidden">
             <span className="py-0.5 text-[12px] text-[#59636e]">Proof:</span>
             {["the failed request", "the slow step", "the release", "what the user saw"].map((r) => (
               <span key={r} className="rounded-full bg-[#ddf4ff] px-2 py-0.5 text-[11.5px] text-[#0969da]">
