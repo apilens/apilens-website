@@ -76,7 +76,6 @@ const LANGS: Lang[] = [
           ["from flask import Flask"],
           ["from apilens import ApiLensClient, ApiLensConfig", true],
           ["from apilens.flask import instrument_app", true],
-          [""],
           ["app = Flask(__name__)"],
           [`client = ${PY_CLIENT}`, true],
           ['instrument_app(app, client, app_id="checkout")', true],
@@ -92,7 +91,6 @@ const LANGS: Lang[] = [
           ["from starlette.applications import Starlette"],
           ["from apilens import ApiLensClient, ApiLensConfig", true],
           ["from apilens.starlette import instrument_app", true],
-          [""],
           ["app = Starlette()"],
           [`client = ${PY_CLIENT}`, true],
           ['instrument_app(app, client, app_id="checkout")', true],
@@ -107,10 +105,8 @@ const LANGS: Lang[] = [
         lines: [
           ["from litestar import Litestar"],
           ["from apilens import ApiLensClient, ApiLensConfig, ApiLensPlugin", true],
-          [""],
           [`client = ${PY_CLIENT}`, true],
           ["app = Litestar("],
-          ["    route_handlers=[...],"],
           ['    plugins=[ApiLensPlugin(client=client, app_id="checkout")],', true],
           [")"],
         ],
@@ -159,7 +155,6 @@ const LANGS: Lang[] = [
         lines: [
           ['import { Module } from "@nestjs/common";'],
           ['import { ApiLensModule } from "apilens-js-sdk/nestjs";', true],
-          [""],
           ["@Module({"],
           [`  imports: [ApiLensModule.forRoot({ apiKey: ${KEY}, appId: "checkout" })],`, true],
           ["})"],
@@ -231,7 +226,7 @@ const COUNT = ["", "one line", "two lines", "three lines", "four lines"];
 /** One numbered step: the number and a short label on the left, the thing to do on the right. */
 function Step({ n, label, children, last }: { n: number; label: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <li className={`grid gap-3 px-5 py-5 sm:grid-cols-[148px_minmax(0,1fr)] sm:gap-6 sm:px-6 ${last ? "" : "border-b border-rule"}`}>
+    <li className={`grid gap-3 px-5 py-5 sm:grid-cols-[148px_minmax(0,1fr)] sm:gap-6 sm:px-6 lg:py-3.5 ${last ? "" : "border-b border-rule"}`}>
       <div className="flex items-center gap-2.5 sm:items-start sm:pt-[7px]">
         <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-rule bg-paper font-mono text-[11px] text-ink">{n}</span>
         <span className="text-[14px] font-medium text-ink">{label}</span>
@@ -265,7 +260,7 @@ export function SetupView() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5 lg:gap-3">
       <PlayOnView className="setup-view overflow-hidden rounded-[8px] border border-[#cfcabf] bg-card shadow-[0_18px_40px_-28px_rgba(22,20,15,0.3)]">
         {/* pick your language, then your framework */}
         <div className="border-b border-rule bg-paper-2">
@@ -299,7 +294,7 @@ export function SetupView() {
                 type="button"
                 aria-selected={f.id === fw.id}
                 onClick={() => setPicked((p) => ({ ...p, [lang.id]: f.id }))}
-                className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2 text-[13px] transition-colors ${
+                className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 py-2 text-[13px] lg:py-1.5 transition-colors ${
                   f.id === fw.id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
                 }`}
               >
@@ -328,7 +323,7 @@ export function SetupView() {
           <Step n={2} label={`Paste ${COUNT[added] ?? `${added} lines`}`}>
             <div className="overflow-hidden rounded-[6px] border border-rule">
               <div className="border-b border-rule bg-paper px-3 py-1.5 font-mono text-[11.5px] text-muted">{fw.file}</div>
-              <pre key={`${lang.id}-${fw.id}`} className="overflow-x-auto py-2 font-mono text-[12.5px] leading-[1.85]">
+              <pre key={`${lang.id}-${fw.id}`} className="overflow-x-auto py-2 font-mono text-[12.5px] leading-[1.85] lg:py-1.5 lg:leading-[1.65]">
                 {fw.lines.map(([code, add], i) => (
                   <div key={i} className={`flex min-w-max ${add ? "su-add" : ""}`} style={add ? ({ "--i": fw.lines.filter((l, j) => l[1] && j < i).length } as React.CSSProperties) : undefined}>
                     <span className="w-8 shrink-0 select-none pr-2 text-right text-[#b3ad9f]">{i + 1}</span>

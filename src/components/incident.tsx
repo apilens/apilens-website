@@ -87,12 +87,12 @@ export function Hero() {
       <HeroAura />
       <div className={`${PAGE} relative flex flex-col items-center justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] text-center pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
         <FrameMarks />
-        <p className="hero-in font-mono text-[12px] font-medium uppercase leading-none tracking-[0.08em]" style={{ "--d": "0ms" } as React.CSSProperties}>
-          <span aria-hidden="true">
+        <p className="hero-in font-mono text-[10px] font-medium uppercase leading-none tracking-[0.08em] sm:text-[12px]" style={{ "--d": "0ms" } as React.CSSProperties}>
+          <span aria-hidden="true" className="hidden sm:inline">
             <span className="text-muted">/</span>/{" "}
           </span>
-          <DecryptText text="API MONITORING THAT FIXES THINGS" delay={150} />
-          <span aria-hidden="true">
+          <DecryptText text="MONITORING AND OBSERVABILITY THAT FIXES THINGS" delay={150} />
+          <span aria-hidden="true" className="hidden sm:inline">
             {" "}/<span className="text-muted">/</span>
           </span>
         </p>
