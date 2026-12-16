@@ -1,4 +1,5 @@
-import { Avatar, Eagle, Logo } from "./logos";
+import { Eagle, Logo } from "./logos";
+import { PlayOnView } from "./play-on-view";
 
 /**
  * The incident's evidence drawn as the screens it lives on: the APILens incident and request views,
@@ -21,50 +22,6 @@ export function Window({ path, right, children, className }: { path: string; rig
 }
 
 const Dot = ({ className }: { className: string }) => <i className={`inline-block h-2 w-2 shrink-0 rounded-full ${className}`} />;
-
-/* ─── C3 · Root cause ─────────────────────────────────────────────────────── */
-
-const CODE: [number, string, boolean?][] = [
-  [84, "def reserve(cart):"],
-  [85, "    with db.transaction():"],
-  [86, "        rows = select_for_update(cart.skus)", true],
-  [87, "        charge = payment.capture(cart)"],
-  [88, "        decrement(rows)"],
-  [89, "    return charge"],
-];
-
-/** GitHub's blame view of the file, with the line that #412 moved. */
-export function BlameView() {
-  return (
-    <div className="overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white shadow-[0_18px_40px_-24px_rgba(22,20,15,0.35)]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-2 text-[12px]">
-        <Logo name="github" size={16} />
-        <span className="text-[#59636e]">northwind / shop /</span>
-        <span className="font-semibold">inventory / reserve.py</span>
-        <span className="ml-auto rounded-[6px] border border-[#d0d7de] bg-white px-2 py-0.5 text-[11px] font-medium">Blame</span>
-      </div>
-      <div className="overflow-x-auto font-mono text-[12px] leading-[1.7]">
-        {CODE.map(([n, code, hot]) => (
-          <div key={n} className={`flex min-w-max ${hot ? "bg-red-bg" : ""}`}>
-            <span className={`hidden w-[150px] shrink-0 items-center gap-1.5 truncate border-r sm:flex border-[#d0d7de] px-2 text-[10.5px] ${hot ? "text-ink" : "text-[#8c959f]"}`}>
-              {hot ? (
-                <>
-                  <Avatar name="dana" tone="#8250df" size={14} /> #412 · 21 min ago
-                </>
-              ) : (
-                n === 84 && "a3f9e1c · 8 months ago"
-              )}
-            </span>
-            <span className="w-9 shrink-0 select-none pr-2 text-right text-[#8c959f]">{n}</span>
-            <span className="whitespace-pre pr-4">
-              {code}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ─── C4 · Pull request ───────────────────────────────────────────────────── */
 
@@ -89,16 +46,20 @@ const PR_DIFF: ["-" | "+" | " ", string][] = [
   [" ", "    decrement(rows)"],
 ];
 
-/** The pull request as GitHub shows it. */
+/**
+ * The pull request as GitHub shows it. Plays once in view (`.pr-view` in globals.css): the old line
+ * is marked → the new lines arrive → the three checks go from running to passed, one by one →
+ * the Merge button turns on, waiting for you. Resting styles are the finished state.
+ */
 export function PullRequest() {
   return (
-    <div className="overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white shadow-[0_18px_40px_-24px_rgba(22,20,15,0.35)]">
+    <PlayOnView className="pr-view overflow-hidden rounded-[6px] border border-[#d0d7de] bg-white shadow-[0_18px_40px_-24px_rgba(22,20,15,0.35)]">
       <div className="flex flex-col gap-2 border-b border-[#d0d7de] px-5 pb-0 pt-[clamp(12px,1.8vh,16px)]">
         <p className="flex items-center gap-2 text-[12px] text-[#59636e]">
           <Logo name="github" size={16} /> northwind / shop
         </p>
         <p className="text-[clamp(17px,1.5vw,21px)] leading-snug">
-          fix(checkout): take the inventory lock after payment capture <span className="text-[#59636e]">#418</span>
+          Fix checkout: take the payment before holding the item <span className="text-[#59636e]">#418</span>
         </p>
         <p className="flex flex-wrap items-center gap-2 text-[13px] text-[#59636e]">
           <span className="inline-flex items-center gap-1 rounded-full bg-[#1f883d] px-2.5 py-1 text-[12px] font-medium text-white">
@@ -107,7 +68,7 @@ export function PullRequest() {
           <span className="font-semibold text-ink">apilens</span>
           <span className="rounded-full border border-[#d0d7de] px-1.5 text-[10px]">bot</span>
           wants to merge 1 commit into <code className="rounded-[6px] bg-[#ddf4ff] px-1.5 font-mono text-[11px] text-[#0969da]">main</code> from{" "}
-          <code className="rounded-[6px] bg-[#ddf4ff] px-1.5 font-mono text-[11px] text-[#0969da]">fix/inc-2291</code>
+          <code className="rounded-[6px] bg-[#ddf4ff] px-1.5 font-mono text-[11px] text-[#0969da]">fix/checkout-timeout</code>
         </p>
         <div className="mt-1 flex gap-5 text-[12px]">
           {[
@@ -135,13 +96,14 @@ export function PullRequest() {
           <div className="flex items-start gap-2.5">
             <Eagle size={22} className="mt-0.5 rounded-full ring-1 ring-[#d0d7de]" />
             <p className="text-[14px] leading-[1.55]">
-              <span className="font-semibold">Why.</span> Since #412, reserve() holds a row lock while payment.capture() runs (p95 5 s under load).
-              Concurrent checkouts on the same SKU time out. Move the lock after capture and re-check stock.
+              <span className="font-semibold">Why.</span> Since #412, checkout holds the item while the payment runs, up to 5 seconds. When two people buy the
+              same item, one gets stuck and fails. This takes the payment first, then holds the item.
             </p>
           </div>
           <p className="flex flex-wrap gap-1.5 pl-8">
-            {["inc-2291", "req_8f2a", "span 9c1e", "deploy v2.41.1", "replay 41f"].map((r) => (
-              <span key={r} className="rounded-full bg-[#ddf4ff] px-2 py-0.5 font-mono text-[11px] text-[#0969da]">
+            <span className="py-0.5 text-[12px] text-[#59636e]">Proof:</span>
+            {["the failed request", "the slow step", "the release", "what the user saw"].map((r) => (
+              <span key={r} className="rounded-full bg-[#ddf4ff] px-2 py-0.5 text-[11.5px] text-[#0969da]">
                 {r}
               </span>
             ))}
@@ -155,7 +117,11 @@ export function PullRequest() {
             </p>
             <div className="overflow-x-auto font-mono text-[12px] leading-[1.75]">
               {PR_DIFF.map(([k, c], i) => (
-                <div key={i} className={`flex min-w-max gap-3 px-3 ${k === "-" ? "bg-[#ffebe9]" : k === "+" ? "bg-[#dafbe1]" : ""}`}>
+                <div
+                  key={i}
+                  className={`flex min-w-max gap-3 px-3 ${k === "-" ? "pr-del bg-[#ffebe9]" : k === "+" ? "pr-add bg-[#dafbe1]" : ""}`}
+                  style={k === "+" ? ({ "--i": i } as React.CSSProperties) : undefined}
+                >
                   <span className={k === "-" ? "text-red" : k === "+" ? "text-green" : "text-[#8c959f]"}>{k === "-" ? "−" : k}</span>
                   <span className="whitespace-pre">{c}</span>
                 </div>
@@ -165,38 +131,55 @@ export function PullRequest() {
         </div>
 
         <div className="flex flex-col overflow-hidden rounded-[6px] border border-[#d0d7de] text-[12.5px]">
-          <div className="flex items-center gap-2 border-b border-[#d0d7de] px-3 py-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1f883d]">
-              <svg viewBox="0 0 16 16" width="12" height="12" fill="white" aria-hidden="true">
-                <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
-              </svg>
-            </span>
-            <div>
-              <p className="font-semibold">All checks have passed</p>
-              <p className="text-[11px] text-[#59636e]">3 successful checks</p>
+          <div className="grid border-b border-[#d0d7de]">
+            {/* while the checks run */}
+            <div aria-hidden="true" className="pr-run col-start-1 row-start-1 flex items-center gap-2 px-3 py-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#bf8700]">
+                <i className="block h-2 w-2 rounded-full bg-[#bf8700]" />
+              </span>
+              <div>
+                <p className="font-semibold">Checks are running</p>
+                <p className="text-[11px] text-[#59636e]">Testing the fix</p>
+              </div>
+            </div>
+            <div className="pr-ok col-start-1 row-start-1 flex items-center gap-2 bg-white px-3 py-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1f883d]">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="white" aria-hidden="true">
+                  <path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z" />
+                </svg>
+              </span>
+              <div>
+                <p className="font-semibold">All checks have passed</p>
+                <p className="text-[11px] text-[#59636e]">3 successful checks</p>
+              </div>
             </div>
           </div>
           {[
-            ["actions", "CI / test (push)", "142 passed in 1m 42s"],
-            ["apilens", "apilens / replay req_8f2a", "fails on main, passes here"],
-            ["apilens", "apilens / pii-scan", "fixture redacted in SDK"],
-          ].map(([icon, name, note]) => (
-            <div key={name} className="flex items-center gap-2 border-b border-[#d0d7de] px-3 py-2">
-              <Check />
+            ["actions", "Your tests", "142 passed"],
+            ["apilens", "Replay the failed checkout", "works now"],
+            ["apilens", "Privacy check", "no personal data"],
+          ].map(([icon, name, note], i) => (
+            <div key={name} className="flex items-center gap-2 border-b border-[#d0d7de] px-3 py-2" style={{ "--i": i } as React.CSSProperties}>
+              <span className="grid h-[14px] w-[14px] shrink-0 place-items-center">
+                <i aria-hidden="true" className="pr-pending col-start-1 row-start-1 block h-2 w-2 rounded-full bg-[#bf8700]" />
+                <span className="pr-pass col-start-1 row-start-1">
+                  <Check />
+                </span>
+              </span>
               {icon === "actions" ? <Logo name="actions" size={14} /> : <Eagle size={14} />}
               <span className="truncate">
                 <span className="font-medium">{name}</span> <span className="text-[#59636e]">— {note}</span>
               </span>
             </div>
           ))}
-          <div className="flex items-center gap-2 px-3 py-2.5 text-[#59636e]">
-            <Dot className="bg-[#bf8700]" /> Review required · waiting for you
+          <div className="pr-wait flex items-center gap-2 px-3 py-2.5 text-[#59636e]">
+            <Dot className="bg-[#bf8700]" /> Waiting for your review
           </div>
           <div className="mt-auto px-3 pb-3">
-            <span className="flex h-8 items-center justify-center rounded-[6px] bg-[#1f883d] text-[13px] font-medium text-white">Merge pull request</span>
+            <span className="pr-merge flex h-8 items-center justify-center rounded-[6px] bg-[#1f883d] text-[13px] font-medium text-white">Merge pull request</span>
           </div>
         </div>
       </div>
-    </div>
+    </PlayOnView>
   );
 }

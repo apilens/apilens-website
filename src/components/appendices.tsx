@@ -5,27 +5,27 @@ import { Chapter, PAGE } from "./incident";
 import { Lockup, Logo, type LogoName } from "./logos";
 
 const RULES = [
-  ["Never changes your code on its own.", "It only opens pull requests, in the repos you allow. You decide what gets merged."],
-  ["Never sees what you hide.", "Passwords, cards and anything you mark are removed inside your app, before data leaves your server."],
-  ["Never guesses.", "Every fix links to the request, trace, log or release it came from."],
-  ["Never locks you to one AI model.", "Use your own model key, or a model you run yourself."],
-  ["Never makes big changes alone.", "For anything large, it explains the problem and stops. You decide."],
+  ["Never changes your code on its own.", "It only suggests changes, in the projects you allow. You decide what goes in."],
+  ["Never sees what you hide.", "Passwords, card numbers and anything you mark are removed inside your app, before anything is sent to us."],
+  ["Never guesses.", "Every fix shows its proof: the request, error or release it came from."],
+  ["Never locks you to one AI model.", "Bring your own AI key, or use a model you run yourself."],
+  ["Never makes big changes alone.", "For big problems, it explains what is wrong and stops. You decide."],
 ];
 
 const FAQ = [
-  ["Will it slow my API down?", "No. The SDK sends data in the background, in small batches every few seconds. Bodies are capped at 64 KB."],
-  ["What data leaves my servers?", "Only what you allow. You choose metadata only, redacted, or full capture, and redaction runs in the SDK before anything is sent."],
-  ["Do I need to replace my current tools?", "No. Start with one service next to what you use today. If you already send OpenTelemetry traces or logs, APILens accepts them."],
+  ["Will it slow my API down?", "No. It sends data quietly in the background, a little at a time, so your users never wait on it."],
+  ["What data leaves my servers?", "Only what you allow. You pick how much to send, and private data is hidden inside your app before anything leaves it."],
+  ["Do I need to replace my current tools?", "No. Start with one app next to what you use today. If you already use OpenTelemetry, APILens takes that data too."],
   ["Which frameworks are supported?", "Python (FastAPI, Django, Flask, Starlette, Litestar), Node (Express, Fastify, NestJS, Koa, Hono), Java (Spring Boot) and the browser."],
-  ["Is the pull-request agent available?", "Not yet. It’s in early access. Everything else on this page, from request capture to incidents and alerts, works today."],
-  ["Does my code or data train any model?", "No. Your code and your requests are used for your incidents and nothing else."],
+  ["Can it write fixes today?", "Not yet. Writing fixes is coming soon. Watching your app, finding problems and alerting your team all work today."],
+  ["Does my code or data train any model?", "No. Your code and data are only used to find and fix your problems. Nothing else."],
 ];
 
 /** Three steps to running, each told by the logos it touches. No code: it depends on your stack. */
 const STEPS: { n: string; title: string; line: string; logos: LogoName[]; early?: boolean }[] = [
-  { n: "01", title: "Add the SDK", line: "One package and one line in your app, in the language you already use.", logos: ["python", "node", "java", "js", "otel"] },
-  { n: "02", title: "Connect your repo", line: "So the fix lands as a pull request where your code lives.", logos: ["github"], early: true },
-  { n: "03", title: "Route the alerts", line: "Incidents reach the channel your team already watches.", logos: ["slack", "pagerduty"] },
+  { n: "01", title: "Add our package", line: "Install one package and add one line of code. That’s it.", logos: ["python", "node", "java", "js", "otel"] },
+  { n: "02", title: "Connect your repo", line: "So fixes show up in GitHub, where your code already lives.", logos: ["github"], early: true },
+  { n: "03", title: "Pick where alerts go", line: "Problems show up in the chat your team already uses.", logos: ["slack", "pagerduty"] },
 ];
 
 /** The frameworks the SDKs plug into today. */
@@ -46,8 +46,8 @@ export function Appendices() {
     <>
       <Chapter
         id="rules"
-        time="APPX A"
-        step="Guardrails"
+        time="Promises"
+        step="For the fixing part"
         dot="bg-muted"
         early
         title={
@@ -55,7 +55,7 @@ export function Appendices() {
             What it will <em>never</em> do.
           </>
         }
-        lede="Rules for the fixing part of APILens, now in early access."
+        lede="The part that writes fixes is coming soon. These are the rules it will always follow."
       >
         <ol className="max-w-[936px] border-t border-rule">
           {RULES.map(([h, b], i) => (
@@ -70,15 +70,15 @@ export function Appendices() {
 
       <Chapter
         id="plugs"
-        time="APPX B"
-        step="Setup"
+        time="Setup"
+        step="Three steps"
         dot="bg-muted"
         tone="bg-paper-2"
         title={
           <>
-            Set up in
+            Up and running
             <br />
-            <em>three steps.</em>
+            <em>in three steps.</em>
           </>
         }
       >
@@ -108,7 +108,7 @@ export function Appendices() {
           ))}
         </ol>
         <div className="flex flex-col gap-3">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Plugs into your framework</p>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Works with your framework</p>
           <ul className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[14px] text-muted">
             {FRAMEWORKS.map(([l, name]) => (
               <li key={name} className="flex items-center gap-2">
@@ -127,12 +127,12 @@ export function Appendices() {
 
       <Chapter
         id="bill"
-        time="APPX C"
-        step="Pricing"
+        time="Pricing"
+        step="Pay for what you use"
         dot="bg-muted"
         title={
           <>
-            Simple pricing. <em>No per-seat fees.</em>
+            Simple pricing. <em>No fee per person.</em>
           </>
         }
       >
@@ -141,13 +141,13 @@ export function Appendices() {
 
       <Chapter
         id="compare"
-        time="APPX C"
-        step="Compare plans"
+        time="Compare"
+        step="Side by side"
         dot="bg-muted"
         tone="bg-paper-2"
         title={
           <>
-            Every plan, <em>line by line.</em>
+            Every plan, <em>side by side.</em>
           </>
         }
       >
@@ -156,8 +156,8 @@ export function Appendices() {
 
       <Chapter
         id="faq"
-        time="APPX D"
-        step="Questions"
+        time="Questions"
+        step="Straight answers"
         dot="bg-muted"
         tone="bg-paper-2"
         title={
@@ -185,15 +185,15 @@ export function Appendices() {
 
       <Chapter
         id="early-access"
-        time="APPX E"
-        step="Early access"
+        time="Early access"
+        step="Join the list"
         dot="bg-amber"
         title={
           <>
             Get <em>early access.</em>
           </>
         }
-        lede="Leave your work email and a person from the team writes back."
+        lede="Leave your email. A real person from our team will write back."
       >
         <EarlyAccess />
       </Chapter>
@@ -203,7 +203,7 @@ export function Appendices() {
           <p className="serif text-[clamp(44px,min(6.7vw,10vh),96px)] leading-none">
             Set it up before
             <br />
-            <em>your next incident.</em>
+            <em>something breaks.</em>
           </p>
           <div className="flex flex-wrap gap-3">
             <a href={EARLY_ACCESS_URL} className="inline-flex min-h-[48px] items-center rounded-[2px] bg-paper px-[22px] text-[16px] font-medium text-ink hover:bg-paper-2">

@@ -34,12 +34,12 @@ type Node = {
 const NODES: Node[] = [
   {
     id: "replay",
-    label: "User sessions",
+    label: "What users do",
     logos: ["safari"],
     x: 150,
     y: 78,
     msg: "user taps “Place order”",
-    detail: { title: "What the user saw", rows: [["When", "03:12:04"], ["Device", "Safari on iPhone"], ["Screen", "spinner for 5 s, then “Something went wrong”"]] },
+    detail: { title: "What the user saw", rows: [["When", "03:12:04"], ["Device", "Safari on iPhone"], ["They saw", "a spinner for 5 s, then “Something went wrong”"]] },
   },
   {
     id: "api",
@@ -47,18 +47,18 @@ const NODES: Node[] = [
     logos: ["python", "node"],
     x: 104,
     y: 162,
-    msg: "checkout failed · 500",
+    msg: "checkout failed (error 500)",
     tone: "bad",
-    detail: { title: "The failing request", rows: [["Request", "POST /api/checkout"], ["Result", "500 after 5.2 s"], ["How many", "30 failures in 10 min, all after v2.41.1"]] },
+    detail: { title: "The failing call", rows: [["Call", "POST /api/checkout"], ["Result", "error 500 after 5.2 s"], ["How many", "30 failed in 10 min, all after the new release"]] },
   },
   {
     id: "trace",
-    label: "Traces",
+    label: "Each step",
     logos: ["otel"],
     x: 152,
     y: 246,
     msg: "database waited 5 s",
-    detail: { title: "Where the time went", rows: [["Step", "orders.update in Postgres"], ["Waited", "5.0 s on a row lock"], ["Trace", "9c1e · same request as the 500"]] },
+    detail: { title: "Where the time went", rows: [["Step", "saving the order in the database"], ["Waited", "5 s, stuck behind another checkout"], ["Linked", "the same request that failed"]] },
   },
   {
     id: "logs",
@@ -66,9 +66,9 @@ const NODES: Node[] = [
     icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5",
     x: 108,
     y: 330,
-    msg: "error: query timed out",
+    msg: "error: database too slow",
     tone: "bad",
-    detail: { title: "What the app wrote", rows: [["Level", "ERROR · payments"], ["Message", "query timed out waiting for lock"], ["Linked", "30 lines, same trace id"]] },
+    detail: { title: "What the app wrote", rows: [["Where", "the payments code"], ["Said", "gave up waiting for the database"], ["Linked", "30 lines, all from the failing requests"]] },
   },
   {
     id: "ai",
@@ -77,7 +77,7 @@ const NODES: Node[] = [
     x: 156,
     y: 410,
     msg: "AI call took 3.9 s",
-    detail: { title: "The fraud-check model", rows: [["Call", "fraud check during checkout"], ["Took", "3.9 s, slower than usual"], ["Verdict", "slow, but not the cause"]] },
+    detail: { title: "The fraud-check AI", rows: [["Call", "fraud check during checkout"], ["Took", "3.9 s, slower than usual"], ["Verdict", "slow, but not the cause"]] },
   },
   {
     id: "gh",
@@ -86,9 +86,9 @@ const NODES: Node[] = [
     x: 826,
     y: 162,
     out: true,
-    msg: "PR #418 opened → merged",
+    msg: "fix sent → merged",
     tone: "ok",
-    detail: { title: "The fix, as a pull request", rows: [["Change", "take the lock after payment.capture()"], ["Tested", "against the request that failed"], ["Merged", "by you at 03:23"]] },
+    detail: { title: "The fix, ready to review", rows: [["Change", "2 lines in the checkout code"], ["Checked", "the failed checkout now works"], ["Approved", "by you at 03:23"]] },
   },
   {
     id: "slack",
@@ -99,7 +99,7 @@ const NODES: Node[] = [
     out: true,
     msg: "team alerted → all clear",
     tone: "ok",
-    detail: { title: "What your team heard", rows: [["03:12", "#incidents: checkout is broken"], ["03:22", "PR #418 is ready for review"], ["03:24", "all clear, error rate back to 0.1%"]] },
+    detail: { title: "What your team heard", rows: [["03:12", "#incidents: checkout is broken"], ["03:22", "the fix is ready for review"], ["03:24", "all clear, checkout works again"]] },
   },
 ];
 
@@ -276,7 +276,7 @@ export function RequestHub() {
     <>
     <MobileFlow />
     <div
-      className="hub relative hidden rounded-[12px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block"
+      className="hub marks relative hidden rounded-[2px] border border-rule bg-card shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:block"
       data-paused={paused ? "1" : "0"}
       onPointerLeave={() => setHover(null)}
     >
@@ -298,10 +298,10 @@ export function RequestHub() {
         </defs>
 
         <text x={40} y={36} fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          WHAT COMES IN
+          WHAT YOUR APP SENDS
         </text>
         <text x={W - 40} y={36} textAnchor="end" fontSize={10.5} fill="var(--muted)" letterSpacing="0.08em" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-          WHAT GOES OUT
+          WHAT YOU GET
         </text>
 
         <circle cx={C.x} cy={C.y} r={150} fill="url(#hub-glow)" />
@@ -466,14 +466,14 @@ export function RequestHub() {
 }
 
 const IN: { logos?: LogoName[]; icon?: string; label: string; what: string; bad?: boolean }[] = [
-  { logos: ["safari"], label: "User sessions", what: "user taps “Place order”" },
-  { logos: ["python", "node"], label: "API calls", what: "checkout failed · 500", bad: true },
-  { logos: ["otel"], label: "Traces", what: "database waited 5 s" },
-  { icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", label: "Logs", what: "error: query timed out", bad: true },
+  { logos: ["safari"], label: "What users do", what: "user taps “Place order”" },
+  { logos: ["python", "node"], label: "API calls", what: "checkout failed (error 500)", bad: true },
+  { logos: ["otel"], label: "Each step", what: "database waited 5 s" },
+  { icon: "M5 5h14v14H5zM8 9h8M8 12.5h8M8 16h5", label: "Logs", what: "error: database too slow", bad: true },
   { logos: ["anthropic", "gemini"], label: "AI calls", what: "AI call took 3.9 s" },
 ];
 const OUT: { logos: LogoName[]; label: string; what: string }[] = [
-  { logos: ["github"], label: "GitHub", what: "fix opened → merged" },
+  { logos: ["github"], label: "GitHub", what: "fix sent → merged" },
   { logos: ["slack"], label: "Slack", what: "team alerted → all clear" },
 ];
 
@@ -495,7 +495,7 @@ function Tile({ logos, icon }: { logos?: LogoName[]; icon?: string }) {
 function MobileFlow() {
   return (
     <div className="flex flex-col items-stretch rounded-[12px] border border-rule bg-card p-4 shadow-[0_30px_60px_-38px_rgba(22,20,15,0.4)] md:hidden">
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What comes in</p>
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What your app sends</p>
       <ul className="mt-2 flex flex-col divide-y divide-rule">
         {IN.map((r) => (
           <li key={r.label} className="flex items-center gap-3 py-2">
@@ -517,7 +517,7 @@ function MobileFlow() {
         <span className="font-mono text-[10.5px] text-muted">everything linked to one request</span>
       </div>
       <span aria-hidden="true" className="flow-down mx-auto my-1 block h-8 w-px text-green" />
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What goes out</p>
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-muted">What you get</p>
       <ul className="mt-2 flex flex-col divide-y divide-rule">
         {OUT.map((r) => (
           <li key={r.label} className="flex items-center gap-3 py-2">

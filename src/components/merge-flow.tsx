@@ -1,11 +1,13 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import { Avatar, Eagle, Logo } from "./logos";
+import { PlayOnView } from "./play-on-view";
 
 /**
- * C5 · You review, you merge. Plays once when it scrolls into view: the cursor merges #418, Slack
- * hears about it, and the error rate falls back. Reduced motion shows the finished state.
+ * C5 · You review, you merge. One story across three cards, told in order so the eye follows it
+ * (styles under `.merge-flow` in globals.css):
+ * a soft spotlight moves card to card so there is one place to look at a time: GitHub (you
+ * approve, your named cursor clicks Merge) → Slack (the thread catches up: merged, 11 minutes
+ * after the alert) → the timeline (failed checkouts fall to 0.1%). Each step also lights on the
+ * timeline. When it ends, every card is back to full, readable. Resting styles are the end state.
  */
 
 /** Error rate 03:18–03:26: high until the merge at 03:23, then back to normal. */
@@ -20,43 +22,25 @@ const RH = 54;
 const recovery = RECOVERY.map((v, i) => `${i ? "L" : "M"}${((i / 48) * RW).toFixed(1)},${(RH - (v / 15) * RH).toFixed(1)}`).join("");
 
 const STEPS = [
-  ["03:19", "PR #418 opened", "bg-ink"],
+  ["03:19", "Fix opened", "bg-ink"],
   ["03:22", "You approve", "bg-ink"],
-  ["03:23", "Merged into main", "bg-[#8250df]"],
-  ["03:24", "Error rate 0.1% · resolved", "bg-green"],
+  ["03:23", "Merged", "bg-[#8250df]"],
+  ["03:24", "Fixed", "bg-green"],
 ] as const;
 
 export function MergeFlow() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [play, setPlay] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setPlay(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.45 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <div ref={ref} data-play={play ? "1" : "0"} className="merge-flow flex flex-col gap-3">
+    <PlayOnView className="merge-flow flex flex-col gap-3">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* GitHub: the merge box */}
-        <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#d0d7de] bg-white shadow-[0_24px_48px_-32px_rgba(22,20,15,0.4)]">
+        <div className="mf-gh flex flex-col overflow-hidden rounded-[10px] border border-[#d0d7de] bg-white shadow-[0_24px_48px_-32px_rgba(22,20,15,0.4)]">
           <div className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 py-2.5 text-[12px] text-[#59636e]">
             <Logo name="github" size={15} />
             northwind / shop <span className="text-[#8c959f]">·</span> <span className="font-medium text-ink">#418</span>
           </div>
           <div className="flex flex-col gap-2.5 px-4 py-3.5">
-            <p className="text-[15px] font-semibold leading-snug">fix(checkout): take the inventory lock after payment capture</p>
-            <div className="flex items-center gap-2 text-[12.5px]">
+            <p className="text-[15px] font-semibold leading-snug">Fix checkout: take the payment before holding the item</p>
+            <div className="mf-approve flex items-center gap-2 text-[12.5px]">
               <Avatar name="you" tone="#2f6fed" size={20} />
               <span>
                 <span className="font-semibold">you</span> <span className="text-[#59636e]">approved these changes</span>
@@ -65,9 +49,9 @@ export function MergeFlow() {
             </div>
             <ul className="flex flex-col divide-y divide-[#d0d7de] rounded-[8px] border border-[#d0d7de] text-[12.5px]">
               {[
-                ["actions", "CI / test", "142 passed · 1m 42s"],
-                ["eagle", "apilens / replay req_8f2a1c", "fails on main, passes here"],
-                ["eagle", "apilens / pii-scan", "fixture redacted"],
+                ["actions", "Your tests", "142 passed"],
+                ["eagle", "Replay the failed checkout", "works now"],
+                ["eagle", "Privacy check", "no personal data"],
               ].map(([icon, name, note]) => (
                 <li key={name} className="flex items-center gap-2 px-3 py-2">
                   <svg viewBox="0 0 16 16" width="13" height="13" className="shrink-0 fill-green" aria-hidden="true">
@@ -90,16 +74,20 @@ export function MergeFlow() {
                   Merged
                 </span>
               </span>
-              <span className="mf-note text-[12px] text-[#59636e]">fix/inc-2291 merged into main at 03:23</span>
-              <svg className="mf-cursor pointer-events-none absolute left-[120px] top-[16px] h-5 w-5 drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 3l14 8-6 1.5L10 19z" fill="#16140f" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
-              </svg>
+              <span className="mf-note text-[12px] text-[#59636e]">Merged into main at 03:23</span>
+              {/* your cursor, named: it is you who merges, never the bot */}
+              <span aria-hidden="true" className="mf-cursor pointer-events-none absolute left-[120px] top-[16px] flex items-start">
+                <svg className="h-5 w-5 drop-shadow-[0_2px_3px_rgba(0,0,0,0.25)]" viewBox="0 0 24 24">
+                  <path d="M5 3l14 8-6 1.5L10 19z" fill="#2f6fed" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+                </svg>
+                <span className="-ml-1 mt-4 rounded-[4px] bg-[#2f6fed] px-1.5 py-px text-[11px] font-medium text-white shadow-[0_2px_6px_-2px_rgba(47,111,237,0.6)]">you</span>
+              </span>
             </div>
           </div>
         </div>
 
         {/* Slack: the thread */}
-        <div className="flex flex-col overflow-hidden rounded-[10px] border border-[#dddddd] bg-white shadow-[0_24px_48px_-32px_rgba(22,20,15,0.4)]">
+        <div className="mf-slack flex flex-col overflow-hidden rounded-[10px] border border-[#dddddd] bg-white shadow-[0_24px_48px_-32px_rgba(22,20,15,0.4)]">
           <div className="flex items-center gap-2 border-b border-[#dddddd] px-4 py-2.5">
             <Logo name="slack" size={15} />
             <span className="text-[13.5px] font-bold"># incidents</span>
@@ -107,9 +95,9 @@ export function MergeFlow() {
           </div>
           <div className="flex flex-col gap-3 px-4 py-3.5 text-[13.5px] leading-[1.45] text-[#1d1c1d]">
             {[
-              ["APILens", "3:19 AM", "PR #418 is ready for inc-2291. Fails before, passes after. 1 file, +2 −1.", true, ""],
-              ["you", "3:22 AM", "looks right, merging", false, ""],
-              ["APILens", "3:23 AM", "Merged. Error rate back to 0.1%. Postmortem draft is in the incident.", true, "mf-last"],
+              ["APILens", "3:19 AM", "The checkout fix is ready: PR #418. It works now.", true, ""],
+              ["you", "3:22 AM", "looks right, merging", false, "mf-reply"],
+              ["APILens", "3:23 AM", "Merged. Checkout works again, 11 minutes after the alert.", true, "mf-last"],
             ].map(([who, time, msg, app, cls]) => (
               <div key={time as string} className={`flex gap-2.5 ${cls}`}>
                 {app ? (
@@ -126,7 +114,7 @@ export function MergeFlow() {
                     <span className="text-[11px] text-[#616061]">{time}</span>
                   </p>
                   <p>
-                    {cls && <span className="text-green">✓ </span>}
+                    {cls === "mf-last" && <span className="text-green">✓ </span>}
                     {msg}
                   </p>
                 </div>
@@ -137,10 +125,10 @@ export function MergeFlow() {
       </div>
 
       {/* what happened, and the error rate coming back down */}
-      <div className="flex flex-col gap-4 rounded-[10px] border border-rule bg-card px-5 py-3 md:flex-row md:items-center">
+      <div className="mf-tl flex flex-col gap-4 rounded-[10px] border border-rule bg-card px-5 py-3 md:flex-row md:items-center">
         <ol className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-2 text-[13px]">
           {STEPS.map(([t, label, dot], i) => (
-            <li key={t} className="flex items-center gap-2">
+            <li key={t} className={`flex items-center gap-2 ${i ? "mf-step" : ""}`} style={{ "--d": ["0s", "0.4s", "2s", "4.4s"][i] } as React.CSSProperties}>
               {i > 0 && <span aria-hidden="true" className="hidden h-px w-6 bg-rule sm:block" />}
               <i className={`block h-2 w-2 rounded-full ${dot}`} />
               <span className="font-mono text-[11.5px] tabular-nums text-muted">{t}</span>
@@ -154,13 +142,13 @@ export function MergeFlow() {
             <path className="mf-line" d={recovery} pathLength={1} fill="none" stroke="var(--green)" strokeWidth="1.75" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           </svg>
           <p className="flex flex-col font-mono text-[11px] leading-[1.4]">
-            <span className="text-muted">error rate</span>
+            <span className="text-muted">failed checkouts</span>
             <span className="tabular-nums">
-              <span className="text-red">14.2%</span> → <span className="font-medium text-green">0.1%</span>
+              <span className="text-red">14.2%</span> → <span className="mf-num font-medium text-green">0.1%</span>
             </span>
           </p>
         </div>
       </div>
-    </div>
+    </PlayOnView>
   );
 }

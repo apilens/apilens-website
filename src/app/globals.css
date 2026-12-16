@@ -21,6 +21,8 @@
   /* Motion: strong curves, never ease-in on anything the reader is watching. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* the "flow" curve: long, soft settle, so staggered items pour in rather than tick */
+  --ease-flow: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -204,8 +206,10 @@
   }
 }
 
-/* C5 · the merge plays once in view: cursor clicks Merge, Slack hears, the error rate falls.
-   The resting styles are the finished state, so reduced motion and print show the outcome. */
+/* C5 · You review, you merge: plays once in view (merge-flow.tsx). One place to look at a time:
+   a soft spotlight (the other cards step back to 45%) moves GitHub → Slack → timeline, then all
+   three return to full. 0.3 s you approve → 0.9 s your cursor glides to Merge, clicks at 1.9 s →
+   2.0 s Merged → 2.9 s Slack catches up → 4.2 s failed checkouts fall → 4.4 s Fixed. */
 .mf-merge,
 .mf-cursor {
   opacity: 0;
@@ -214,33 +218,107 @@
   .merge-flow[data-play="0"] .mf-merge {
     opacity: 1;
   }
-  .merge-flow[data-play="0"] :is(.mf-merged, .mf-note, .mf-last) {
+  .merge-flow[data-play="0"] :is(.mf-approve, .mf-reply, .mf-merged, .mf-note, .mf-last) {
     opacity: 0;
+  }
+  .merge-flow[data-play="0"] :is(.mf-slack, .mf-tl) {
+    opacity: 0.45;
+  }
+  .merge-flow[data-play="0"] .mf-step {
+    opacity: 0.3;
   }
   .merge-flow[data-play="0"] .mf-line {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
+
+  /* the spotlight: one 6 s timeline per card */
+  .merge-flow[data-play="1"] .mf-gh {
+    animation: mf-focus-gh 6s ease both;
+  }
+  .merge-flow[data-play="1"] .mf-slack {
+    animation: mf-focus-slack 6s ease both;
+  }
+  .merge-flow[data-play="1"] .mf-tl {
+    animation: mf-focus-tl 6s ease both;
+  }
+
+  /* GitHub: you approve, your cursor merges */
+  .merge-flow[data-play="1"] .mf-approve {
+    animation: mf-in 0.9s var(--ease-flow) 0.3s both;
+  }
   .merge-flow[data-play="1"] .mf-cursor {
-    animation: mf-cursor 1.7s cubic-bezier(0.77, 0, 0.175, 1) both;
+    animation: mf-cursor 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.9s both;
   }
   .merge-flow[data-play="1"] .mf-merge {
-    animation: mf-out 0.18s ease 1.05s both;
+    animation: mf-out 0.5s ease 1.95s both;
   }
   .merge-flow[data-play="1"] .mf-merged {
-    animation: mf-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) 1.05s both;
+    animation: mf-in 0.8s var(--ease-flow) 1.95s both;
   }
   .merge-flow[data-play="1"] .mf-note {
-    animation: mf-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) 1.2s both;
+    animation: mf-in 0.9s var(--ease-flow) 2.15s both;
+  }
+  /* Slack catches up */
+  .merge-flow[data-play="1"] .mf-reply {
+    animation: mf-in 0.9s var(--ease-flow) 2.9s both;
   }
   .merge-flow[data-play="1"] .mf-last {
-    animation: mf-rise 0.4s cubic-bezier(0.23, 1, 0.32, 1) 1.6s both;
+    animation: mf-in 0.9s var(--ease-flow) 3.3s both;
+  }
+  /* the timeline: each step lights as it happens (--d per step), then the result */
+  .merge-flow[data-play="1"] .mf-step {
+    animation: mf-light 0.9s var(--ease-flow) var(--d) both;
   }
   .merge-flow[data-play="1"] .mf-line {
     stroke-dasharray: 1;
-    animation: mf-draw 0.9s cubic-bezier(0.23, 1, 0.32, 1) 2s both;
+    animation: mf-draw 1.4s var(--ease-flow) 4.1s both;
+  }
+  .merge-flow[data-play="1"] .mf-num {
+    animation: mf-glow 1.4s var(--ease-flow) 4.8s both;
   }
 }
+@keyframes mf-focus-gh {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  50%,
+  84% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes mf-focus-slack {
+  0%,
+  44% {
+    opacity: 0.45;
+  }
+  50%,
+  64% {
+    opacity: 1;
+  }
+  70%,
+  84% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes mf-focus-tl {
+  0%,
+  64% {
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+/* glide in from the bottom right, settle on Merge, press, rest, drift away */
 @keyframes mf-cursor {
   0% {
     opacity: 0;
@@ -249,20 +327,20 @@
   15% {
     opacity: 1;
   }
-  50% {
+  55% {
     opacity: 1;
     transform: translate(0, 0) scale(1);
   }
-  58% {
-    transform: translate(0, 0) scale(0.85);
+  61% {
+    transform: translate(0, 0) scale(0.86);
   }
-  66% {
+  68% {
     opacity: 1;
     transform: translate(0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(10px, 6px);
+    transform: translate(12px, 8px);
   }
 }
 @keyframes mf-out {
@@ -276,21 +354,21 @@
 @keyframes mf-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translateY(6px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
-@keyframes mf-rise {
+@keyframes mf-light {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 0.3;
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 @keyframes mf-draw {
@@ -300,6 +378,22 @@
   to {
     stroke-dashoffset: 0;
   }
+}
+/* the result catches the eye once, softly */
+@keyframes mf-glow {
+  0% {
+    background: transparent;
+  }
+  35% {
+    background: var(--green-bg);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.mf-num {
+  border-radius: 3px;
+  padding-inline: 2px;
 }
 
 /* Phones: the hub's dashed connector, flowing downward. */
@@ -614,3 +708,399 @@
 .brand-word__lens { color: #4a3ae6; }
 .brand-word--on-dark { color: var(--paper); }
 .brand-word--on-dark .brand-word__lens { color: #a4aaf0; }
+
+/* ───────────── C1 · Detect: plays once in view (incident-view.tsx) ─────────────
+   One clock, read left to right. The line draws from the release to 03:12 → it holds while the
+   alert fires → time runs on and the head start fills green until the customer email lands.
+   One thing moves at a time; resting styles are the finished state. */
+.dv-watch {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .detect-view[data-play="0"] .dv-line {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  .detect-view[data-play="0"] :is(.dv-alert, .dv-dot, .dv-alerted, .dv-gap, .dv-gap-label, .dv-customer) {
+    opacity: 0;
+  }
+  .detect-view[data-play="0"] .dv-watch {
+    opacity: 1;
+  }
+
+  /* 0.3 → 1.6 s: errors climb after the release, up to 03:12. Hold. 2.2 → 3.9 s: time runs on. */
+  .detect-view[data-play="1"] .dv-line {
+    animation: dv-clock 3.6s linear 0.3s both;
+  }
+  /* 1.6 s: the alert fires, all at once, as one moment */
+  .detect-view[data-play="1"] .dv-dot {
+    animation: dv-pop 0.8s var(--ease-flow) 1.6s both;
+  }
+  .detect-view[data-play="1"] .dv-ring {
+    animation: dv-ring 1.6s var(--ease-flow) 1.65s forwards;
+  }
+  .detect-view[data-play="1"] .dv-alert {
+    animation: dv-in 0.8s var(--ease-flow) 1.65s both;
+  }
+  .detect-view[data-play="1"] .dv-watch {
+    animation: dv-out 0.5s ease 1.6s both;
+  }
+  .detect-view[data-play="1"] .dv-alerted {
+    animation: dv-in 0.8s var(--ease-flow) 1.75s both;
+  }
+  /* 2.2 s: the head start fills at the clock's own speed, reaching the customer at 3.6 s */
+  .detect-view[data-play="1"] .dv-gap {
+    transform-origin: left center;
+    animation: dv-fill 1.6s var(--ease-flow) 2.2s both;
+  }
+  .detect-view[data-play="1"] .dv-customer {
+    animation: dv-in 0.9s var(--ease-flow) 3.45s both;
+  }
+  .detect-view[data-play="1"] .dv-gap-label {
+    animation: dv-in 0.9s var(--ease-flow) 3.7s both;
+  }
+}
+/* 12 of 35 minutes drawn by 1.3 s, held 0.6 s, the remaining 23 minutes by 3.6 s */
+@keyframes dv-clock {
+  0% {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  36.1% {
+    clip-path: inset(-10% 65.71% -10% 0);
+  }
+  52.8% {
+    clip-path: inset(-10% 65.71% -10% 0);
+  }
+  100% {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+@keyframes dv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dv-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+@keyframes dv-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes dv-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dv-fill {
+  from {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* ───────────── C3 · Why it broke: plays once in view (cause-view.tsx) ─────────────
+   Drawn as GitHub's blame view. The line is selected → APILens's comment opens under it →
+   its proof arrives line by line. Quiet, like the real tool. Resting styles are the end state. */
+.cv-hot {
+  background: #fff8c5;
+  box-shadow: inset 3px 0 0 #d4a72c;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cause-view[data-play="0"] .cv-hot {
+    background: transparent;
+    box-shadow: none;
+  }
+  .cause-view[data-play="0"] :is(.cv-comment, .cv-proof) {
+    opacity: 0;
+  }
+  .cause-view[data-play="1"] .cv-hot {
+    animation: cv-select 0.9s var(--ease-flow) 0.3s both;
+  }
+  .cause-view[data-play="1"] .cv-comment {
+    animation: cv-in 0.9s var(--ease-flow) 0.8s both;
+  }
+  .cause-view[data-play="1"] .cv-proof {
+    animation: cv-in 0.9s var(--ease-flow) calc(1.25s + var(--i) * 0.14s) both;
+  }
+}
+@keyframes cv-select {
+  from {
+    background: transparent;
+    box-shadow: inset 0 0 0 #d4a72c;
+  }
+  to {
+    background: #fff8c5;
+    box-shadow: inset 3px 0 0 #d4a72c;
+  }
+}
+@keyframes cv-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ───────────── C4 · The fix: plays once in view (product.tsx · PullRequest) ─────────────
+   The old line is marked → the new lines arrive → the checks pass one by one → the header
+   says so → the Merge button turns on, waiting for you. Resting styles are the end state. */
+.pr-run,
+.pr-pending {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pr-view[data-play="0"] :is(.pr-add, .pr-pass, .pr-ok, .pr-wait) {
+    opacity: 0;
+  }
+  .pr-view[data-play="0"] .pr-del {
+    background: transparent;
+  }
+  .pr-view[data-play="0"] :is(.pr-run, .pr-pending) {
+    opacity: 1;
+  }
+  .pr-view[data-play="0"] .pr-merge {
+    background: #f6f8fa;
+    color: #8c959f;
+    box-shadow: inset 0 0 0 1px #d0d7de;
+  }
+
+  /* 0.3 s: the old line is marked for removal */
+  .pr-view[data-play="1"] .pr-del {
+    animation: pr-mark 0.9s var(--ease-flow) 0.3s both;
+  }
+  /* 0.8 s: the new lines arrive */
+  .pr-view[data-play="1"] .pr-add {
+    animation: pr-in 0.9s var(--ease-flow) calc(0.7s + (var(--i) - 3) * 0.14s) both;
+  }
+  /* 1.5 s, 2.0 s, 2.5 s: each check goes from running to passed */
+  .pr-view[data-play="1"] .pr-pending {
+    animation: pr-out 0.7s ease calc(1.3s + var(--i) * 0.3s) both;
+  }
+  .pr-view[data-play="1"] .pr-pass {
+    animation: pr-in 0.9s var(--ease-flow) calc(1.35s + var(--i) * 0.3s) both;
+  }
+  /* 2.9 s: all passed */
+  .pr-view[data-play="1"] .pr-run {
+    animation: pr-out 0.6s ease 2.2s both;
+  }
+  .pr-view[data-play="1"] .pr-ok {
+    animation: pr-in 0.9s var(--ease-flow) 2.25s both;
+  }
+  /* 3.3 s: your turn */
+  .pr-view[data-play="1"] .pr-merge {
+    animation: pr-ready 1s var(--ease-flow) 2.6s both;
+  }
+  .pr-view[data-play="1"] .pr-wait {
+    animation: pr-in 0.9s var(--ease-flow) 2.75s both;
+  }
+}
+@keyframes pr-mark {
+  from {
+    background: transparent;
+  }
+  to {
+    background: #ffebe9;
+  }
+}
+@keyframes pr-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes pr-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pr-ready {
+  from {
+    background: #f6f8fa;
+    color: #8c959f;
+    box-shadow: inset 0 0 0 1px #d0d7de;
+  }
+  to {
+    background: #1f883d;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+/* ── Proof marks, sheen and prism (after openscale.so) ──────────────────────────────────────
+   Print-proof details for the Incident File: "+" marks on frame corners and section rails,
+   bracket corners on buttons that open up on hover, one slow colour sheen on the hero's
+   turn of phrase, a soft fade on chapter titles' italic half, and a faint spectral glow. */
+
+/* "+" on each corner of a frame, centred on the corner point. The frame needs square corners and
+   must not clip (put it on a wrapper when the frame scrolls or hides overflow). */
+.marks {
+  position: relative;
+}
+.marks::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: 1;
+  pointer-events: none;
+  --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+  --m: linear-gradient(var(--mark), var(--mark));
+  background:
+    var(--m) 0 4px / 9px 1px no-repeat,
+    var(--m) 4px 0 / 1px 9px no-repeat,
+    var(--m) 100% 4px / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 0 / 1px 9px no-repeat,
+    var(--m) 0 calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) 4px 100% / 1px 9px no-repeat,
+    var(--m) 100% calc(100% - 4px) / 9px 1px no-repeat,
+    var(--m) calc(100% - 4px) 100% / 1px 9px no-repeat;
+}
+
+/* "+" where each chapter's rail meets the next one, on wide screens where the rail is drawn. */
+@media (min-width: 1024px) {
+  .rail-marks {
+    position: relative;
+  }
+  .rail-marks::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: -4px;
+    width: 9px;
+    pointer-events: none;
+    --mark: color-mix(in srgb, var(--ink) 55%, transparent);
+    --m: linear-gradient(var(--mark), var(--mark));
+    background:
+      var(--m) 0 4px / 9px 1px no-repeat,
+      var(--m) 4px 0 / 1px 9px no-repeat,
+      var(--m) 0 calc(100% - 4px) / 9px 1px no-repeat,
+      var(--m) 4px 100% / 1px 9px no-repeat;
+  }
+}
+
+/* Bracket corners on every button, just outside its edge; they open up on hover. */
+@property --tick {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 4px;
+}
+.btn {
+  position: relative;
+}
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  --t: linear-gradient(var(--ink), var(--ink));
+  background:
+    var(--t) 0 0 / var(--tick) 1px no-repeat,
+    var(--t) 0 0 / 1px var(--tick) no-repeat,
+    var(--t) 100% 0 / var(--tick) 1px no-repeat,
+    var(--t) 100% 0 / 1px var(--tick) no-repeat,
+    var(--t) 0 100% / var(--tick) 1px no-repeat,
+    var(--t) 0 100% / 1px var(--tick) no-repeat,
+    var(--t) 100% 100% / var(--tick) 1px no-repeat,
+    var(--t) 100% 100% / 1px var(--tick) no-repeat;
+  transition: --tick 0.3s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::after {
+    --tick: 8px;
+  }
+}
+
+/* One slow sheen across a phrase: ink, through the eagle's indigo, teal, green and amber, and back
+   to ink. Used once, on the hero's turn of phrase. */
+@keyframes sheen {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+.sheen {
+  color: transparent;
+  background: linear-gradient(100deg, var(--ink) 0% 30%, #4a3ae6 44%, #2f9e8f 53%, #6f9f3a 61%, #c98f1f 70%, var(--ink) 90%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: sheen 9s ease-in-out infinite;
+}
+
+/* Chapter titles: the italic half fades from ink to grey, so the line reads in two beats. */
+.chapter-title em {
+  color: transparent;
+  background: linear-gradient(180deg, var(--ink) 20%, color-mix(in srgb, var(--ink) 45%, var(--muted)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A faint spectral glow at the edge of a few frames, like light through a lens. */
+.prism {
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: conic-gradient(from 210deg, #5b4bff, #52b5a0, #8fb94a, #dba62f, #de8354, #5b4bff);
+  filter: blur(60px);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheen {
+    animation: none;
+    background-position: 30% 0;
+  }
+  .btn::after {
+    transition: none;
+  }
+}

@@ -19,17 +19,17 @@ type Plan = {
 const PLANS: Plan[] = [
   {
     name: "Free",
-    forWho: "For side projects and trying it on one service.",
+    forWho: "For side projects and trying it out.",
     monthly: 0,
     yearly: 0,
     requests: "1M requests / month",
-    includes: ["7 days of request history", "Every feature, unlimited seats", "Hard cap: capture pauses, no bill", "Community support"],
+    includes: ["7 days of request history", "Every feature, unlimited seats", "Hit the limit? We pause, never charge", "Community support"],
     cta: "Get early access",
     href: EARLY_ACCESS_URL,
   },
   {
     name: "Team",
-    forWho: "For a product team running in production.",
+    forWho: "For a team with real users.",
     monthly: 29,
     yearly: 24,
     requests: "5M requests / month",
@@ -40,27 +40,27 @@ const PLANS: Plan[] = [
   },
   {
     name: "Business",
-    forWho: "For several teams and busy APIs.",
+    forWho: "For several busy teams.",
     monthly: 149,
     yearly: 124,
     requests: "25M requests / month",
-    includes: ["90 days of request history", "$1.50 per extra million, capped at your budget", "Three burst days a month forgiven", "Priority support"],
+    includes: ["90 days of request history", "$1.50 per extra million, capped at your budget", "3 extra-busy days a month, free", "Priority support"],
     cta: "Get early access",
     href: EARLY_ACCESS_URL,
   },
   {
     name: "Enterprise",
-    forWho: "For committed volume and procurement.",
+    forWho: "For large companies.",
     monthly: null,
     yearly: null,
-    requests: "Committed volume",
-    includes: ["Up to 1 year of request history", "Annual contract and invoicing", "Security review and DPA", "A named engineer"],
+    requests: "Your yearly volume",
+    includes: ["Up to 1 year of history", "Annual contract and invoicing", "Security review and data agreement", "A named engineer"],
     cta: "Talk to us",
     href: CONTACT_URL,
   },
 ];
 
-const INCLUDED = ["Every feature", "Unlimited seats", "Unsampled metrics", "No 429s at your cap"];
+const INCLUDED = ["Every feature", "Unlimited seats", "Every request counted", "Your app is never blocked"];
 
 /** APPX C · Plans, with a monthly / yearly switch. Drawn like the compare table below it: one ruled
  *  frame, a column per plan with its rows lined up across plans, and Team on the tinted column. */
@@ -97,7 +97,9 @@ export function Pricing() {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-[10px] border border-rule bg-rule">
+      <div className="marks relative isolate">
+      <div aria-hidden="true" className="prism -right-6 -top-28 hidden xl:block" />
+      <div className="overflow-hidden rounded-[2px] border border-rule bg-rule">
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-px sm:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((p) => {
             const price = yearly ? p.yearly : p.monthly;
@@ -127,7 +129,7 @@ export function Pricing() {
                     {i}
                   </p>
                 ))}
-                <div className="border-t border-rule/60 px-5 pt-3 pb-4">
+                <div className="border-t border-rule/60 px-5 pt-3 pb-3.5">
                   <a href={p.href} className={`btn w-full ${p.featured ? "btn-ink" : "btn-line"}`}>
                     {p.cta}
                   </a>
@@ -137,6 +139,7 @@ export function Pricing() {
           })}
         </ul>
       </div>
+      </div>
     </div>
   );
 }
@@ -145,28 +148,28 @@ const ROWS: { group: string; rows: [string, string, string, string, string][] }[
   {
     group: "Usage",
     rows: [
-      ["Captured requests / month", "1M", "5M", "25M", "Committed"],
-      ["Extra requests", "Capture pauses", "$2 / million", "$1.50 / million", "Contract rate"],
-      ["Request, log and span history", "7 days", "30 days", "90 days", "Up to 1 year"],
+      ["Requests / month", "1M", "5M", "25M", "Yearly plan"],
+      ["Extra requests", "Pauses, no charge", "$2 / million", "$1.50 / million", "Agreed rate"],
+      ["How long we keep your data", "7 days", "30 days", "90 days", "Up to 1 year"],
       ["Seats, projects and apps", "Unlimited", "Unlimited", "Unlimited", "Unlimited"],
     ],
   },
   {
     group: "Product",
     rows: [
-      ["Requests with full bodies", "✓", "✓", "✓", "✓"],
-      ["Traces, logs and errors", "✓", "✓", "✓", "✓"],
-      ["Session replay", "✓", "✓", "✓", "✓"],
-      ["Incidents, alerts and uptime checks", "✓", "✓", "✓", "✓"],
+      ["Full details of every request", "✓", "✓", "✓", "✓"],
+      ["Errors, logs and every step of a request", "✓", "✓", "✓", "✓"],
+      ["Replays of what users saw", "✓", "✓", "✓", "✓"],
+      ["Alerts and uptime checks", "✓", "✓", "✓", "✓"],
       ["OpenTelemetry traces and logs", "✓", "✓", "✓", "✓"],
     ],
   },
   {
     group: "Security",
     rows: [
-      ["Redaction in the SDK", "✓", "✓", "✓", "✓"],
-      ["Roles per project", "✓", "✓", "✓", "✓"],
-      ["Single sign-on (OIDC)", "✓", "✓", "✓", "✓"],
+      ["Private data hidden in your app", "✓", "✓", "✓", "✓"],
+      ["Team roles", "✓", "✓", "✓", "✓"],
+      ["Single sign-on", "✓", "✓", "✓", "✓"],
       ["Audit log", "✓", "✓", "✓", "✓"],
     ],
   },
@@ -183,7 +186,8 @@ export function ComparePlans() {
   return (
     <div className="flex flex-col gap-2">
     <p className="font-mono text-[11px] text-muted md:hidden">Swipe the table to compare plans →</p>
-    <div className="overflow-x-auto rounded-[10px] border border-rule bg-card">
+    <div className="marks">
+    <div className="overflow-x-auto rounded-[2px] border border-rule bg-card">
       <table className="w-full min-w-[640px] text-[12.5px] sm:min-w-[720px] sm:text-[13px]">
         <thead>
           <tr className="border-b border-rule text-left">
@@ -213,6 +217,7 @@ export function ComparePlans() {
           </tbody>
         ))}
       </table>
+    </div>
     </div>
     </div>
   );

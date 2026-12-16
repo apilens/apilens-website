@@ -1,14 +1,12 @@
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
-import { Diff, Receipt } from "./evidence";
+import { CauseView } from "./cause-view";
+import { Diff } from "./evidence";
 import { HeroAura } from "./hero-aura";
 import { IncidentView } from "./incident-view";
 import { MergeFlow } from "./merge-flow";
 import { Logo, type LogoName } from "./logos";
 import { RequestHub } from "./request-hub";
-import {
-  BlameView,
-  PullRequest,
-} from "./product";
+import { PullRequest } from "./product";
 
 /** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column.
  * Sections are one screen tall on laptops (`fit`), spaced by screen height. */
@@ -58,10 +56,10 @@ export function Chapter({
     <section id={id} aria-labelledby={`${id}-h`} className={tone}>
       <div className={`${PAGE} fit grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1000px)]`}>
         <div aria-hidden="true" className="hidden lg:block" />
-        <div className="flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-12 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
+        <div className="rail-marks flex flex-col justify-center gap-[clamp(16px,3.2vh,32px)] py-12 lg:border-l lg:border-rule lg:py-[clamp(28px,6vh,80px)] lg:pl-16">
           <div data-reveal className={`relative flex flex-col gap-[clamp(12px,2.4vh,24px)] ${wide ? "xl:flex-row xl:items-start xl:justify-between xl:gap-10" : ""}`}>
             {marker}
-            <h2 id={`${id}-h`} className="serif max-w-[860px] shrink-0 text-[clamp(40px,min(5vw,7.4vh),72px)] leading-[1.02]">
+            <h2 id={`${id}-h`} className="serif chapter-title max-w-[860px] shrink-0 text-[clamp(40px,min(5vw,7.4vh),72px)] leading-[1.02]">
               {title}
             </h2>
             {lede && <p className={`${wide ? "xl:max-w-[340px] xl:pt-2" : ""} max-w-[720px] text-[clamp(16px,min(1.4vw,2.2vh),20px)] leading-[1.5] text-muted`}>{lede}</p>}
@@ -95,18 +93,20 @@ export function Hero() {
       <div className={`${PAGE} relative flex flex-col justify-center gap-[clamp(20px,4vh,40px)] pb-[clamp(40px,7vh,96px)] pt-[calc(var(--nav)+clamp(32px,6vh,80px))] lg:min-h-[100svh]`}>
         <h1 id="hero-h" className="serif text-[clamp(52px,min(8.9vw,13.5vh),128px)] leading-[1.02]">
           <span className="hero-line">
-            <span style={{ "--d": "0ms" } as React.CSSProperties}>Your incident,</span>
+            <span style={{ "--d": "0ms" } as React.CSSProperties}>Your app breaks.</span>
           </span>
           <span className="hero-line">
-            <em style={{ "--d": "120ms" } as React.CSSProperties}>already a pull request.</em>
+            <em style={{ "--d": "120ms" } as React.CSSProperties}>
+              <span className="sheen">You get the fix.</span>
+            </em>
           </span>
         </h1>
-        <div className="hero-in hero-card w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2" style={{ "--d": "380ms" } as React.CSSProperties}>
+        <div className="hero-in hero-card marks w-full max-w-[820px] rounded-[2px] border border-rule bg-card py-2" style={{ "--d": "380ms" } as React.CSSProperties}>
           <Diff
             wrap
             lines={[
-              { kind: "-", code: "You wake up at 3 a.m., open six tools, and search logs for an hour." },
-              { kind: "+", code: "APILens finds the broken request and the line of code, and opens the fix." },
+              { kind: "-", code: "3 a.m. Something is broken. You open six tools and dig through logs for an hour." },
+              { kind: "+", code: "APILens tells you what broke and why, and hands you a fix to approve." },
             ]}
           />
         </div>
@@ -140,16 +140,16 @@ export function Overview() {
     <Chapter
       id="how"
       time="How it works"
-      step="In one look"
+      step="The big picture"
       wide
       title={
         <>
-          One request,
+          All the clues,
           <br />
-          <em>everything about it.</em>
+          <em>in one place.</em>
         </>
       }
-      lede="Everything your app does flows into APILens. When something breaks, it finds out why and sends the fix to GitHub and Slack."
+      lede="Your app sends APILens every click, call and error. When something breaks, it connects the clues and brings you the cause and the fix."
     >
       <RequestHub />
     </Chapter>
@@ -162,7 +162,7 @@ export function Incident() {
       <Chapter
         id="detect"
         time="03:12:07"
-        step="Page → detect"
+        step="Spotted"
         dot="bg-red"
         wide
         title={
@@ -172,7 +172,7 @@ export function Incident() {
             the customer did.
           </>
         }
-        lede="APILens watches every API call. When errors jump after a release, it opens an incident and tells your team."
+        lede="APILens watches every request your app gets. When a new release breaks something, you hear it from us in minutes, not from an angry customer."
       >
         <IncidentView />
       </Chapter>
@@ -180,53 +180,36 @@ export function Incident() {
       <Chapter
         id="cause"
         time="03:15:22"
-        step="Root cause"
+        step="Why it broke"
+        wide
         early
         title={
           <>
-            Next: it reads
+            It finds the line
             <br />
-            <em>your code too.</em>
+            <em>that broke it.</em>
           </>
         }
-        lede="In early access. It looks at your code and points to the exact line and change that caused the problem."
+        lede="Coming soon. It follows the clues into your code and shows you the one line that caused the problem, and why."
       >
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          <BlameView />
-          <ol className="flex flex-col gap-3.5 rounded-[6px] border border-rule bg-card p-5">
-            <li className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">How it got there</li>
-            {[
-              ["30 of 30 failures waited > 5 s on one row lock", "span 9c1e"],
-              ["They started 10 min after v2.41.1", "deploy"],
-              ["#412 moved the lock before payment.capture()", "diff #412"],
-              ["Other endpoints on the table are healthy", "query"],
-            ].map(([s, r], i) => (
-              <li key={s} className="flex flex-col items-start gap-1.5">
-                <p className="text-[15px] leading-[1.45]">
-                  {i + 1}. {s}
-                </p>
-                <Receipt>{r}</Receipt>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <CauseView />
       </Chapter>
 
       <Chapter
         id="pr"
         time="03:19:48"
-        step="Pull request"
+        step="The fix"
         dot="bg-green"
         wide
         early
         title={
           <>
-            The fix arrives
+            The fix shows up,
             <br />
-            <em>as a pull request.</em>
+            <em>ready to review.</em>
           </>
         }
-        lede="In early access. A small fix, tested against the same request that failed."
+        lede="Coming soon. A small, tested change, sent to GitHub as a pull request, so you check it like a teammate’s work."
       >
         <PullRequest />
       </Chapter>
@@ -234,7 +217,7 @@ export function Incident() {
       <Chapter
         id="merge"
         time="03:23:11"
-        step="Merged · resolved"
+        step="Fixed"
         dot="bg-green"
         early
         wide
@@ -245,7 +228,7 @@ export function Incident() {
             <em>You merge.</em>
           </>
         }
-        lede="In early access. It never changes your code on its own. It asks you in Slack, and closes the incident when you merge."
+        lede="Coming soon. It never changes your code by itself. It asks you in Slack, and closes the problem once you merge."
       >
         <MergeFlow />
         <div className="flex flex-wrap items-center gap-4">
@@ -257,7 +240,7 @@ export function Incident() {
       </Chapter>
 
       <div className="bg-ink px-5 py-6 text-center sm:py-7">
-        <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-paper sm:text-[13px] sm:tracking-[0.1em]">— END OF INCIDENT inc-2291 · APPENDICES FOLLOW —</p>
+        <p className="font-mono text-[11px] font-medium tracking-[0.08em] text-paper sm:text-[13px] sm:tracking-[0.1em]">— THAT’S THE WHOLE STORY · THE DETAILS ARE BELOW —</p>
       </div>
     </>
   );
