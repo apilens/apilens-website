@@ -129,12 +129,12 @@ export function Overview() {
       tone="bg-paper-2"
       title={
         <>
-          All the clues,
+          All the evidence,
           <br />
           <em>in one place.</em>
         </>
       }
-      lede="Your app sends apiLens every click, call and error. When something breaks, it connects the clues and brings you the cause and the fix."
+      lede="Your app sends apiLens every click, call and error. When something breaks, it connects the evidence and brings you the cause and the fix."
     >
       <RequestHub />
     </Chapter>
@@ -171,7 +171,7 @@ export function Incident() {
             <em>that broke it.</em>
           </>
         }
-        lede="It follows the clues into your code and shows you the one line that caused the problem, and why."
+        lede="It follows the evidence into your code and shows you the one line that caused the problem, and why."
       >
         <CauseView />
       </Chapter>

@@ -1,2 +1,7 @@
 /* APPX C · Pricing (pricing.tsx): drawn as a ruled ledger, so no motion of its own;
    the section's scroll reveal is enough. Kept as a file so the import stays valid. */
+
+/* The side by side table: rows breathe with the screen height so the whole table fills one laptop screen. */
+.cmp .cmp-cell {
+  padding-block: clamp(4px, calc(1.5vh - 6.5px), 10px);
+}

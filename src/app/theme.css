@@ -1,4 +1,4 @@
-/* Dark mode (theme-toggle.tsx sets html[data-theme]): the page tokens flipped to ink-on-night.
+/* Dark mode (layout.tsx sets html[data-theme="dark"]; the site is dark only): the page tokens flipped to ink-on-night.
    Ported from the dark preview (apilens-v2-d9, 2026-12-16). Product cards (GitHub, Slack, mail)
    follow the theme in each tool's own dark palette (below). */
 html[data-theme="dark"] {
@@ -82,26 +82,3 @@ html[data-theme="dark"] :is(.fx-hero, .fx-tested) .fx-hot { background: #3b2e0a;
 /* Near-black marks (GitHub, Express, Java, Django…) would vanish on night: draw them in ink. */
 html[data-theme="dark"] svg[role="img"]:is([fill="#181717"], [fill="#0A0A0A"], [fill="#000000"], [fill="#33333D"], [fill="#191919"], [fill="#092E20"]) { fill: var(--ink); }
 html[data-theme="dark"] [class~="bg-[#fff8c5]/60"] { background-color: rgb(59 46 10 / 0.7); }
-
-/* The theme button in the top bar: a quiet square, sun in dark mode, moon in light. */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 2px;
-  color: var(--muted);
-  transition: color 0.15s, background-color 0.15s;
-}
-.theme-toggle:hover {
-  color: var(--ink);
-  background: var(--paper-2);
-}
-.theme-toggle__sun,
-html[data-theme="dark"] .theme-toggle__moon {
-  display: none;
-}
-html[data-theme="dark"] .theme-toggle__sun {
-  display: inline;
-}

@@ -254,23 +254,6 @@ export function RequestHub() {
   }, []);
 
   const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-  // The hub ring swells as each inbound signal lands; keyTimes must strictly increase.
-  const arrivals = PACKETS.filter((p) => !byId[p.node].out)
-    .map((p) => r3((p.start + p.travel) / LOOP))
-    .sort((a, b) => a - b);
-  const ringTimes = [0];
-  const ringValues = ["0"];
-  arrivals.forEach((t, i) => {
-    const next = arrivals[i + 1] ?? 1;
-    [t - 0.002, t + 0.01, Math.min(t + 0.06, next - 0.006)].map(r3).forEach((k, j) => {
-      if (k > ringTimes[ringTimes.length - 1] && k < 1) {
-        ringTimes.push(k);
-        ringValues.push(j === 1 ? "0.5" : "0");
-      }
-    });
-  });
-  ringTimes.push(1);
-  ringValues.push("0");
 
   return (
     <>
@@ -337,9 +320,6 @@ export function RequestHub() {
         })}
 
         {/* hub */}
-        <circle cx={C.x} cy={C.y} r={HUB + 12} fill="none" stroke="var(--ink)" strokeOpacity={0} strokeWidth={1.5}>
-          {!reduced && <animate attributeName="stroke-opacity" dur={`${LOOP}s`} repeatCount="indefinite" keyTimes={ringTimes.join(";")} values={ringValues.join(";")} />}
-        </circle>
         <circle cx={C.x} cy={C.y} r={HUB} fill="var(--paper)" stroke="var(--ink)" strokeOpacity={0.16} />
         <image href="/brand/eagle-light-128.png" x={C.x - 33} y={C.y - 34} width={66} height={66} />
         <text x={C.x} y={C.y + HUB + 24} textAnchor="middle" fontSize={15} fontWeight={700} fill="var(--ink)" style={{ fontFamily: "var(--font-chakra-petch), sans-serif", letterSpacing: "-0.005em" }}>

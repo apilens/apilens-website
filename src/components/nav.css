@@ -92,6 +92,22 @@
 .nav-prods > li > a:hover {
   background: var(--paper);
 }
+/* the card's way in: a small arrow in its top right corner, shown on hover */
+.nav-prod-go {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 0.15s, transform 0.15s, color 0.15s;
+}
+.nav-prods > li > a:hover .nav-prod-go,
+.nav-prods > li > a:focus-visible .nav-prod-go {
+  opacity: 1;
+  transform: none;
+  color: var(--ink);
+}
 .nav-card + .nav-card,
 .nav-col + .nav-col {
   border-left: 1px solid var(--rule);

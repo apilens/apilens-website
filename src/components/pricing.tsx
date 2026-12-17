@@ -174,7 +174,8 @@ const ROWS: { group: string; rows: [string, string, string, string, string][] }[
   {
     group: "Support",
     rows: [
-      ["Support and billing", "Community", "Email · card", "Priority · card", "Named engineer · invoice"],
+      ["Help", "Community", "Email", "Priority", "Named engineer"],
+      ["Billing", "Free", "Card", "Card", "Invoice"],
     ],
   },
 ];
@@ -186,12 +187,12 @@ export function ComparePlans() {
     <p className="font-mono text-[11px] text-muted md:hidden">Swipe the table to compare plans →</p>
     <div className="marks">
     <div className="overflow-x-auto rounded-[2px] border border-rule bg-card">
-      <table className="w-full min-w-[640px] text-[12.5px] sm:min-w-[720px] sm:text-[13px]">
+      <table className="cmp w-full min-w-[640px] table-fixed text-[14px] leading-[1.4] sm:min-w-[720px] sm:text-[clamp(14px,1.85vh,16px)]">
         <thead>
           <tr className="border-b border-rule text-left">
-            <th className="sticky left-0 z-10 w-[34%] bg-card px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Plan</th>
+            <th className="sticky left-0 z-10 w-[30%] bg-card px-5 py-[clamp(8px,1.5vh,16px)] font-mono text-[11.5px] font-medium uppercase tracking-[0.08em] text-muted">Plan</th>
             {["Free", "Team", "Business", "Enterprise"].map((n) => (
-              <th key={n} className={`px-4 py-3 text-[14px] font-semibold ${n === "Team" ? "bg-paper-2" : ""}`}>
+              <th key={n} className={`px-5 py-[clamp(8px,1.5vh,16px)] text-[clamp(15px,2.1vh,19px)] font-semibold ${n === "Team" ? "bg-paper-2" : ""}`}>
                 {n}
               </th>
             ))}
@@ -201,12 +202,12 @@ export function ComparePlans() {
           <tbody key={g.group}>
             {g.rows.map(([k, ...v], r) => (
               <tr key={k} className={r === 0 ? "border-t-2 border-rule" : "border-t border-rule/60"}>
-                <td className="sticky left-0 z-10 min-w-[140px] bg-card px-4 py-[5px] sm:min-w-[170px] sm:px-5">
-                  {r === 0 && <span className="mr-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted">{g.group}</span>}
+                <td className="cmp-cell sticky left-0 z-10 min-w-[140px] bg-card px-4 sm:min-w-[170px] sm:px-5">
+                  {r === 0 && <span className="mr-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">{g.group}</span>}
                   {k}
                 </td>
                 {v.map((c, i) => (
-                  <td key={i} className={`px-4 py-[5px] tabular-nums ${i === 1 ? "bg-paper-2" : ""} ${c === "✓" ? "font-medium text-green" : ""}`}>
+                  <td key={i} className={`cmp-cell px-5 tabular-nums ${i === 1 ? "bg-paper-2" : ""} ${c === "✓" ? "font-medium text-green" : ""}`}>
                     {c === "✓" ? <span aria-label="Included">✓</span> : c}
                   </td>
                 ))}

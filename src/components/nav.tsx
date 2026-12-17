@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
-import { ThemeToggle } from "./theme-toggle";
 import { MODULES, moduleHref } from "@/lib/modules";
 import { Lockup } from "./logos";
 import "./nav.css";
@@ -223,7 +222,6 @@ export function Nav() {
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-3 lg:ml-0">
-          <ThemeToggle />
           {/* On phones the action waits in the menu and under the headline, so the bar stays calm. */}
           <span className="hidden sm:contents">
             <a href={EARLY_ACCESS_URL} className="btn btn-ink btn-nav" onClick={close}>
@@ -251,14 +249,16 @@ export function Nav() {
             <ul className="nav-prods">
               {PRODUCTS.map((c) => (
                 <li key={c.name}>
-                  <a href={c.href} onClick={close} className="flex h-full flex-col gap-3 px-6 py-5">
+                  <a href={c.href} onClick={close} className="relative flex h-full flex-col gap-3 px-6 py-5">
+                    <svg className="nav-prod-go" viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 11 11 5M6 5h5v5" />
+                    </svg>
                     <span className="whitespace-nowrap text-[13.5px] font-medium text-ink/70">{c.name}</span>
                     <span className="serif text-[22px] leading-[1.15]">
                       {c.title}
                       <br />
                       <span className="text-muted">{c.tail}</span>
                     </span>
-                    <span className="nav-more mt-auto self-start">See it →</span>
                   </a>
                 </li>
               ))}

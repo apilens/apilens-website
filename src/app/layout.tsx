@@ -3,7 +3,6 @@ import { Chakra_Petch, Geist, Geist_Mono, Space_Grotesk, Stack_Sans_Notch } from
 import "./globals.css";
 import "./proof.css";
 import "./theme.css";
-import { THEME_SCRIPT } from "@/components/theme-toggle";
 
 const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-geist-mono" });
@@ -28,19 +27,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#121110" },
-  ],
+  themeColor: "#121110",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // data-theme is set by THEME_SCRIPT before paint, so the server and client markup differ on it
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable} ${notch.variable} ${display.variable} ${wordmark.variable}`}>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    // the site is dark only
+    <html lang="en" data-theme="dark" className={`${geist.variable} ${geistMono.variable} ${notch.variable} ${display.variable} ${wordmark.variable}`}>
       <body>{children}</body>
     </html>
   );
