@@ -56,6 +56,12 @@
     height: clamp(160px, calc(54.5svh - 252px), 330px);
   }
 }
+/* In the home page glimpse the replay has a fixed height: the whole timeline fits. */
+@media (min-width: 768px) {
+  .ru-hero--tall .ru-hero__body {
+    height: 247px;
+  }
+}
 @media (max-width: 767px) {
   .ru-stage {
     height: 160px;

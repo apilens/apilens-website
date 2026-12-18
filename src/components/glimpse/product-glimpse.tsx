@@ -29,12 +29,12 @@ export function ProductGlimpse() {
         <div className="calm-logos mx-auto w-full max-w-[1200px] py-12 sm:px-[clamp(16px,2.6vw,48px)]">
           <GlimpseTabs
             items={[
-              { slug: "api-monitoring", panel: <TrafficScreen /> },
-              { slug: "logs", panel: <LogsScreen /> },
-              { slug: "request-steps", panel: <HeroTrace /> },
-              { slug: "real-users", panel: <HeroReplay /> },
-              { slug: "releases", panel: <ReleasesList /> },
-              { slug: "api-customers", panel: <ConsumersScreen /> },
+              { slug: "api-monitoring", panel: <TrafficScreen tall /> },
+              { slug: "logs", panel: <LogsScreen tall /> },
+              { slug: "request-steps", panel: <HeroTrace tall /> },
+              { slug: "real-users", panel: <HeroReplay tall /> },
+              { slug: "releases", panel: <ReleasesList tall /> },
+              { slug: "api-customers", panel: <ConsumersScreen tall /> },
             ]}
           />
         </div>

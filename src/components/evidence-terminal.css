@@ -1,0 +1,67 @@
+/* PARKED with evidence-terminal.tsx: not on the page yet. See that file's header. */
+/* How it works, "Evidence in, a terminal under the hawk". Resting styles are the finished state;
+   data-play="0" hides the reveals and "1" plays them once: the app's lines → the machines' SSH lines → the SSH line down → the
+   terminal types → the pull request → the cause line. Lines keep flowing afterwards. */
+
+.o3-wire {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.38;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+}
+.o3-ssh {
+  stroke: var(--green);
+  stroke-opacity: 0.75;
+  stroke-dasharray: 4 5;
+}
+.o3-out-wire {
+  stroke: var(--green);
+  stroke-opacity: 0.55;
+  stroke-dasharray: none;
+}
+.o3-label {
+  font-family: var(--font-geist), sans-serif;
+}
+.o3-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+.o3-node {
+  cursor: default;
+  outline: none;
+}
+.o3-node:focus-visible rect {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* every line flows towards apiLens, and down into the terminal */
+  .o3-wire:not(.o3-out-wire) {
+    animation: o3-flow 1.1s linear infinite;
+  }
+  .o3-ssh {
+    animation-duration: 1.3s;
+  }
+
+  /* reveals are transitions, not filled animations, so the end state is plain style and
+     always paints */
+  .o3[data-play] :is(.o3-wire, .o3-type, .o3-fade, .o3-line) {
+    transition: opacity 0.35s var(--ease-out) var(--d), transform 0.5s var(--ease-out) var(--d);
+  }
+  .o3[data-play] .o3-type {
+    transition-duration: 0.12s;
+  }
+  .o3[data-play="0"] :is(.o3-wire, .o3-type, .o3-fade, .o3-line) {
+    opacity: 0;
+    transition: none;
+  }
+  .o3[data-play="0"] .o3-line {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes o3-flow {
+  to { stroke-dashoffset: -16; }
+}

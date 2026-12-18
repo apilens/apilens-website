@@ -55,6 +55,82 @@
   }
 }
 
+/* Tall: the home page glimpse (product-glimpse.tsx). Fixed heights, so it lays out the same at
+   any viewport, and a little tighter so all eight columns fit 1000 px. */
+.ac-tall .ac-table th {
+  height: 34px;
+  padding: 0 12px;
+}
+.ac-tall .ac-table td {
+  height: 34px;
+  padding: 0 12px;
+}
+.ac-tall .ac-table th:first-child,
+.ac-tall .ac-table td:first-child {
+  padding-left: 16px;
+}
+.ac-tall .ac-table th:last-child,
+.ac-tall .ac-table td:last-child {
+  padding-right: 16px;
+}
+.ac-foot {
+  height: 36px;
+}
+.ac-key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.ac-key-rest,
+.ac-ot {
+  background: color-mix(in srgb, var(--ink) 28%, var(--paper));
+}
+.ac-chart {
+  height: 76px;
+  border-bottom: 1px solid var(--rule);
+}
+.ac-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.ac-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  height: 100%;
+}
+.ac-col i {
+  display: block;
+}
+.ac-nw {
+  background: var(--red);
+  border-radius: 1px 1px 0 0;
+}
+.ac-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin-left: -2px;
+  border-left: 1px dashed var(--muted);
+}
+/* the label sits left of the line, over the quiet minutes before the release */
+.ac-mark > span {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.ac-mark b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
 /* Hero: after the screen lands (ModulePage's hero-in, 520 ms), Northwind's row warms. */
 @media (prefers-reduced-motion: no-preference) {
   .ac-hero .ac-hot td {

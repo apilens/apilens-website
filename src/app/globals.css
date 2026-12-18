@@ -206,254 +206,6 @@
   }
 }
 
-/* C5 · You review, you merge: plays once in view (merge-flow.tsx).
-   ONE schedule; every delay and every zoom keyframe below comes from it, so they stay in sync.
-   A camera-style zoom: the card whose part is happening punches in (scale up, on top), the
-   others pull back; quick 0.5 s moves with a fast-middle curve, like a cut in a product video.
-
-     GitHub   0.15 you approve           → "You approve" lights
-              0.45 your cursor glides in, reaches Merge at 1.0, presses at 1.05
-              1.1  Merge → Merged        → "Merged" lights
-              1.2  "Merged into main"
-     ── 1.55–1.85 zoom to Slack ──
-     Slack    1.85 "looks right, merging"
-              2.15 "Merged. Checkout works again, 11 minutes after the alert."
-     ── 2.65–2.95 zoom to the timeline ──
-     Timeline 2.95 failed checkouts fall (0.9 s)  → "Fixed" lights at 3.35
-              3.65 0.1% glows once
-     ── 3.95–4.3 zoom out: every card settles to normal size ──                              */
-.mf-merge,
-.mf-cursor {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .merge-flow[data-play="0"] .mf-merge {
-    opacity: 1;
-  }
-  .merge-flow[data-play="0"] :is(.mf-approve, .mf-reply, .mf-merged, .mf-note, .mf-last) {
-    opacity: 0;
-  }
-  .merge-flow :is(.mf-gh, .mf-slack, .mf-tl) {
-    position: relative;
-    transform-origin: center;
-  }
-  .merge-flow[data-play="0"] .mf-gh {
-    z-index: 2;
-    transform: scale(1.06);
-  }
-  .merge-flow[data-play="0"] .mf-slack {
-    transform: scale(0.94);
-  }
-  .merge-flow[data-play="0"] .mf-tl {
-    transform: scale(0.96);
-  }
-  .merge-flow[data-play="0"] .mf-step {
-    opacity: 0.3;
-  }
-  .merge-flow[data-play="0"] .mf-line {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-
-  /* the camera, 4.3 s */
-  .merge-flow[data-play="1"] .mf-gh {
-    animation: mf-focus-gh 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
-  }
-  .merge-flow[data-play="1"] .mf-slack {
-    animation: mf-focus-slack 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
-  }
-  .merge-flow[data-play="1"] .mf-tl {
-    animation: mf-focus-tl 4.3s cubic-bezier(0.7, 0, 0.2, 1) both;
-  }
-
-  /* GitHub */
-  .merge-flow[data-play="1"] .mf-approve {
-    animation: mf-in 0.6s var(--ease-flow) 0.15s both;
-  }
-  .merge-flow[data-play="1"] .mf-cursor {
-    animation: mf-cursor 1s linear 0.45s both;
-  }
-  .merge-flow[data-play="1"] .mf-merge {
-    animation: mf-out 0.35s ease 1.1s both;
-  }
-  .merge-flow[data-play="1"] .mf-merged {
-    animation: mf-in 0.5s var(--ease-flow) 1.1s both;
-  }
-  .merge-flow[data-play="1"] .mf-note {
-    animation: mf-in 0.6s var(--ease-flow) 1.2s both;
-  }
-  /* Slack */
-  .merge-flow[data-play="1"] .mf-reply {
-    animation: mf-in 0.55s var(--ease-flow) 1.85s both;
-  }
-  .merge-flow[data-play="1"] .mf-last {
-    animation: mf-in 0.55s var(--ease-flow) 2.15s both;
-  }
-  /* the timeline: steps light at the moment their event happens (--d per step) */
-  .merge-flow[data-play="1"] .mf-step {
-    animation: mf-light 0.6s var(--ease-flow) var(--d) both;
-  }
-  .merge-flow[data-play="1"] .mf-line {
-    stroke-dasharray: 1;
-    animation: mf-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 2.95s both;
-  }
-  .merge-flow[data-play="1"] .mf-num {
-    animation: mf-glow 0.9s var(--ease-flow) 3.65s both;
-  }
-}
-/* 1.55 s = 36.1%, 1.85 = 43.1%, 2.65 = 61.1%, 2.95 = 68.1%, 3.95 = 91.7% of 4.3 s.
-   In = scale up, on top; out = scale down. */
-@keyframes mf-focus-gh {
-  0%,
-  36.1% {
-    z-index: 2;
-    transform: scale(1.06);
-  }
-  43.1%,
-  91.7% {
-    z-index: 1;
-    transform: scale(0.94);
-  }
-  100% {
-    z-index: 1;
-    transform: none;
-  }
-}
-@keyframes mf-focus-slack {
-  0%,
-  36.1% {
-    z-index: 1;
-    transform: scale(0.94);
-  }
-  43.1%,
-  61.1% {
-    z-index: 2;
-    transform: scale(1.06);
-  }
-  68.1%,
-  91.7% {
-    z-index: 1;
-    transform: scale(0.94);
-  }
-  100% {
-    z-index: 1;
-    transform: none;
-  }
-}
-@keyframes mf-focus-tl {
-  0%,
-  61.1% {
-    z-index: 1;
-    transform: scale(0.96);
-  }
-  68.1%,
-  91.7% {
-    z-index: 2;
-    transform: scale(1.04);
-  }
-  100% {
-    z-index: 1;
-    transform: none;
-  }
-}
-/* 1 s from 0.45 s: glide in (eased per segment), reach Merge at 1.0, press 1.05, let go, drift off */
-@keyframes mf-cursor {
-  0% {
-    opacity: 0;
-    transform: translate(150px, 34px);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  12% {
-    opacity: 1;
-  }
-  54% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-    animation-timing-function: ease-in-out;
-  }
-  60% {
-    transform: translate(0, 0) scale(0.88);
-    animation-timing-function: ease-out;
-  }
-  68%,
-  84% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-    animation-timing-function: ease-in;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(12px, 8px);
-  }
-}
-@keyframes mf-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes mf-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-@keyframes mf-light {
-  from {
-    opacity: 0.3;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes mf-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-/* the result catches the eye once, softly */
-@keyframes mf-glow {
-  0% {
-    background: transparent;
-  }
-  35% {
-    background: var(--green-bg);
-  }
-  100% {
-    background: transparent;
-  }
-}
-.mf-num {
-  border-radius: 3px;
-  padding-inline: 2px;
-}
-
-/* Phones: the hub's dashed connector, flowing downward. */
-.flow-down {
-  background: linear-gradient(to bottom, currentColor 50%, transparent 0) 0 0 / 1px 8px repeat-y;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .flow-down {
-    animation: flow-down 0.8s linear infinite;
-  }
-}
-@keyframes flow-down {
-  to {
-    background-position: 0 8px;
-  }
-}
-
 /* ───────────── H0 · Hero atmosphere ───────────── */
 
 /* Graph paper: fine dots every 24 px, a ruled line every 96 px, fading out toward the edges so
@@ -701,169 +453,12 @@
 
 /* ───────────── O0 · Request hub ───────────── */
 
-/* Live wires: short dashes running along each line, inbound to the hub, outbound to GitHub and Slack. */
-.hub-flow {
-  stroke-dasharray: 2 14;
-  animation: hub-flow 1.4s linear infinite;
-}
-.hub-flow-out {
-  animation-direction: reverse;
-}
-.hub[data-paused="1"] .hub-flow {
-  animation-play-state: paused;
-}
-@keyframes hub-flow {
-  to {
-    stroke-dashoffset: -16;
-  }
-}
-
-/* Hover card for a source: grows from its edge, quick in, quicker out. */
-.hub-tip {
-  opacity: 0;
-  transform: scale(0.97) translateY(-2px);
-  transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
-}
-.hub-tip[data-open="1"] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.18s var(--ease-out),
-    transform 0.18s var(--ease-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hub-flow {
-    animation: none;
-  }
-  .hub-tip {
-    transform: none;
-  }
-}
-
 /* The wordmark "apiLens": Chakra Petch Bold, whose cut corners echo the eagle's beak; one colour. */
 .brand-word {
   font-family: var(--font-chakra-petch), var(--font-geist), sans-serif; font-weight: 700;
   letter-spacing: -0.005em; line-height: 1; white-space: nowrap; color: var(--ink);
 }
 .brand-word--on-dark { color: var(--paper); }
-
-/* ───────────── C1 · Detect: plays once in view (incident-view.tsx) ─────────────
-   One clock, read left to right. The line draws from the release to 03:12 → it holds while the
-   alert fires → time runs on and the head start fills green until the customer email lands.
-   One thing moves at a time; resting styles are the finished state. */
-.dv-watch {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .detect-view[data-play="0"] .dv-line {
-    clip-path: inset(-10% 100% -10% 0);
-  }
-  .detect-view[data-play="0"] :is(.dv-alert, .dv-dot, .dv-alerted, .dv-gap, .dv-gap-label, .dv-customer) {
-    opacity: 0;
-  }
-  .detect-view[data-play="0"] .dv-watch {
-    opacity: 1;
-  }
-
-  /* 0.3 → 1.6 s: errors climb after the release, up to 03:12. Hold. 2.2 → 3.9 s: time runs on. */
-  .detect-view[data-play="1"] .dv-line {
-    animation: dv-clock 3.6s linear 0.3s both;
-  }
-  /* 1.6 s: the alert fires, all at once, as one moment */
-  .detect-view[data-play="1"] .dv-dot {
-    animation: dv-pop 0.8s var(--ease-flow) 1.6s both;
-  }
-  .detect-view[data-play="1"] .dv-ring {
-    animation: dv-ring 1.6s var(--ease-flow) 1.65s forwards;
-  }
-  .detect-view[data-play="1"] .dv-alert {
-    animation: dv-in 0.8s var(--ease-flow) 1.65s both;
-  }
-  .detect-view[data-play="1"] .dv-watch {
-    animation: dv-out 0.5s ease 1.6s both;
-  }
-  .detect-view[data-play="1"] .dv-alerted {
-    animation: dv-in 0.8s var(--ease-flow) 1.75s both;
-  }
-  /* 2.2 s: the head start fills at the clock's own speed, reaching the customer at 3.6 s */
-  .detect-view[data-play="1"] .dv-gap {
-    transform-origin: left center;
-    animation: dv-fill 1.6s var(--ease-flow) 2.2s both;
-  }
-  .detect-view[data-play="1"] .dv-customer {
-    animation: dv-in 0.9s var(--ease-flow) 3.45s both;
-  }
-  .detect-view[data-play="1"] .dv-gap-label {
-    animation: dv-in 0.9s var(--ease-flow) 3.7s both;
-  }
-}
-/* 12 of 35 minutes drawn by 1.3 s, held 0.6 s, the remaining 23 minutes by 3.6 s */
-@keyframes dv-clock {
-  0% {
-    clip-path: inset(-10% 100% -10% 0);
-  }
-  36.1% {
-    clip-path: inset(-10% 65.71% -10% 0);
-  }
-  52.8% {
-    clip-path: inset(-10% 65.71% -10% 0);
-  }
-  100% {
-    clip-path: inset(-10% 0 -10% 0);
-  }
-}
-@keyframes dv-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes dv-ring {
-  from {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(3.2);
-  }
-}
-@keyframes dv-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-@keyframes dv-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes dv-fill {
-  from {
-    opacity: 1;
-    transform: scaleX(0);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
 
 /* ───────────── C3 · Why it broke: plays once in view (cause-view.tsx) ─────────────
    Drawn as GitHub's blame view. The line is selected → apiLens's comment opens under it →
@@ -936,34 +531,34 @@
     box-shadow: inset 0 0 0 1px #d0d7de;
   }
 
-  /* 0.3 s: the old line is marked for removal */
+  /* 0.1 s: the old line is marked for removal */
   .pr-view[data-play="1"] .pr-del {
-    animation: pr-mark 0.9s var(--ease-flow) 0.3s both;
+    animation: pr-mark 0.45s var(--ease-flow) 0.1s both;
   }
-  /* 0.8 s: the new lines arrive */
+  /* 0.3 s: the new lines arrive */
   .pr-view[data-play="1"] .pr-add {
-    animation: pr-in 0.9s var(--ease-flow) calc(0.7s + (var(--i) - 3) * 0.14s) both;
+    animation: pr-in 0.45s var(--ease-flow) calc(0.3s + (var(--i) - 3) * 0.08s) both;
   }
-  /* 1.5 s, 2.0 s, 2.5 s: each check goes from running to passed */
+  /* 0.6 s, 0.75 s, 0.9 s: each check goes from running to passed */
   .pr-view[data-play="1"] .pr-pending {
-    animation: pr-out 0.7s ease calc(1.3s + var(--i) * 0.3s) both;
+    animation: pr-out 0.3s ease calc(0.6s + var(--i) * 0.15s) both;
   }
   .pr-view[data-play="1"] .pr-pass {
-    animation: pr-in 0.9s var(--ease-flow) calc(1.35s + var(--i) * 0.3s) both;
+    animation: pr-in 0.4s var(--ease-flow) calc(0.62s + var(--i) * 0.15s) both;
   }
-  /* 2.9 s: all passed */
+  /* 1.05 s: all passed */
   .pr-view[data-play="1"] .pr-run {
-    animation: pr-out 0.6s ease 2.2s both;
+    animation: pr-out 0.3s ease 1.05s both;
   }
   .pr-view[data-play="1"] .pr-ok {
-    animation: pr-in 0.9s var(--ease-flow) 2.25s both;
+    animation: pr-in 0.45s var(--ease-flow) 1.07s both;
   }
-  /* 3.3 s: your turn */
+  /* 1.3 s: your turn */
   .pr-view[data-play="1"] .pr-merge {
-    animation: pr-ready 1s var(--ease-flow) 2.6s both;
+    animation: pr-ready 0.5s var(--ease-flow) 1.3s both;
   }
   .pr-view[data-play="1"] .pr-wait {
-    animation: pr-in 0.9s var(--ease-flow) 2.75s both;
+    animation: pr-in 0.45s var(--ease-flow) 1.35s both;
   }
 }
 @keyframes pr-mark {

@@ -1,13 +1,14 @@
 import { DOCS_URL, EARLY_ACCESS_URL } from "@/lib/links";
 import { CauseView } from "./cause-view";
 import { DecryptText } from "./decrypt-text";
+import { EvidenceFlow } from "./evidence-flow";
 import { FrameMarks } from "./frame-marks";
 import { Diff } from "./evidence";
 import { HeroAura } from "./hero-aura";
-import { IncidentView } from "./incident-view";
+import { IncidentChart } from "./incident-chart";
 import { MergeFlow } from "./merge-flow";
-import { RequestHub } from "./request-hub";
 import { PullRequest } from "./product";
+import { StoryTimeline } from "./story-timeline";
 
 /** The page grid from the Figma frame: 1440 wide, 120 px sides, a 200 px spine and a 1000 px column.
  * Sections are one screen tall on laptops (`fit`), spaced by screen height. */
@@ -136,82 +137,93 @@ export function Overview() {
       }
       lede="Your app sends apiLens every click, call and error. When something breaks, it connects the evidence and brings you the cause and the fix."
     >
-      <RequestHub />
+      <EvidenceFlow />
     </Chapter>
   );
 }
 
+/** The night, step by step: what each moment says and shows. */
+const STEPS = [
+  {
+    id: "detect",
+    time: "03:12:07",
+    label: "Spotted",
+    title: (
+      <>
+        It spots the problem,
+        <br />
+        <em>and gets to work.</em>
+      </>
+    ),
+    visual: <IncidentChart stage="spotted" />,
+  },
+  {
+    id: "cause",
+    time: "03:15:22",
+    label: "Why it broke",
+    title: (
+      <>
+        It finds the line
+        <br />
+        <em>that broke it.</em>
+      </>
+    ),
+    visual: <CauseView />,
+  },
+  {
+    id: "pr",
+    time: "03:19:48",
+    label: "The fix",
+    title: (
+      <>
+        The fix shows up,
+        <br />
+        <em>ready to review.</em>
+      </>
+    ),
+    visual: <PullRequest />,
+  },
+  {
+    id: "merge",
+    time: "03:23:11",
+    label: "You merge",
+    title: (
+      <>
+        You review.
+        <br />
+        <em>You merge.</em>
+      </>
+    ),
+    visual: <MergeFlow />,
+  },
+  {
+    id: "back",
+    time: "03:24:58",
+    label: "Back to normal",
+    title: (
+      <>
+        Checkout works again.
+        <br />
+        <em>Your team knows.</em>
+      </>
+    ),
+    visual: <IncidentChart stage="fixed" />,
+  },
+];
+
+/** The incident from first alert to merge: one pinned scene with a timeline on laptops, and the
+ * same steps as ordinary sections on phones, short screens and reduced motion. */
 export function Incident() {
   return (
     <>
-      <Chapter
-        id="detect"
-        more={{ href: "/product/releases", label: "Know more about releases" }}
-        tone="bg-paper-2"
-        title={
-          <>
-            It saw it <em>before</em>
-            <br />
-            the customer did.
-          </>
-        }
-        lede="apiLens watches every request your app gets. When a new release breaks something, you hear it from us in minutes, not from an angry customer."
-      >
-        <IncidentView />
-      </Chapter>
-
-      <Chapter
-        id="cause"
-        more={{ href: "/product/errors", label: "Know more about errors" }}
-        tone="bg-paper"
-        title={
-          <>
-            It finds the line
-            <br />
-            <em>that broke it.</em>
-          </>
-        }
-        lede="It follows the evidence into your code and shows you the one line that caused the problem, and why."
-      >
-        <CauseView />
-      </Chapter>
-
-      <Chapter
-        id="pr"
-        more={{ href: "/product/fixes", label: "Know more about fixes" }}
-        tone="bg-paper-2"
-        title={
-          <>
-            The fix shows up,
-            <br />
-            <em>ready to review.</em>
-          </>
-        }
-        lede="A small, tested change, sent to GitHub as a pull request, so you check it like a teammate’s work."
-      >
-        <PullRequest />
-      </Chapter>
-
-      <Chapter
-        id="merge"
-        tone="bg-paper"
-        title={
-          <>
-            You review.
-            <br />
-            <em>You merge.</em>
-          </>
-        }
-        lede="It never changes your code by itself. It asks you in Slack, and closes the problem once you merge."
-      >
-        <MergeFlow />
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <a href={EARLY_ACCESS_URL} className="btn btn-ink">
-            Join early access
-          </a>
-          <p className="font-mono text-[13px] text-muted">We’re adding a few teams at a time.</p>
-        </div>
-      </Chapter>
+      <StoryTimeline
+        steps={STEPS}
+        fallback={STEPS.map((s, i) => (
+          <Chapter key={s.id} id={s.id} tone={i % 2 ? "bg-paper" : "bg-paper-2"} title={s.title}>
+            {s.visual}
+          </Chapter>
+        ))}
+      />
 
       <div className="bg-ink px-5 py-6 text-center sm:py-7">
         <p className="text-[14px] text-paper/80 sm:text-[15px]">That’s the whole story. The details are below.</p>

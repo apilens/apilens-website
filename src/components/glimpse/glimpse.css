@@ -1,22 +1,138 @@
-/* The product glimpse (glimpse-tabs.tsx). In the stage, the script moves the screens and the names
-   on scroll; these are their resting looks before the first paint. */
+/* The product glimpse (glimpse-tabs.tsx). In the stage, the script moves the screens and fills the
+   tabs' lines on scroll; these are their resting looks before the first paint. */
 .gl-sticky {
   top: var(--nav);
   height: calc(100svh - var(--nav));
 }
+/* The screens: the current one shown, the rest waiting out of sight; the change is a short fade
+   and rise, timed like the story's (story-timeline.css). */
 .gl-card {
   opacity: 0;
-  will-change: transform, opacity;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
 }
-/* The product's name, big and faint, in a band above the screen. */
-.gl-names {
-  height: clamp(56px, min(7vw, 11vh), 120px);
+.gl-card .gl-screen {
+  transform: translateY(16px);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.gl-name {
-  font-size: clamp(56px, min(7vw, 11vh), 120px);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: color-mix(in srgb, var(--ink) 16%, transparent);
+.gl-card[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.08s, 0s;
+}
+.gl-card[data-on] .gl-screen {
+  transform: none;
+  transition-delay: 0.08s;
+}
+/* The product's headline: every product's, stacked in one place, the current one shown. */
+.gl-words {
   opacity: 0;
-  will-change: transform, opacity;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+}
+.gl-words[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.08s, 0.08s, 0s;
+}
+
+/* The ruler down the left, drawn like the story's (story-timeline.css). */
+.gl-track,
+.gl-rfill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+.gl-track {
+  background: var(--rule);
+}
+.gl-rfill {
+  background: var(--ink);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.gl-tick {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.gl-dot {
+  position: absolute;
+  top: 0;
+  left: -3.5px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.gl-stop-at {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+}
+.gl-stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.gl-stop::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.gl-stop > span:first-child {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.gl-stop-label {
+  font-size: 13.5px;
+}
+.gl-stop:hover,
+.gl-stop[data-on] {
+  color: var(--ink);
+}
+
+/* In the stage every screen is laid out at the same size, 1000 x 490 px (WIDE and TALL in
+   glimpse-tabs.tsx), then drawn at one scale, so all six match. A shorter screen's frame grows. */
+.gl-card .gl-screen {
+  width: 1000px;
+  flex: none;
+}
+.gl-card .gl-screen > * {
+  min-height: 490px;
+}
+/* The screen sits on the page like a real window: a soft shadow under it, nothing brighter. */
+.gl-screen > * {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 32px 80px -36px rgb(0 0 0 / 0.55);
+}
+/* The product pages trim their screens on short laptops so the page hero fits one screen. Here the
+   screen has the room, so it shows everything: every row and the summary strip. */
+.gl-full .am-strip {
+  display: grid;
+}
+.gl-full .am-tall,
+.gl-full .ac-extra {
+  display: table-row;
+}
+.gl-full .rl-hero-cut {
+  max-height: none;
 }

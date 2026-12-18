@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 
 /**
  * Plays a CSS sequence once, the first time its block is properly in view. `data-play` is absent
@@ -8,12 +8,25 @@ import { useEffect, useRef } from "react";
  * "0" (start state) until the block is seen, then "1" (play). Set on the DOM, not in state: it
  * only drives CSS.
  */
+/**
+ * Inside a scroll story the story decides when a screen plays, not the viewport: true plays it
+ * (again, each time its step comes round), false holds it at the start.
+ */
+export const PlayGate = createContext<boolean | undefined>(undefined);
+
 export function PlayOnView({ className, children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const gate = useContext(PlayGate);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || gate === undefined) return;
+    el.dataset.play = gate ? "1" : "0";
+  }, [gate]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || gate !== undefined) return;
     // Already on screen when the page loads (a deep link): keep the finished state, don't replay.
     const r = el.getBoundingClientRect();
     if (r.top < window.innerHeight * 0.6 && r.bottom > 0) return;
@@ -31,7 +44,7 @@ export function PlayOnView({ className, children }: { className?: string; childr
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [gate]);
 
   return (
     <div ref={ref} className={className}>

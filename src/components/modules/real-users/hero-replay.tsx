@@ -1,4 +1,26 @@
+import { siAndroid, siApple, siGooglechrome, siSafari, type SimpleIcon } from "simple-icons";
 import { Eagle } from "@/components/logos";
+
+/** An operating system's or browser's own mark, in its own colour (Apple's in the page's ink). */
+function Mark({ icon, size = 13, ink }: { icon: SimpleIcon; size?: number; ink?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill={ink ? "currentColor" : `#${icon.hex}`} className="shrink-0" aria-hidden="true">
+      <path d={icon.path} />
+    </svg>
+  );
+}
+
+/** Windows' four panes (not in simple-icons), in its blue. */
+function WindowsMark({ size = 13 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="#0078D4" className="shrink-0" aria-hidden="true">
+      <path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z" />
+    </svg>
+  );
+}
+
+const OS = { apple: <Mark icon={siApple} ink />, windows: <WindowsMark />, android: <Mark icon={siAndroid} /> };
+const BROWSER = { safari: <Mark icon={siSafari} />, chrome: <Mark icon={siGooglechrome} /> };
 
 /**
  * The hero: one session replay as apiLens shows it (apps/ui replay-view.tsx). On the left the
@@ -36,12 +58,16 @@ const MARKS: { at: number; mark: Row["mark"] }[] = [
 ];
 const LENGTH = 47;
 
-export function HeroReplay() {
+/**
+ * `tall` (the home page's product glimpse) keeps the same replay and adds what the real page shows
+ * under it: the same error in other sessions since the release, so the screen reads as the app.
+ */
+export function HeroReplay({ tall = false }: { tall?: boolean }) {
   return (
     <div
       role="img"
       aria-label="A session replay of a shop's checkout. The shopper clicks Place order at 0:21, the call POST /api/checkout fails with error 503 after 142 ms, the shop shows Something went wrong, and the shopper clicks again and again."
-      className="ru-hero marks rounded-[4px] border border-[#cfcabf] bg-card shadow-[0_30px_60px_-34px_rgba(22,20,15,0.45),0_1px_2px_rgba(22,20,15,0.06)]"
+      className={`ru-hero marks ${tall ? "ru-hero--tall " : ""}rounded-[4px] border border-[#cfcabf] bg-card shadow-[0_30px_60px_-34px_rgba(22,20,15,0.45),0_1px_2px_rgba(22,20,15,0.06)]`}
     >
       {/* which recording: the page it opened on, and how it was kept */}
       <div aria-hidden="true" className="flex items-center gap-2.5 border-b border-rule bg-paper px-4 py-2 text-[13px]">
@@ -50,7 +76,13 @@ export function HeroReplay() {
         <span className="text-muted">/checkout</span>
         <span className="ml-auto hidden gap-5 text-[12px] text-muted md:flex">
           <span>Recorded around an error</span>
-          <span>Safari 18 on iPhone</span>
+          <span className="flex items-center gap-1.5">
+            <Mark icon={siSafari} size={12} />
+            Safari 18
+            <span className="text-muted/60">·</span>
+            <Mark icon={siApple} size={12} ink />
+            iPhone
+          </span>
           <span>
             Release <span className="font-mono text-[11.5px] text-ink/70">v2.41.1</span>
           </span>
@@ -106,6 +138,7 @@ export function HeroReplay() {
           </ol>
         </div>
       </div>
+      {tall && <Others />}
     </div>
   );
 }
@@ -182,6 +215,102 @@ function Bar() {
       </span>
       <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted">0:24 of 0:47</span>
       <span className="hidden shrink-0 rounded-[3px] border border-rule px-1.5 text-[11px] text-muted sm:inline">1x</span>
+    </div>
+  );
+}
+
+/** Sessions on /checkout per 15 minutes on Dec 16, 00:00 to 06:00: [all, with this error]. v2.41.1 went out at 03:02. */
+const BUCKETS: [number, number][] = [
+  [52, 0], [47, 0], [44, 0], [41, 0], [38, 0], [36, 0], [33, 0], [31, 0],
+  [30, 0], [28, 0], [29, 0], [27, 0], [31, 9], [34, 15], [33, 14], [36, 16],
+  [38, 17], [41, 18], [44, 20], [47, 21], [52, 23], [55, 24], [61, 27], [66, 29],
+];
+const PEAK = 70;
+
+/** Other sessions that hit the same error, newest first. */
+type Session = { at: string; os: keyof typeof OS; browser: keyof typeof BROWSER; device: string; place: string; length: string; signal: string; hot?: boolean };
+const SESSIONS: Session[] = [
+  { at: "03:47", os: "apple", browser: "safari", device: "iPhone", place: "Lisbon, PT", length: "0:52", signal: "Rage click", hot: true },
+  { at: "03:44", os: "windows", browser: "chrome", device: "Windows", place: "Leeds, GB", length: "1:14", signal: "Left at /checkout" },
+  { at: "03:39", os: "apple", browser: "safari", device: "Mac", place: "Austin, US", length: "0:31", signal: "Rage click", hot: true },
+  { at: "03:31", os: "android", browser: "chrome", device: "Android", place: "Pune, IN", length: "2:05", signal: "Retried, failed" },
+  { at: "03:18", os: "apple", browser: "safari", device: "iPad", place: "Lyon, FR", length: "0:44", signal: "Left at /checkout" },
+];
+
+/** Under the replay: how many other shoppers met the same error since the release, and their sessions. */
+function Others() {
+  const release = (12 + 2 / 15) / BUCKETS.length;
+  return (
+    <div aria-hidden="true" className="border-t border-rule">
+      <div className="flex items-baseline gap-2.5 border-b border-rule bg-paper px-4 py-2 text-[12.5px]">
+        <span className="font-medium">Same error in other sessions</span>
+        <span className="font-mono text-[11.5px] text-ink/70">Error: Payment failed (503)</span>
+        <span className="ml-auto flex gap-5 text-[12px] text-muted">
+          <span>
+            <span className="tabular-nums text-ink">214</span> sessions
+          </span>
+          <span>
+            <span className="tabular-nums text-ink">38%</span> of checkouts
+          </span>
+          <span>First seen Dec 16, 03:02</span>
+        </span>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        {/* sessions on /checkout per 15 minutes, the release marked */}
+        <div className="flex min-w-0 flex-col border-r border-rule px-4 pb-2 pt-2.5">
+          <div className="flex items-center gap-4 text-[11px] text-muted">
+            <span>Sessions on /checkout, Dec 16</span>
+            <span className="ml-auto flex items-center gap-1.5">
+              <i className="block h-2 w-2 rounded-[1px] bg-red" />
+              With this error
+            </span>
+            <span className="flex items-center gap-1.5">
+              <i className="block h-2 w-2 rounded-[1px] bg-ink/20" />
+              Without
+            </span>
+          </div>
+          <div className="relative mt-2 h-[80px]">
+            {[0, 0.5, 1].map((f) => (
+              <span key={f} className="absolute inset-x-0 border-t border-dashed border-rule/80" style={{ bottom: `${f * 100}%` }} />
+            ))}
+            <div className="absolute inset-0 flex items-end gap-[3px]">
+              {BUCKETS.map(([all, bad], i) => (
+                <span key={i} className="flex min-w-0 flex-1 flex-col justify-end" style={{ height: `${(all / PEAK) * 100}%` }}>
+                  <span className="block flex-1 rounded-t-[1px] bg-ink/20" />
+                  {bad > 0 && <span className="block bg-red/85" style={{ height: `${(bad / all) * 100}%` }} />}
+                </span>
+              ))}
+            </div>
+            <span className="absolute -top-1 bottom-0 border-l border-dashed border-ink/60" style={{ left: `${release * 100}%` }} />
+            <span className="absolute -top-1.5 ml-1.5 rounded-[3px] border border-rule bg-card px-1.5 font-mono text-[10.5px] leading-[16px] text-ink/80" style={{ left: `${release * 100}%` }}>
+              v2.41.1 · 03:02
+            </span>
+          </div>
+          <div className="mt-1.5 flex justify-between font-mono text-[10.5px] tabular-nums text-muted">
+            {["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00"].map((t) => (
+              <span key={t}>{t}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* the other recordings, newest first */}
+        <ol className="flex min-w-0 flex-col">
+          {SESSIONS.map((s) => (
+            <li key={s.at} className="flex h-[29px] items-center gap-2.5 border-b border-rule/70 px-3 text-[12px] last:border-b-0">
+              <span className="w-9 shrink-0 font-mono text-[11px] tabular-nums text-muted">{s.at}</span>
+              {/* the device as its marks: the system's, then the browser's, then what it was */}
+              <span className="flex min-w-0 flex-1 items-center gap-1.5 text-ink/80">
+                {OS[s.os]}
+                {BROWSER[s.browser]}
+                <span className="truncate pl-0.5 text-muted">{s.device}</span>
+              </span>
+              <span className="w-[64px] shrink-0 truncate text-[11px] text-muted">{s.place}</span>
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted">{s.length}</span>
+              <span className={`w-[96px] shrink-0 truncate text-right text-[11px] ${s.hot ? "font-medium text-red/80" : "text-muted"}`}>{s.signal}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

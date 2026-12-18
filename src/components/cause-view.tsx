@@ -26,7 +26,7 @@ const CODE: { n: number; code: string; blame?: Blame; hot?: boolean }[] = [
 
 const PROOF: [string, string][] = [
   ["All 30 failed checkouts were stuck on this line", "see requests"],
-  ["It started 10 minutes after the new release", "see release"],
+  ["It started 2 minutes after the new release", "see release"],
   ["#412 moved it above the payment, 21 minutes ago", "see change"],
   ["Everything else using this data works fine", "see check"],
 ];

@@ -57,6 +57,37 @@
   }
 }
 
+/* Tall (the home page glimpse): the whole page, nothing cropped. */
+.lg-hero.lg-hero--tall > div:last-child {
+  height: auto;
+  overflow: visible;
+}
+.lg-vbar {
+  gap: 1px;
+}
+.lg-vbar i {
+  display: block;
+  min-height: 1px;
+  border-radius: 1px;
+}
+.lg-v-info {
+  background: color-mix(in srgb, var(--muted) 32%, transparent);
+}
+.lg-v-warn {
+  background: color-mix(in srgb, var(--amber) 70%, transparent);
+}
+.lg-v-error {
+  background: var(--red);
+}
+.lg-vbar--sel {
+  outline: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  outline-offset: 1px;
+}
+.lg-release {
+  width: 0;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
 .lg-type,
 .lg-caret {
   display: inline-block;

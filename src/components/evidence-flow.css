@@ -1,0 +1,86 @@
+/* How it works, "Signals into one line". Resting styles are the finished state; data-play="1"
+   plays it once: a short beam per path, one after another, then the cause line, then the outputs. */
+
+.o3-wire {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.3;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.o3-wire-out {
+  stroke: var(--green);
+  stroke-opacity: 0.5;
+}
+.o3-beam {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.14 2;
+  stroke-dashoffset: -1.2;
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+}
+.o3-beam-out {
+  stroke: var(--green);
+}
+.o3-label {
+  font-family: var(--font-geist), sans-serif;
+}
+.o3-node {
+  cursor: default;
+  outline: none;
+}
+.o3-node:focus-visible rect {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .o3[data-play="0"] .o3-wire { stroke-opacity: 0.13; }
+  .o3[data-play="0"] .o3-wire-out { stroke-opacity: 0.16; }
+  .o3[data-play="0"] .o3-out { opacity: 0.3; }
+  .o3[data-play="0"] .o3-line { opacity: 0; }
+
+  .o3[data-play="1"] .o3-beam {
+    animation: o3-beam 0.5s var(--ease-in-out) var(--d) both;
+  }
+  .o3[data-play="1"] .o3-wire {
+    animation: o3-wire 0.4s var(--ease-out) var(--d) both;
+  }
+  .o3[data-play="1"] .o3-wire-out {
+    animation-name: o3-wire-out;
+  }
+  .o3[data-play="1"] .o3-out {
+    animation: o3-out 0.35s var(--ease-out) var(--d) both;
+  }
+  .o3[data-play="1"] .o3-line {
+    animation: o3-line 0.5s var(--ease-out) var(--d) both;
+  }
+
+}
+
+@keyframes o3-beam {
+  0% { stroke-dashoffset: 0.14; opacity: 0; }
+  4% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes o3-wire {
+  from { stroke-opacity: 0.13; }
+  to { stroke-opacity: 0.3; }
+}
+@keyframes o3-wire-out {
+  from { stroke-opacity: 0.16; }
+  to { stroke-opacity: 0.5; }
+}
+@keyframes o3-out {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+@keyframes o3-line {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

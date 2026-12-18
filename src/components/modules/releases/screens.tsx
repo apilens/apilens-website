@@ -9,66 +9,168 @@ import { COMMITS, ENDPOINTS, RELEASES, RELEASE_AT, SERVER_RATE, TILES } from "./
  * full ink: faulty, and errors up. The window is cut by the fold on short screens; the faulty
  * row is first, so it always shows.
  */
-export function ReleasesList() {
+export function ReleasesList({ tall = false }: { tall?: boolean }) {
+  if (tall) return <ReleasesListTall />;
   return (
     <div className="rl-hero-cut">
       <AppWindow crumbs={["Releases"]} range="Last 7 days">
         <div className="overflow-hidden">
-          <table className="rl-table rl-list" aria-label="Releases of checkout-api in production">
-            <thead>
-              <tr>
-                <th scope="col">Release</th>
-                <th scope="col" className="rl-md">
-                  Stage
-                </th>
-                <th scope="col">Health</th>
-                <th scope="col" className="rl-md">
-                  Adoption
-                </th>
-                <th scope="col" className="rl-num">
-                  Error-free
-                </th>
-                <th scope="col" className="rl-num rl-sm">
-                  p95
-                </th>
-                <th scope="col" className="rl-num rl-lg">
-                  New issues
-                </th>
-                <th scope="col" className="rl-lg">
-                  First seen
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {RELEASES.map((r) => {
-                const bad = r.health === "faulty";
-                return (
-                  <tr key={r.version} className={bad ? "is-bad" : ""}>
-                    <th scope="row">
-                      <span className="rl-version">{r.version}</span>
-                      <span className="rl-sha rl-sm">{r.sha}</span>
-                    </th>
-                    <td className="rl-md">
-                      <StateWord kind={r.stage} />
-                    </td>
-                    <td>
-                      <StateWord kind={r.health} />
-                    </td>
-                    <td className="rl-md">
-                      <Adoption share={r.adoption} />
-                    </td>
-                    <td className="rl-num rl-mono rl-hot">{r.errorFree}</td>
-                    <td className="rl-num rl-mono rl-sm">{r.p95}</td>
-                    <td className="rl-num rl-mono rl-lg">{r.newIssues}</td>
-                    <td className="rl-mono rl-soft rl-lg">{r.firstSeen}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <ReleasesTable />
         </div>
       </AppWindow>
     </div>
+  );
+}
+
+/** The list's table: one row per release, newest first; the faulty one in full ink. */
+function ReleasesTable() {
+  return (
+    <table className="rl-table rl-list" aria-label="Releases of checkout-api in production">
+      <thead>
+        <tr>
+          <th scope="col">Release</th>
+          <th scope="col" className="rl-md">
+            Stage
+          </th>
+          <th scope="col">Health</th>
+          <th scope="col" className="rl-md">
+            Adoption
+          </th>
+          <th scope="col" className="rl-num">
+            Error-free
+          </th>
+          <th scope="col" className="rl-num rl-sm">
+            p95
+          </th>
+          <th scope="col" className="rl-num rl-lg">
+            New issues
+          </th>
+          <th scope="col" className="rl-lg">
+            First seen
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {RELEASES.map((r) => {
+          const bad = r.health === "faulty";
+          return (
+            <tr key={r.version} className={bad ? "is-bad" : ""}>
+              <th scope="row">
+                <span className="rl-version">{r.version}</span>
+                <span className="rl-sha rl-sm">{r.sha}</span>
+              </th>
+              <td className="rl-md">
+                <StateWord kind={r.stage} />
+              </td>
+              <td>
+                <StateWord kind={r.health} />
+              </td>
+              <td className="rl-md">
+                <Adoption share={r.adoption} />
+              </td>
+              <td className="rl-num rl-mono rl-hot">{r.errorFree}</td>
+              <td className="rl-num rl-mono rl-sm">{r.p95}</td>
+              <td className="rl-num rl-mono rl-lg">{r.newIssues}</td>
+              <td className="rl-mono rl-soft rl-lg">{r.firstSeen}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * The list's week of 5xx, one bar per hour from Dec 7, 09:00 to Dec 14, 09:00, with each release
+ * that arrived in it marked where it did. Calm around 0.1% until v2.41.1 at 03:02 on Dec 14.
+ */
+const WEEK_H = 168;
+const WEEK_TOP = 5;
+const WEEK_MARKS: [string, number][] = [
+  ["v2.40.1", 30.4],
+  ["v2.40.2", 74.1],
+  ["v2.41.0", 127.7],
+  ["v2.41.1", 162.03],
+];
+const WEEK_RATE = Array.from({ length: WEEK_H }, (_, h) => {
+  const day = Math.sin(((h + 9 - 14) / 24) * Math.PI * 2) * 0.03;
+  const n = Math.abs(Math.sin(h * 1.7)) * 0.05 + Math.abs(Math.sin(h * 0.37)) * 0.04;
+  if (h < 162) return Math.max(0.03, 0.08 + day + n);
+  return h === 162 ? 2.6 : 3.9 + Math.sin(h * 1.3) * 0.3;
+});
+const wAt = (h: number) => (h / WEEK_H) * 100;
+
+/** The glimpse's list: the whole Releases page, with its filters and its week of 5xx over the table. */
+function ReleasesListTall() {
+  return (
+    <AppWindow crumbs={["Releases"]} range="Last 7 days">
+      <div className="flex items-center gap-2 border-b border-rule px-4 py-2 text-[12px]">
+        <span className="flex overflow-hidden rounded-[4px] border border-rule">
+          {[
+            ["All", 6, true],
+            ["Faulty", 1, false],
+            ["Watch", 1, false],
+            ["Healthy", 4, false],
+          ].map(([label, n, on], i) => (
+            <span key={String(label)} className={`flex items-baseline gap-1.5 px-2.5 py-[3px] ${i ? "border-l border-rule" : ""} ${on ? "bg-paper font-medium text-ink" : "text-muted"}`}>
+              {label}
+              <span className="font-mono text-[11px] text-muted">{n}</span>
+            </span>
+          ))}
+        </span>
+        <span className="ml-2 w-[220px] rounded-[4px] border border-rule bg-card px-2.5 py-[3px] text-muted">Filter by version or commit</span>
+        <span className="ml-auto text-muted">
+          <span className="font-mono text-ink/75">6</span> releases, <span className="font-mono text-ink/75">7</span> deploys
+          <span className="mx-2 text-rule">|</span>
+          Sorted by <span className="text-ink/75">newest</span>
+        </span>
+      </div>
+
+      <figure className="m-0 border-b border-rule px-4 pb-2.5 pt-3" aria-label="5xx rate by hour over the last 7 days: about 0.1% through v2.40.1, v2.40.2 and v2.41.0, about 4% since v2.41.1 at 03:02 on Dec 14">
+        <figcaption className="flex items-baseline gap-2 text-[12.5px]">
+          <span className="font-medium">5xx rate</span>
+          <span className="text-muted">by hour, each release marked where it reached production</span>
+          <span className="ml-auto flex items-baseline gap-4 font-mono text-[11.5px] tabular-nums text-muted">
+            <span>
+              7-day avg <span className="text-ink/75">0.2%</span>
+            </span>
+            <span>
+              now <span className="font-medium text-red">4.2%</span>
+            </span>
+          </span>
+        </figcaption>
+        <div aria-hidden="true" className="relative ml-7 mt-6 h-[64px]">
+          {[0, WEEK_TOP].map((g) => (
+            <span key={g} className="absolute inset-x-0 border-t border-rule/80" style={{ bottom: `${(g / WEEK_TOP) * 100}%`, borderStyle: g ? "dashed" : "solid" }}>
+              <span className="absolute -left-2 -translate-x-full -translate-y-1/2 font-mono text-[10px] text-muted">{g}%</span>
+            </span>
+          ))}
+          <div className="absolute inset-0 flex items-end gap-px">
+            {WEEK_RATE.map((v, h) => (
+              <span key={h} className={`rl-bar ${v >= 0.5 ? "is-above" : "is-before"}`} style={{ height: `${Math.max(1.5, (v / WEEK_TOP) * 100)}%` }} />
+            ))}
+          </div>
+          {WEEK_MARKS.map(([v, h]) => {
+            const bad = v === "v2.41.1";
+            return (
+              <span key={v} className={`absolute inset-y-0 -top-5 border-l border-dashed ${bad ? "border-ink/45" : "border-muted/40"}`} style={{ left: `${wAt(h)}%` }}>
+                <span className={`absolute top-0 whitespace-nowrap font-mono text-[11px] leading-none ${bad ? "right-1.5 font-medium text-ink/80" : "left-1.5 text-muted"}`}>{v}</span>
+              </span>
+            );
+          })}
+        </div>
+        <div aria-hidden="true" className="relative ml-7 mt-1.5 h-3.5 font-mono text-[10.5px] tabular-nums text-muted">
+          {[8, 9, 10, 11, 12, 13, 14].map((d) => (
+            <span key={d} className="absolute -translate-x-1/2" style={{ left: `${wAt(15 + (d - 8) * 24)}%` }}>
+              Dec {d}
+            </span>
+          ))}
+        </div>
+      </figure>
+
+      <ReleasesTable />
+
+    </AppWindow>
   );
 }
 

@@ -82,7 +82,7 @@ const CHECKOUT: Step[] = [
  * update holds the request for 1.84 s, drawn in ink with the "Slow query" chip the app puts on it.
  * Replays on load: the bars grow in request time, so the slow one is the one still drawing.
  */
-export function HeroTrace() {
+export function HeroTrace({ tall = false }: { tall?: boolean } = {}) {
   return (
     <Frame
       crumbs={<Crumbs path="POST /api/checkout" id="4bf92f35…a3ce929d" />}
@@ -96,8 +96,95 @@ export function HeroTrace() {
         </span>
       }
     >
-      <Waterfall steps={CHECKOUT} total={2310} ticks={[0, 500, 1000, 1500, 2000]} play="load" delay={1.0} clock={1.9} />
+      {tall ? (
+        <div className="rs-tall">
+          <div className="rs-head">
+            <Stats
+              items={[
+                ["Root duration", "2.31 s"],
+                ["Spans", "7"],
+                ["Status", "200"],
+                ["Release", "v2.41.1"],
+                ["Started", "Dec 16, 03:02:41"],
+              ]}
+            />
+            <Tabs tabs={[["Waterfall"], ["Logs", 3], ["Performance issues", 1], ["Attributes"]]} />
+          </div>
+          <Waterfall steps={CHECKOUT} total={2310} ticks={[0, 500, 1000, 1500, 2000]} play="load" delay={1.0} clock={1.9} />
+          <SlowStep />
+        </div>
+      ) : (
+        <Waterfall steps={CHECKOUT} total={2310} ticks={[0, 500, 1000, 1500, 2000]} play="load" delay={1.0} clock={1.9} />
+      )}
     </Frame>
+  );
+}
+
+/** p95 of the slow step, every 30 min over the last 24 h (ms); v2.41.1 ships at index 38. */
+const STEP_P95 = [
+  58, 61, 57, 60, 63, 59, 56, 62, 60, 58, 64, 61, 59, 57, 60, 62, 58, 61, 63, 60, 57, 59, 62, 60, 58, 61, 64, 59, 60, 62, 57, 61, 59,
+  63, 60, 58, 62, 60, 1690, 1810, 1760, 1840, 1795, 1820, 1770, 1850, 1805, 1830,
+];
+const SHIP_AT = 38;
+
+/** The selected step's panel, as the trace page opens it: its attributes, then its p95 over a day. */
+function SlowStep() {
+  const W = 400;
+  const H = 74;
+  const max = 2000;
+  const step = W / (STEP_P95.length - 1);
+  const pt = (v: number, i: number) => `${(i * step).toFixed(1)},${(H - (v / max) * H).toFixed(1)}`;
+  const before = STEP_P95.slice(0, SHIP_AT + 1).map(pt).join(" ");
+  const after = STEP_P95.slice(SHIP_AT - 1)
+    .map((v, k) => pt(v, k + SHIP_AT - 1))
+    .join(" ");
+  const shipX = (SHIP_AT - 0.5) * step;
+  return (
+    <div className="rs-sel">
+      <div className="rs-sel-attrs">
+        <p className="rs-sel-h">
+          <span className="rs-op">db</span>
+          <code>UPDATE inventory SET stock = stock - ? WHERE sku = ?</code>
+          <span className="rs-chip">Slow query</span>
+        </p>
+        <dl>
+          {[
+            ["db.system", "postgresql"],
+            ["db.name", "northwind"],
+            ["db.rows_affected", "2"],
+            ["lock wait", "1.79 s"],
+            ["duration", "1.84 s"],
+            ["code.function", "reserve_stock"],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="rs-sel-chart">
+        <p className="rs-sel-h">
+          This step, p95 over 24 h
+          <span className="rs-sel-now">
+            1.83 s <span>was 60 ms</span>
+          </span>
+        </p>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" x2={W} y1={H - 0.5} y2={H - 0.5} className="rs-sel-base" />
+          <line x1={shipX} x2={shipX} y1="0" y2={H} className="rs-sel-ship" />
+          <polyline points={before} className="rs-sel-line" />
+          <polyline points={after} className="rs-sel-line is-after" />
+        </svg>
+        <p className="rs-sel-axis">
+          <span>Dec 15, 08:00</span>
+          <span className="rs-sel-mark" style={{ left: `${(shipX / W) * 100}%` }}>
+            v2.41.1 · 03:02
+          </span>
+          <span>now</span>
+        </p>
+      </div>
+    </div>
   );
 }
 

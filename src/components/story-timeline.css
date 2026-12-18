@@ -1,0 +1,93 @@
+/* The incident story (story-timeline.tsx): one pinned scene, a ruler down its left. */
+
+/* the current step's headline and screen fade in, the rest wait out of sight */
+.story .st-words,
+.story .st-screen {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+}
+.story .st-words {
+  transform: translateY(10px);
+}
+.story .st-screen {
+  transform: translateY(16px);
+}
+.story [data-on].st-words,
+.story [data-on].st-screen {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.08s, 0.08s, 0s;
+}
+
+/* the ruler: minutes run down, the four moments named beside it */
+.st-vtrack,
+.st-vfill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+.st-vtrack {
+  background: var(--rule);
+}
+.st-vfill {
+  background: var(--ink);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.st-vtick {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.st-vdot {
+  position: absolute;
+  top: 0;
+  left: -3.5px;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.st-vstop-at {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+}
+.st-vstop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.st-vstop::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+.st-stop-label {
+  font-size: 12.5px;
+  opacity: 0.8;
+}
+.st-vstop:hover,
+.st-vstop[data-on] {
+  color: var(--ink);
+}
+

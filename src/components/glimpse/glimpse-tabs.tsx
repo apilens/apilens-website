@@ -9,6 +9,11 @@ const STEP_VH = 62;
 /** Screens within this distance (in products) stay mounted; a screen mounts as it comes in, so
  * its own animation plays as it arrives. */
 const NEAR = 1.15;
+/** How much a screen may grow past its natural size to fill the frame. */
+const ZOOM = 1.25;
+/** Every screen's size before scaling: laid out this wide, and at least this tall. */
+const WIDE = 1000;
+const TALL = 490;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 /** Smootherstep: starts and ends at rest, so motion eases in and out with no visible corner. */
@@ -16,11 +21,11 @@ const soft = (x: number) => x * x * x * (x * (6 * x - 15) + 10);
 const seeLabel = (name: string) => `See ${name.startsWith("API") ? name : name.toLowerCase()}`;
 
 /**
- * The product glimpse. On laptops it is a scroll stage: the section pins under the nav and the
- * products pass through one at a time, with depth. The coming screen rises and grows into place,
- * the leaving one lifts and fades, and the product's name drifts slower behind them (the
- * parallax). Each product rests for a while mid-step, so it can be read; the tabs follow the
- * scroll and jump to a product when clicked.
+ * The product glimpse. On laptops it is a scroll stage laid out like the story above it: the
+ * section pins under the nav, a ruler down the left names the six products and a marker follows the
+ * scroll, and the main column holds the product's headline and its screen. As in the story, the
+ * marker glides with the scroll while the headline and screen change one product at a time, with
+ * a short fade and rise. The ruler's names jump to a product.
  *
  * On phones, short screens and with reduced motion it is plain tabs, one screen at a time, so no
  * one is made to scroll through every screen. Rendered as tabs on the server.
@@ -37,7 +42,8 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
   const room = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
-  const names = useRef<(HTMLSpanElement | null)[]>([]);
+  const fill = useRef<HTMLSpanElement>(null);
+  const dot = useRef<HTMLSpanElement>(null);
 
   // Stage only where it helps: wide, tall enough, and motion welcome.
   useEffect(() => {
@@ -57,9 +63,10 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
     g.nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav")) || 76;
     g.top = window.scrollY + el.getBoundingClientRect().top;
     g.range = Math.max(1, el.offsetHeight - (window.innerHeight - g.nav));
-    // what the screen may use: the room, less the name band above it and the link below it
-    const band = (room.current?.querySelector(".gl-names") as HTMLElement | null)?.offsetHeight ?? 100;
-    g.space = room.current ? room.current.clientHeight - band - 90 : 400;
+    // what the screen may use: the main column, less the headline above it
+    const col = room.current?.parentElement;
+    const head = col?.firstElementChild as HTMLElement | null;
+    if (col && head && room.current) g.space = col.clientHeight - head.offsetHeight - parseFloat(getComputedStyle(room.current).marginTop) - 8;
     g.width = stage.current?.clientWidth ?? 1100;
     for (let i = 0; i < N; i++) {
       const inner = cards.current[i]?.firstElementChild as HTMLElement | null;
@@ -88,38 +95,22 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
     let p = -1;
     let lastAt = -1;
     let lastNear = "";
-    let idle = 0;
 
     const render = () => {
       const g = geo.current;
       const box = stage.current;
-      const fitOf = (i: number) => (g.h[i] ? Math.min(1, g.space / g.h[i], g.width / Math.max(1, g.w[i])) : 1);
-      // the stage hugs the screen: its height blends between the two screens it moves between
-      const lo = Math.floor(p);
-      const hi = Math.min(N - 1, lo + 1);
-      const hLo = (g.h[lo] ?? 0) * fitOf(lo);
-      const hHi = (g.h[hi] ?? 0) * fitOf(hi) || hLo;
-      if (box && hLo) box.style.height = `${hLo + (hHi - hLo) * soft(p - lo)}px`;
-      for (let i = 0; i < N; i++) {
-        const d = i - p;
-        const a = Math.abs(d);
-        const fade = 1 - soft(clamp(a / 0.45, 0, 1));
-        const card = cards.current[i];
-        if (card) {
-          // centred; the coming screen rises from below and grows, the leaving one lifts and shrinks
-          const scale = fitOf(i) * (1 - Math.min(a, 1) * 0.08);
-          card.style.transform = `translate3d(0, ${-50 + d * 34}%, 0) scale(${scale})`;
-          card.style.opacity = String(fade);
-          card.style.zIndex = String(20 - Math.round(a * 4));
-          card.style.pointerEvents = a < 0.5 ? "auto" : "none";
-        }
-        const name = names.current[i];
-        if (name) {
-          // the parallax: the name drifts the other way, slower than the screen
-          name.style.transform = `translate3d(0, ${-d * 60}%, 0)`;
-          name.style.opacity = String(1 - soft(clamp(a / 0.5, 0, 1)));
-        }
-      }
+      // every screen is laid out at the same size (WIDE x TALL) and drawn at one scale, the most
+      // that fits the room under the headline, so all six are exactly the same size
+      const k = Math.min(ZOOM, g.width / WIDE, g.space / TALL);
+      if (box) box.style.height = `${TALL * k}px`;
+      if (room.current) room.current.style.height = `${TALL * k}px`;
+      // every screen at that one scale, held to the top left; which one shows is the CSS's job
+      // (glimpse.css), a short fade and rise as in the story above
+      for (const card of cards.current) if (card) card.style.transform = `scale(${k})`;
+      // the ruler: the marker and its line follow the shown position, product to product
+      const x = N > 1 ? p / (N - 1) : 0;
+      if (fill.current) fill.current.style.transform = `scaleY(${x})`;
+      if (dot.current) dot.current.style.top = `${x * 100}%`;
       const now = Math.round(p);
       if (now !== lastAt) {
         lastAt = now;
@@ -149,23 +140,7 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    // Never leave the reader between two screens: if the scroll stops mid-glide, settle softly on
-    // the nearer product.
-    const settle = () => {
-      const g = geo.current;
-      const t = (window.scrollY + g.nav - g.top) / g.range;
-      if (t <= 0 || t >= 1) return;
-      const raw = t * (N - 1);
-      const f = raw - Math.floor(raw);
-      if (f <= 0.2 || f >= 0.8) return;
-      const to = Math.round(raw);
-      window.scrollTo({ top: g.top - g.nav + (to / (N - 1)) * g.range, behavior: "smooth" });
-    };
-    const onScroll = () => {
-      wake();
-      window.clearTimeout(idle);
-      idle = window.setTimeout(settle, 180);
-    };
+    const onScroll = () => wake();
     const onResize = () => {
       measure();
       wake();
@@ -180,7 +155,6 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(idle);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
@@ -223,7 +197,7 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
   if (mode === "tabs") {
     const m = mods[at];
     return (
-      <div className="flex flex-col gap-[clamp(14px,2.4vh,24px)]">
+      <div className="gl-full flex flex-col gap-[clamp(14px,2.4vh,24px)]">
         <div className="flex flex-col items-center gap-[clamp(8px,1.2vh,16px)] text-center">
           <h2 id="products-h" className="serif text-[clamp(36px,min(4.6vw,6.4vh),64px)] leading-[1.02]">
             Everything you need, <em>in one place.</em>
@@ -246,59 +220,75 @@ export function GlimpseTabs({ items }: { items: { slug: string; panel: React.Rea
   }
 
   return (
-    <div ref={section} className="gl-scroll relative" style={{ height: `calc(100svh - var(--nav) + ${(N - 1) * STEP_VH}svh)` }}>
-      <div className="gl-sticky sticky flex flex-col items-center gap-[clamp(10px,1.8vh,20px)] overflow-hidden py-[clamp(16px,3vh,36px)]">
-        <div className="relative z-10 flex flex-col items-center gap-[clamp(6px,1.2vh,12px)] text-center">
-          <h2 id="products-h" className="serif text-[clamp(32px,min(3.8vw,5.6vh),56px)] leading-[1.04]">
-            Everything you need, <em>in one place.</em>
-          </h2>
-          <p className="text-[clamp(15px,min(1.2vw,1.9vh),17px)] text-muted">Every request, log and click from your app, linked together.</p>
-        </div>
-
-        {/* where you are: six quiet marks down the right edge, the current one longer and darker;
-            each glides to its product */}
-        <nav aria-label="Products" className="absolute right-0 top-1/2 z-20 flex -translate-y-1/2 flex-col items-end">
-          {mods.map((x, i) => (
-            <button key={x.slug} type="button" aria-label={x.name} aria-current={i === at || undefined} onClick={() => go(i)} className="gl-mark group flex h-7 items-center justify-end gap-3 pl-3">
-              <span className="pointer-events-none whitespace-nowrap text-[12.5px] text-muted opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-                {x.name}
-              </span>
-              <i className={`block h-px transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${i === at ? "w-8 bg-ink" : "w-4 bg-ink/25 group-hover:bg-ink/60"}`} />
-            </button>
-          ))}
+    <div ref={section} className="gl-scroll gl-full relative" style={{ height: `calc(100svh - var(--nav) + ${(N - 1) * STEP_VH}svh)` }}>
+      <div className="gl-sticky sticky flex gap-[clamp(28px,4vw,72px)] overflow-hidden py-[clamp(16px,3.4vh,44px)]">
+        {/* the ruler, as in the story above: the six products evenly spaced down the left, a marker
+            that follows the scroll; each name jumps to its product */}
+        <nav aria-label="Products" className="gl-ruler w-[148px] shrink-0 py-[clamp(12px,3vh,36px)]">
+          <div className="relative h-full">
+            {Array.from({ length: (N - 1) * 4 + 1 }, (_, k) => (
+              <span key={k} className="gl-tick" style={{ top: `${(k / ((N - 1) * 4)) * 100}%` }} />
+            ))}
+            <span className="gl-track" />
+            <span ref={fill} className="gl-rfill" />
+            <span ref={dot} className="gl-dot" />
+            <ol>
+              {mods.map((x, i) => (
+                <li key={x.slug} className="gl-stop-at" style={{ top: `${(i / Math.max(N - 1, 1)) * 100}%` }}>
+                  <button type="button" onClick={() => go(i)} className="gl-stop" data-on={i === at || undefined} aria-current={i === at ? "step" : undefined}>
+                    <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="gl-stop-label">{x.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
         </nav>
 
-        {/* the screen and the link: one group, centred under the heading; the product's name is the big one behind */}
-        <div ref={room} className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center gap-[clamp(14px,2.6vh,28px)]">
-          {/* the product's name, big and faint, in its own band above the screen: the only label,
-              drifting the other way, slower (the parallax) */}
-          <div aria-hidden="true" className="gl-names pointer-events-none relative w-full overflow-hidden">
+        {/* the main column: the product's headline, then its screen */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <div>
+          {/* the section's name, for screen readers; the page shows the product's headline */}
+          <h2 id="products-h" className="sr-only">
+            Everything you need, in one place.
+          </h2>
+          <div className="relative grid w-full">
             {mods.map((x, i) => (
-              <span key={x.slug} ref={(n) => void (names.current[i] = n)} className="gl-name serif absolute inset-x-0 top-0 text-center whitespace-nowrap">
-                {x.name}
-              </span>
-            ))}
-          </div>
-
-          {/* the stage: the screens, stacked, moved by the scroll */}
-          <div ref={stage} className="relative w-full max-w-[1040px]">
-            {items.map((x, i) => (
-              <div
+              <p
                 key={x.slug}
-                id={`glimpse-${x.slug}`}
-                role="tabpanel"
+                className="gl-words serif chapter-title text-left text-[clamp(34px,min(4.2vw,6vh),60px)] leading-[1.02] [grid-area:1/1]"
+                data-on={i === at || undefined}
                 aria-hidden={i !== at}
-                ref={(n) => void (cards.current[i] = n)}
-                className="gl-card absolute inset-x-0 top-1/2 flex origin-center justify-center"
               >
-                {near.includes(i) && <div className="w-full">{x.panel}</div>}
-              </div>
+                {x.title}
+                <br />
+                <em>{x.tail}</em>
+              </p>
             ))}
+            <a href={moduleHref(mods[at].slug)} className="nav-more absolute right-0 bottom-[0.35em] text-[14px]">
+              {seeLabel(mods[at].name)} →
+            </a>
+          </div>
           </div>
 
-          <a href={moduleHref(mods[at].slug)} className="nav-more relative">
-            {seeLabel(mods[at].name)} →
-          </a>
+          <div ref={room} className="relative mt-[clamp(20px,4vh,48px)] flex w-full shrink-0 flex-col">
+            {/* the stage: the screens, stacked, moved by the scroll */}
+            <div ref={stage} className="gl-stage relative w-full shrink-0">
+              {items.map((x, i) => (
+                <div
+                  key={x.slug}
+                  id={`glimpse-${x.slug}`}
+                  role="tabpanel"
+                  aria-hidden={i !== at}
+                  data-on={i === at || undefined}
+                  ref={(n) => void (cards.current[i] = n)}
+                  className="gl-card absolute top-0 left-0 origin-top-left"
+                >
+                  {near.includes(i) && <div className="gl-screen w-full">{x.panel}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
