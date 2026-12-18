@@ -13,8 +13,8 @@ export default function Home() {
       <main>
         <PageRails />
         <Hero />
-        <Overview />
         <Incident />
+        <Overview />
         <ProductGlimpse />
         <Appendices />
       </main>

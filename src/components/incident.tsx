@@ -121,13 +121,13 @@ export function Hero() {
   );
 }
 
-/** O0 · The whole idea in one animation, right after the hero. */
+/** O0 · The whole idea in one animation, after the night's story and before the product glimpse. */
 export function Overview() {
   return (
     <Chapter
       id="how"
       more={{ href: "/product/api-monitoring", label: "Know more about API monitoring" }}
-      tone="bg-paper-2"
+      tone="bg-paper"
       title={
         <>
           All the evidence,
